@@ -6,3 +6,8 @@ test-results/
 .env
 .env.local
 .env.*.local
+
+# Aider working files
+.aider.chat.history.md
+.aider.input.history
+.aider.tags.cache*
