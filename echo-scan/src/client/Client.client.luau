@@ -390,6 +390,36 @@ local function body(mine, now)
 	if now > breathEnds then breathing:Stop() end
 end
 
+local landSound = Instance.new("Sound")
+landSound.SoundId = "rbxasset://sounds/action_jump_land.mp3"
+landSound.Volume = 1
+landSound.Parent = player:WaitForChild("PlayerGui")
+
+local cameraOffsetY = 0
+
+local function setupCharacter(character)
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if not humanoid then return end
+
+	humanoid.StateChanged:Connect(function(_, newState)
+		if newState == Enum.HumanoidStateType.Landed then
+			-- Camera dip effect
+			cameraOffsetY = -0.5
+			-- Play landing sound
+			landSound.TimePosition = 0
+			landSound:Play()
+		end
+	end)
+end
+
+-- Set up initial character
+if player.Character then
+	setupCharacter(player.Character)
+end
+
+-- Set up character when respawned
+player.CharacterAdded:Connect(setupCharacter)
+
 local sendTimer = 0
 RunService.RenderStepped:Connect(function(dt)
 	local mine = player:GetAttribute("Status")
@@ -411,6 +441,17 @@ RunService.RenderStepped:Connect(function(dt)
 	if sendTimer > 0.1 then
 		sendTimer = 0
 		lookRemote:FireServer(camera.CFrame.LookVector)
+	end
+
+	-- Apply camera offset dip
+	if cameraOffsetY ~= 0 then
+		local dip = math.clamp(math.abs(cameraOffsetY) - dt * 2, 0, 0.5)
+		if dip > 0.01 then
+			camera.CFrame = camera.CFrame * CFrame.new(0, -dip, 0)
+			cameraOffsetY = -dip
+		else
+			cameraOffsetY = 0
+		end
 	end
 
 	suspense(mine)

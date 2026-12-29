@@ -24,6 +24,8 @@ return {
 	SlowSpeed = 8,         -- walking through sludge
 	PlayerSpeed = 14,
 	RunSpeed = 20,
+	JumpHeight = 6,
+	Gravity = 196.2,
 
 	-- Built-in Roblox sounds stand in until you upload the ones in sounds/
 	-- (see README). After uploading, paste each id and set its speed to 1.

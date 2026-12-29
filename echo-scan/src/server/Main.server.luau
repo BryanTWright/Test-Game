@@ -20,6 +20,8 @@ Lighting.GlobalShadows = true
 Lighting.EnvironmentDiffuseScale = 0
 Lighting.EnvironmentSpecularScale = 0
 
+workspace.Gravity = Config.Gravity
+
 local function remote(name, class)
 	local r = Instance.new(class or "RemoteEvent")
 	r.Name = name
@@ -161,19 +163,55 @@ local function decorate(i, rng)
 			part(mapFolder, Vector3.new(2, 2, 2), base + Vector3.new(0, 4, 0), "crate")
 		end
 	end
+	-- Low walls and broken columns in corners
+	for _, corner in Layout.corners() do
+		if rng:NextNumber() > 0.4 then continue end
+		local base = centre + Vector3.new(corner[1], 0, corner[2])
+		local height = rng:NextNumber(1.5, 3)
+		if zone == 1 or zone == 2 then
+			-- Rubble piles (3 small blocks)
+			for i = 1, 3 do
+				part(mapFolder, Vector3.new(1, 1, 1), base + Vector3.new((i - 2) * 1.2, 0.5, 0), "crate")
+			end
+		else
+			-- Fallen columns (long, low) or low walls
+			local alongX = rng:NextNumber() > 0.5
+			local sizeX = if alongX then CELL - 1 else 1.2
+			local sizeZ = if alongX then 1.2 else CELL - 1
+			part(mapFolder, Vector3.new(sizeX, height, sizeZ), base + Vector3.new(0, height / 2, 0), "crate")
+		end
+	end
+	-- Stepping blocks in The Workshop (zone 4)
+	if zone == 4 then
+		for _, corner in Layout.corners() do
+			if rng:NextNumber() > 0.3 then continue end
+			local base = centre + Vector3.new(corner[1], 0, corner[2])
+			-- One block 2.5 tall beside one 5 tall
+			part(mapFolder, Vector3.new(2, 2.5, 2), base + Vector3.new(-0.5, 1.25, 0), "crate")
+			part(mapFolder, Vector3.new(2, 5, 2), base + Vector3.new(0.5, 2.5, 0), "crate")
+		end
+	end
 	if i == 1 then return end
 	local roll = rng:NextNumber()
+	local hasSludge = false
+	local hasBoard = false
 	if zone == 3 and roll < 0.3 then
 		local pool = part(mapFolder, Vector3.new(10, 0.2, 10), centre + Vector3.new(0, 0.1, 0), "sludge")
 		pool.CanCollide = false
 		table.insert(pools, pool.Position)
+		hasSludge = true
 	elseif zone == 2 and roll < 0.25 then
 		local board = part(mapFolder, Vector3.new(5, 0.2, 5), centre + Vector3.new(0, 0.1, 0), "board")
 		board.CanCollide = false
 		table.insert(boards, { position = board.Position, readyAt = 0 })
-	elseif zone == 4 and roll < 0.2 then
-		-- A fallen beam to jump over.
-		part(mapFolder, Vector3.new(CELL - 1, 1.2, 1.2), centre + Vector3.new(0, 1.2, 0), "crate")
+		hasBoard = true
+	end
+	-- Hurdles across walkways (about 1 in 6 rooms, not with sludge or creaky board)
+	if not hasSludge and not hasBoard and roll < 1 / 6 then
+		local alongX = rng:NextNumber() > 0.5
+		local sizeX = if alongX then CELL - 1 else 1.2
+		local sizeZ = if alongX then 1.2 else CELL - 1
+		part(mapFolder, Vector3.new(sizeX, 1.2, sizeZ), centre + Vector3.new(0, 1.2, 0), "crate")
 	end
 end
 
@@ -231,12 +269,68 @@ local function buildMap()
 	local door = part(mapFolder, Vector3.new(6, 8, 1), exitPosition, "exit")
 	door.CanCollide = false
 
+	-- Build landmarks in each zone
+	local landmarkRooms = {}
+	for zone = 1, 4 do
+		local candidates = {}
+		for i = 2, N * N - 1 do
+			local x, y = Maze.coords(N, i)
+			if Layout.zone(N, x, y) == zone then
+				table.insert(candidates, i)
+			end
+		end
+		if #candidates > 0 then
+			table.insert(landmarkRooms, candidates[rng:NextInteger(1, #candidates)])
+		end
+	end
+
+	for _, room in landmarkRooms do
+		buildLandmark(room, rng)
+	end
+
 	for _ = 1, mode.Decoys do
 		buildStatue(mapFolder, cellPosition(takeFar()))
 	end
 	stillers = {}
 	for _ = 1, mode.Stillers do
 		table.insert(stillers, buildStiller(takeFar()))
+	end
+end
+
+local function buildLandmark(room, rng)
+	local x, y = Maze.coords(N, room)
+	local centre = cellPosition(room)
+	local zone = Layout.zone(N, x, y)
+
+	-- Build a landmark in one of the corners
+	local corner = Layout.corners()[rng:NextInteger(1, #Layout.corners())]
+	local base = centre + Vector3.new(corner[1], 0, corner[2])
+
+	if zone == 1 then
+		-- The Gallery: Broken fountain
+		local size = rng:NextNumber(2, 3)
+		part(mapFolder, Vector3.new(size, 1, size), base + Vector3.new(0, 0.5, 0), "wall1")
+		part(mapFolder, Vector3.new(size - 0.5, 1, size - 0.5), base + Vector3.new(0, 1.5, 0), "wall1")
+		part(mapFolder, Vector3.new(size - 1, 1, size - 1), base + Vector3.new(0, 2.5, 0), "wall1")
+	elseif zone == 2 then
+		-- The Overgrowth: Tall broken column with vines
+		local height = rng:NextNumber(4, 7)
+		local width = rng:NextNumber(1, 2)
+		part(mapFolder, Vector3.new(width, height, width), base + Vector3.new(0, height / 2, 0), "hedge")
+	elseif zone == 3 then
+		-- The Flooded Vault: Waterlogged pillar
+		local height = rng:NextNumber(3, 5)
+		part(mapFolder, Vector3.new(2, height, 2), base + Vector3.new(0, height / 2, 0), "wall3")
+		-- Add some water level marker
+		part(mapFolder, Vector3.new(2.5, 0.2, 2.5), base + Vector3.new(0, height / 2 - 1, 0), "sludge")
+	else
+		-- The Workshop: Broken clock or machinery
+		local size = rng:NextNumber(2, 3)
+		part(mapFolder, Vector3.new(size, 1, size), base + Vector3.new(0, 0.5, 0), "crate")
+		part(mapFolder, Vector3.new(size - 0.5, 3, size - 0.5), base + Vector3.new(0, 2, 0), "crate")
+		-- Clock hands
+		part(mapFolder, Vector3.new(4, 0.2, 0.3), base + Vector3.new(0, 3.5, 0), "crate")
+		part(mapFolder, Vector3.new(0.3, 2.5, 0.3), base + Vector3.new(0, 3.5, 0), "crate")
 	end
 end
 
@@ -261,7 +355,7 @@ local function setSpeed(player, speed)
 	if humanoid then
 		humanoid.WalkSpeed = speed
 		humanoid.UseJumpPower = false
-		humanoid.JumpHeight = if speed > 0 then 5 else 0
+		humanoid.JumpHeight = if speed > 0 then Config.JumpHeight else 0
 	end
 end
 

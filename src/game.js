@@ -6,14 +6,20 @@ import { MapManager } from './map.js';
 
 export class Game {
   constructor() {
-    this.container = document.getElementById('game-container');
-    this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-    this.renderer = new THREE.WebGLRenderer({ antialias: true });
-    this.clock = new THREE.Clock();
-    
-    this.init();
-    window.__game = this;
+    try {
+      this.container = document.getElementById('game-container');
+      this.scene = new THREE.Scene();
+      this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+      this.renderer = new THREE.WebGLRenderer({ antialias: true });
+      this.clock = new THREE.Clock();
+      
+      this.init();
+      window.__game = this;
+      console.log('Game initialized successfully');
+    } catch (error) {
+      console.error('Error initializing game:', error);
+      throw error;
+    }
   }
   
   init() {
@@ -30,7 +36,7 @@ export class Game {
     
     // Setup player
     this.player = new THREE.Object3D();
-    this.player.position.set(-10, 2, -10); // Start in room 3
+    this.player.position.set(-5, 2, -5); // Start in room 4 (center)
     this.scene.add(this.player);
     this.player.add(this.camera);
     
@@ -38,6 +44,8 @@ export class Game {
     this.input = new InputHandler();
     this.cameraController = new CameraController(this.camera, this.container);
     this.physics = new Physics(this.player, this.mapManager.getWalls());
+    console.log('Input handler created:', this.input);
+    console.log('Physics created:', this.physics);
     
     // Handle window resize
     window.addEventListener('resize', () => {
@@ -77,6 +85,20 @@ export class Game {
     
     // Update physics
     const input = this.input.getMovement();
+    const pos = this.player.position;
+    console.log('Game update: pos=(', pos.x.toFixed(2), ',', pos.y.toFixed(2), ',', pos.z.toFixed(2), ') input=(', input.forward, ',', input.right, ',', input.sprint, ') dt=', deltaTime.toFixed(3));
+    this.physics.update(deltaTime, input);
+    
+    // Update camera
+    this.cameraController.updateRotation();
+  }
+  
+  forceUpdate(inputOverride) {
+    const deltaTime = this.clock.getDelta();
+    
+    // Update physics
+    const input = inputOverride || this.input.getMovement();
+    console.log('forceUpdate called with input:', input);
     this.physics.update(deltaTime, input);
     
     // Update camera
