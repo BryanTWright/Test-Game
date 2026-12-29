@@ -291,6 +291,7 @@ local function done(objective)
 end
 
 local wakeNear -- defined with the Stiller code below
+local lit
 
 local function addPrompt(target, action, seconds, onDone)
 	local prompt = Instance.new("ProximityPrompt")
@@ -489,6 +490,13 @@ end
 
 local function grab(player)
 	local r = root(player)
+	local consume = game:GetService("ServerStorage"):FindFirstChild("ConsumeItem")
+	if consume and (player:GetAttribute("Item_ward") or 0) > 0 and not data[player].warded then
+		data[player].warded = true
+		data[player].safeUntil = os.clock() + Config.RescueGrace
+		consume:Fire(player, "ward")
+		return
+	end
 	player:SetAttribute("Status", "grabbed")
 	setSpeed(player, 0)
 	r.Anchored = true
@@ -685,6 +693,7 @@ local function checkFloor(player, position, now, dt)
 	local velocity = root(player).AssemblyLinearVelocity
 	local moving = Vector3.new(velocity.X, 0, velocity.Z).Magnitude > 2
 	local slowed = speed == Config.SlowSpeed
+	if (player:GetAttribute("TonicUntil") or 0) > workspace:GetServerTimeNow() then d.stamina = Stamina.new() end
 	local running = Stamina.step(d.stamina, d.wantsRun and not slowed, moving, dt)
 	if running then speed = Config.RunSpeed end
 	player:SetAttribute("Running", running)
@@ -778,6 +787,7 @@ local function startRound(crew)
 		local d = data[player]
 		if d and root(player) then
 			d.struggled = false
+			d.warded = false
 			d.stamina = Stamina.new()
 			player:SetAttribute("Stamina", 1)
 			player:SetAttribute("Running", false)
@@ -791,6 +801,18 @@ local function startRound(crew)
 		end
 	end
 	state:SetAttribute("Phase", "playing")
+end
+
+-- A Stiller standing in flare light cannot move.
+function lit(stiller) -- declared above
+	local folder = workspace:FindFirstChild("Flares")
+	for _, flare in (if folder then folder:GetChildren() else {}) do
+		local radius = flare:GetAttribute("Radius")
+		if radius and (flare.Position - stiller.model.PrimaryPart.Position).Magnitude < radius then
+			return true
+		end
+	end
+	return false
 end
 
 RunService.Heartbeat:Connect(function(dt)
@@ -837,7 +859,7 @@ RunService.Heartbeat:Connect(function(dt)
 
 	for _, stiller in stillers do
 		if stiller.awake and now > stiller.wakeAt then
-			if watched(stiller) then
+			if watched(stiller) or lit(stiller) then
 				stiller.steps.Playing = false
 			else
 				moveStiller(stiller, dt)

@@ -18,6 +18,12 @@ local Palette = {
 	},
 }
 
+-- Dot colours sold in the store.
+Palette.Skins = {
+	moonlit = rgb(170, 200, 235),
+	sepia = rgb(196, 160, 112),
+}
+
 -- Gives dots a surface: stone courses on walls, flagstones on floors, and film
 -- grain over everything. Returns the colour for a dot at this position.
 function Palette.shade(colour, kind, position)

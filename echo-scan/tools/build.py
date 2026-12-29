@@ -25,9 +25,13 @@ ET.SubElement(workspace.find("Properties"), "bool", name="StreamingEnabled").tex
 shared = item(item(place, "ReplicatedStorage", "ReplicatedStorage"), "Folder", "Shared")
 for path in sorted((src / "shared").glob("*.luau")):
     script(shared, "ModuleScript", path.stem, path)
-script(item(place, "ServerScriptService", "ServerScriptService"), "Script", "Main", src / "server/Main.server.luau")
+server = item(place, "ServerScriptService", "ServerScriptService")
+for path in sorted((src / "server").glob("*.server.luau")):
+    script(server, "Script", path.name.split(".")[0], path)
 starter = item(place, "StarterPlayer", "StarterPlayer")
-script(item(starter, "StarterPlayerScripts", "StarterPlayerScripts"), "LocalScript", "Client", src / "client/Client.client.luau")
+scripts = item(starter, "StarterPlayerScripts", "StarterPlayerScripts")
+for path in sorted((src / "client").glob("*.client.luau")):
+    script(scripts, "LocalScript", path.name.split(".")[0], path)
 out = root_dir / "EchoScan.rbxlx"
 ET.ElementTree(place).write(out, encoding="utf-8")
 ET.parse(out)

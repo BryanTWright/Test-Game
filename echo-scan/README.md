@@ -75,6 +75,26 @@ and then has to get off it again.
 In the lobby, walk onto the ship. The first aboard is captain and picks a crew of
 1 to 4. It lifts off 5 seconds after that many are aboard.
 
+## The store
+Open **STORE** in the lobby. Every crew member also gets one free Lantern Flare a
+round. In Studio, items with `id = 0` are free test copies and are not saved.
+
+| Item | Robux | Key |
+|---|---|---|
+| Glow Chalk | 5 | C |
+| Spare Battery | 10 | B |
+| Swift Tonic | 20 | T |
+| Lantern Flare | 25 | F |
+| Stone Ward | 40 | automatic |
+| Moonlit Dots, Sepia Dots | 75 | |
+| Big Battery | 150 | |
+| Expedition Founder Kit | 500 | |
+
+To charge real Robux: publish the game; in the Creator Dashboard create a
+developer product for each used-up item and a game pass for each owned one, at the
+same price; paste each number into `id` in `src/shared/Shop.luau`; turn on
+**Game Settings > Security > Enable Studio Access to API Services** to test saving.
+
 ## Rules
 - Your team sees the wall and object dots you scan, never the monsters.
 - In Hybrid and Scary the scanner has a battery (the thin bar). Stop scanning to refill it.

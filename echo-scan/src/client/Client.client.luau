@@ -54,7 +54,10 @@ local function place(position, kind)
 		end
 		nextDot = nextDot % Config.MaxDots + 1
 	end
-	dot.Color = Palette.shade(COLORS[kind] or COLORS.wall, kind or "wall", position)
+	local colour = COLORS[kind] or COLORS.wall
+	local skin = Palette.Skins[player:GetAttribute("DotSkin") or ""]
+	if skin and not moving and kind ~= "power" and kind ~= "exit" then colour = colour:Lerp(skin, 0.7) end
+	dot.Color = Palette.shade(colour, kind or "wall", position)
 	dot.Position = position
 end
 
@@ -383,7 +386,8 @@ local function scanner(mine, dt)
 		battery = 1
 		table.clear(outgoing)
 	elseif uses and scanning and battery > 0 then
-		battery = math.max(0, battery - dt / Config.ScanSeconds)
+		local longer = if player:GetAttribute("Own_battery") then 1.5 else 1
+		battery = math.max(0, battery - dt / (Config.ScanSeconds * longer))
 	elseif not scanning then
 		battery = math.min(1, battery + dt / Config.RechargeSeconds)
 	end
@@ -489,6 +493,15 @@ film.Saturation = Palette.Film.Saturation
 film.Contrast = Palette.Film.Contrast
 film.TintColor = Palette.Film.Tint
 film.Parent = game:GetService("Lighting")
+
+-- Store items that change the scanner.
+player:GetAttributeChangedSignal("Refill"):Connect(function() battery = 1 end)
+player:GetAttributeChangedSignal("Warded"):Connect(function() shout("Your Stone Ward broke the grab!", 2.5) end)
+player:GetAttributeChangedSignal("Own_founder"):Connect(function()
+	for _, entry in gunParts do
+		if entry.part.Color == TRIM then entry.part.Color = Color3.fromRGB(214, 176, 90) end
+	end
+end)
 
 local sendTimer = 0
 RunService.RenderStepped:Connect(function(dt)
