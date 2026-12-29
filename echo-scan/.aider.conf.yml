@@ -3,7 +3,7 @@ model-settings-file: .aider.model.settings.yml
 read:
   - NOTES.md
   - TASKS.md
-  - WORLD_TASKS.md
+  - BIG_TASKS.md
 analytics-disable: true
 check-update: false
 auto-commits: true

@@ -128,7 +128,7 @@ Then type: `Do task 1 in TASKS.md`. It runs the checks after editing and saves
 its change as a git commit. Type `/exit`, then play it in Studio. `/undo` in
 Aider takes back its last change.
 
-Jumping and world tasks are in `WORLD_TASKS.md`. For example:
+**The current list is `BIG_TASKS.md`.** Older jumping and world tasks are in `WORLD_TASKS.md`. For example:
 
     tools/local-helper.sh src/shared/Config.luau src/server/Main.server.luau
 
