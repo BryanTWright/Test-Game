@@ -6,6 +6,7 @@ local ContextActionService = game:GetService("ContextActionService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Messages = require(ReplicatedStorage.Shared.Messages)
 local Layout = require(ReplicatedStorage.Shared.Layout)
+local Palette = require(ReplicatedStorage.Shared.Palette)
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -17,24 +18,7 @@ local voteRemote = ReplicatedStorage:WaitForChild("Vote")
 local runRemote = ReplicatedStorage:WaitForChild("Run")
 local reported = {}
 
-local COLORS = {
-	wall = Color3.fromRGB(0, 200, 255),
-	floor = Color3.fromRGB(40, 80, 160),
-	ceiling = Color3.fromRGB(70, 50, 130),
-	stiller = Color3.fromRGB(255, 40, 60),
-	statue = Color3.fromRGB(220, 220, 235),
-	wall1 = Color3.fromRGB(0, 200, 255),
-	wall2 = Color3.fromRGB(80, 200, 120),
-	wall3 = Color3.fromRGB(70, 110, 255),
-	wall4 = Color3.fromRGB(190, 130, 255),
-	hedge = Color3.fromRGB(40, 150, 60),
-	crate = Color3.fromRGB(200, 130, 70),
-	sludge = Color3.fromRGB(150, 190, 0),
-	board = Color3.fromRGB(255, 190, 120),
-	power = Color3.fromRGB(255, 220, 0),
-	exit = Color3.fromRGB(60, 255, 100),
-	friend = Color3.fromRGB(255, 150, 40),
-}
+local COLORS = Palette.Colors
 
 local dotFolder = Instance.new("Folder")
 dotFolder.Name = "Dots"
@@ -216,7 +200,7 @@ danger.BackgroundTransparency = 1
 danger.BorderSizePixel = 0
 danger.Parent = gui
 local edge = Instance.new("UIStroke")
-edge.Color = Color3.fromRGB(200, 0, 20)
+edge.Color = Color3.fromRGB(190, 175, 140)
 edge.Thickness = 30
 edge.Transparency = 1
 edge.Parent = danger
@@ -224,7 +208,7 @@ edge.Parent = danger
 local zoneLabel = text(0.13, 18)
 zoneLabel.TextTransparency = 0.4
 local alert = text(0.35, 48)
-alert.TextColor3 = Color3.fromRGB(255, 70, 70)
+alert.TextColor3 = Color3.fromRGB(235, 225, 195)
 local alertUntil = 0
 
 local thump = Instance.new("Sound")
@@ -398,7 +382,7 @@ landSound.Parent = player:WaitForChild("PlayerGui")
 local cameraOffsetY = 0
 
 local function setupCharacter(character)
-	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local humanoid = character:WaitForChild("Humanoid", 10)
 	if not humanoid then return end
 
 	humanoid.StateChanged:Connect(function(_, newState)
@@ -419,6 +403,13 @@ end
 
 -- Set up character when respawned
 player.CharacterAdded:Connect(setupCharacter)
+
+-- The old-film tint and a gentle projector flicker.
+local film = Instance.new("ColorCorrectionEffect")
+film.Saturation = Palette.Film.Saturation
+film.Contrast = Palette.Film.Contrast
+film.TintColor = Palette.Film.Tint
+film.Parent = game:GetService("Lighting")
 
 local sendTimer = 0
 RunService.RenderStepped:Connect(function(dt)
@@ -454,6 +445,7 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 	end
 
+	film.Brightness = math.noise(os.clock() * 9) * Palette.Film.Flicker
 	suspense(mine)
 	body(mine, os.clock())
 	showPicker(mine)
