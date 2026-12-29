@@ -7,3 +7,5 @@ analytics-disable: true
 check-update: false
 auto-commits: true
 subtree-only: true
+test-cmd: sh tools/check.sh
+auto-test: true

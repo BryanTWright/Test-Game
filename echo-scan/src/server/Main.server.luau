@@ -5,6 +5,7 @@ local Lighting = game:GetService("Lighting")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Maze = require(ReplicatedStorage.Shared.Maze)
+local Layout = require(ReplicatedStorage.Shared.Layout)
 
 local N, CELL, HEIGHT = Config.GridSize, Config.CellSize, Config.WallHeight
 local BLACK = Color3.new(0, 0, 0)
@@ -26,6 +27,7 @@ local function remote(name, class)
 end
 local lookRemote = remote("Look", "UnreliableRemoteEvent")
 local struggleRemote = remote("Struggle")
+local foundRemote = remote("Found")
 
 local state = Instance.new("Folder")
 state.Name = "State"
@@ -78,25 +80,92 @@ end
 
 local mapFolder, creatureFolder
 local maze, stillers, pickups, exitPosition
+local pools, boards = {}, {}
 
-local function buildStiller(cell)
+-- A statue made of blocks. Real Stillers and harmless decoys look the same.
+local function buildStatue(parent, base)
 	local model = Instance.new("Model")
-	model.Name = "Stiller"
-	local base = cellPosition(cell)
-	local function piece(size, offset)
-		local p = part(model, size, base + offset, "stiller")
+	model.Name = "Statue"
+	local function piece(name, size, offset)
+		local p = part(model, size, base + offset, "statue")
+		p.Name = name
 		p.CanCollide = false
 		return p
 	end
-	local torso = piece(Vector3.new(2.6, 3.4, 1.8), Vector3.new(0, 3.2, 0))
-	piece(Vector3.new(1.8, 2.2, 1.6), Vector3.new(0, 6, 0))
-	piece(Vector3.new(0.7, 4.6, 0.7), Vector3.new(-1.8, 2.8, 0))
-	piece(Vector3.new(0.7, 4.6, 0.7), Vector3.new(1.8, 2.8, 0))
-	piece(Vector3.new(1, 1.6, 1), Vector3.new(-0.7, 0.8, 0))
-	piece(Vector3.new(1, 1.6, 1), Vector3.new(0.7, 0.8, 0))
+	local torso = piece("Torso", Vector3.new(2.6, 3.4, 1.8), Vector3.new(0, 3.2, 0))
+	piece("Head", Vector3.new(1.8, 2.2, 1.6), Vector3.new(0, 6, 0))
+	piece("Arm", Vector3.new(0.7, 4.6, 0.7), Vector3.new(-1.8, 2.8, 0))
+	piece("Arm", Vector3.new(0.7, 4.6, 0.7), Vector3.new(1.8, 2.8, 0))
+	piece("Leg", Vector3.new(1, 1.6, 1), Vector3.new(-0.7, 0.8, 0))
+	piece("Leg", Vector3.new(1, 1.6, 1), Vector3.new(0.7, 0.8, 0))
 	model.PrimaryPart = torso
-	model.Parent = creatureFolder
-	return { model = model, home = cell }
+	model.Parent = parent
+	return model
+end
+
+-- Asleep: arms down. Awake: arms reaching forward, and the scanner shows it red.
+local function setAwake(stiller, awake, hunter)
+	stiller.awake = awake
+	stiller.hunter = hunter
+	stiller.wakeAt = os.clock() + Config.WakeDelay
+	local torso = stiller.model.PrimaryPart
+	for _, p in stiller.model:GetChildren() do
+		p:SetAttribute("ScanKind", if awake then "stiller" else "statue")
+		if p.Name == "Arm" then
+			local side = if torso.CFrame:PointToObjectSpace(p.Position).X < 0 then -1.8 else 1.8
+			p.CFrame = if awake
+				then torso.CFrame * CFrame.new(side, 1, -2) * CFrame.Angles(math.rad(80), 0, 0)
+				else torso.CFrame * CFrame.new(side, -0.4, 0)
+		end
+	end
+	if not awake then stiller.steps.Playing = false end
+end
+
+local function buildStiller(cell)
+	local model = buildStatue(creatureFolder, cellPosition(cell))
+	local steps = Instance.new("Sound")
+	steps.SoundId = "rbxasset://sounds/action_footsteps_plastic.mp3"
+	steps.Looped = true
+	steps.PlaybackSpeed = 0.6
+	steps.Volume = 1.5
+	steps.RollOffMaxDistance = 60
+	steps.Parent = model.PrimaryPart
+	return { model = model, steps = steps, awake = false, wakeAt = 0 }
+end
+
+local function decorate(i, rng)
+	local x, y = Maze.coords(N, i)
+	local zone = Layout.zone(N, x, y)
+	local centre = cellPosition(i)
+	local size = Layout.MaxObstacle
+	for _, corner in Layout.corners() do
+		if rng:NextNumber() > 0.3 then continue end
+		local base = centre + Vector3.new(corner[1], 0, corner[2])
+		if zone == 1 then
+			part(mapFolder, Vector3.new(2, HEIGHT, 2), base + Vector3.new(0, HEIGHT / 2, 0), "wall1")
+		elseif zone == 2 then
+			part(mapFolder, Vector3.new(size, rng:NextNumber(3, 7), size), base + Vector3.new(0, 2, 0), "hedge")
+		elseif zone == 3 then
+			part(mapFolder, Vector3.new(size, 5, 1.2), base + Vector3.new(0, 2.5, 0), "wall3")
+		else
+			part(mapFolder, Vector3.new(size, 3, size), base + Vector3.new(0, 1.5, 0), "crate")
+			part(mapFolder, Vector3.new(2, 2, 2), base + Vector3.new(0, 4, 0), "crate")
+		end
+	end
+	if i == 1 then return end
+	local roll = rng:NextNumber()
+	if zone == 3 and roll < 0.3 then
+		local pool = part(mapFolder, Vector3.new(10, 0.2, 10), centre + Vector3.new(0, 0.1, 0), "sludge")
+		pool.CanCollide = false
+		table.insert(pools, pool.Position)
+	elseif zone == 2 and roll < 0.25 then
+		local board = part(mapFolder, Vector3.new(5, 0.2, 5), centre + Vector3.new(0, 0.1, 0), "board")
+		board.CanCollide = false
+		table.insert(boards, { position = board.Position, readyAt = 0 })
+	elseif zone == 4 and roll < 0.2 then
+		-- A fallen beam to jump over.
+		part(mapFolder, Vector3.new(CELL - 1, 1.2, 1.2), centre + Vector3.new(0, 1.2, 0), "crate")
+	end
 end
 
 local function buildMap()
@@ -108,6 +177,7 @@ local function buildMap()
 	creatureFolder = Instance.new("Folder")
 	creatureFolder.Name = "Creatures"
 	creatureFolder.Parent = workspace
+	pools, boards = {}, {}
 
 	local rng = Random.new()
 	maze = Maze.generate(N, function(k) return rng:NextInteger(1, k) end, Config.ExtraOpenings)
@@ -116,23 +186,25 @@ local function buildMap()
 	part(mapFolder, Vector3.new(span, 1, span), Vector3.new(span / 2, -0.5, span / 2), "floor")
 	part(mapFolder, Vector3.new(span, 1, span), Vector3.new(span / 2, HEIGHT + 0.5, span / 2), "ceiling")
 
-	local function wall(x, z, alongX)
+	local function wall(x, z, alongX, zone)
 		local size = if alongX then Vector3.new(CELL + 1, HEIGHT, 1) else Vector3.new(1, HEIGHT, CELL + 1)
-		part(mapFolder, size, Vector3.new(x, HEIGHT / 2, z), "wall")
+		part(mapFolder, size, Vector3.new(x, HEIGHT / 2, z), "wall" .. zone)
 	end
 	for i = 1, N * N do
 		local x, y = Maze.coords(N, i)
 		local centre = cellPosition(i)
-		if x == 1 then wall(0, centre.Z, false) end
-		if y == 1 then wall(centre.X, 0, true) end
-		if x == N or not maze.open[i][i + 1] then wall(x * CELL, centre.Z, false) end
-		if y == N or not maze.open[i][i + N] then wall(centre.X, y * CELL, true) end
+		local zone = Layout.zone(N, x, y)
+		if x == 1 then wall(0, centre.Z, false, zone) end
+		if y == 1 then wall(centre.X, 0, true, zone) end
+		if x == N or not maze.open[i][i + 1] then wall(x * CELL, centre.Z, false, zone) end
+		if y == N or not maze.open[i][i + N] then wall(centre.X, y * CELL, true, zone) end
+		decorate(i, rng)
 	end
 
 	local fromStart = Maze.distances(maze, 1)
 	local far = {}
 	for i = 2, N * N - 1 do
-		if fromStart[i] >= 5 then table.insert(far, i) end
+		if fromStart[i] >= 4 then table.insert(far, i) end
 	end
 	local function takeFar()
 		if #far == 0 then return rng:NextInteger(2, N * N - 1) end
@@ -150,6 +222,9 @@ local function buildMap()
 	local door = part(mapFolder, Vector3.new(6, 8, 1), exitPosition, "exit")
 	door.CanCollide = false
 
+	for _ = 1, Config.DecoyCount do
+		buildStatue(mapFolder, cellPosition(takeFar()))
+	end
 	stillers = {}
 	for _ = 1, Config.StillerCount do
 		table.insert(stillers, buildStiller(takeFar()))
@@ -176,8 +251,8 @@ local function setSpeed(player, speed)
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
 		humanoid.WalkSpeed = speed
-		humanoid.JumpPower = 0
-		humanoid.JumpHeight = 0
+		humanoid.UseJumpPower = false
+		humanoid.JumpHeight = if speed > 0 then 5 else 0
 	end
 end
 
@@ -284,14 +359,14 @@ Players.PlayerAdded:Connect(addPlayer)
 for _, player in Players:GetPlayers() do addPlayer(player) end
 Players.PlayerRemoving:Connect(function(player) data[player] = nil end)
 
--- Is any free player looking at this Stiller?
-local function watched(stiller)
+-- Is this player (or, with no player given, any free player) looking at it?
+local function watched(stiller, only)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = { mapFolder, creatureFolder }
 	for player, d in data do
 		local head = player.Character and player.Character:FindFirstChild("Head")
-		if status(player) == "free" and head and d.look and not player:GetAttribute("Blinking") then
+		if (not only or player == only) and status(player) == "free" and head and d.look and not player:GetAttribute("Blinking") then
 			for _, height in { 3.2, 6 } do
 				local target = stiller.model.PrimaryPart.Position + Vector3.new(0, height - 3.2, 0)
 				local offset = target - head.Position
@@ -305,20 +380,46 @@ local function watched(stiller)
 	return false
 end
 
+-- A player's scanner touched a statue. Check they really can see it.
+foundRemote.OnServerEvent:Connect(function(player, model)
+	if state:GetAttribute("Phase") ~= "playing" or not data[player] then return end
+	for _, stiller in stillers do
+		if stiller.model == model and not stiller.awake and watched(stiller, player) then
+			setAwake(stiller, true, player)
+		end
+	end
+end)
+
+local function canBeHunted(player)
+	return status(player) == "free" and root(player) ~= nil and os.clock() > data[player].safeUntil
+end
+
 local function moveStiller(stiller, dt)
 	local position = stiller.model.PrimaryPart.Position
 	local here = cellAt(position)
-
-	local target, best = nil, math.huge
 	local dist = Maze.distances(maze, here)
-	for player, d in data do
-		local r = root(player)
-		if status(player) == "free" and r and os.clock() > d.safeUntil then
-			local steps = dist[cellAt(r.Position)] or math.huge
-			if steps < best then target, best = player, steps end
+
+	-- It prefers whoever found it, then whoever is closest.
+	local target, best = nil, math.huge
+	if stiller.hunter and data[stiller.hunter] and canBeHunted(stiller.hunter) then
+		target = stiller.hunter
+		best = dist[cellAt(root(target).Position)]
+	else
+		for player in data do
+			if canBeHunted(player) then
+				local steps = dist[cellAt(root(player).Position)]
+				if steps < best then target, best = player, steps end
+			end
 		end
 	end
-	if not target then return end
+	if not target then
+		stiller.steps.Playing = false
+		return
+	end
+	if best > Config.GiveUpSteps then
+		setAwake(stiller, false)
+		return
+	end
 
 	local r = root(target)
 	local goal = cellAt(r.Position)
@@ -340,20 +441,48 @@ local function moveStiller(stiller, dt)
 		local step = flat.Unit * math.min(flat.Magnitude, Config.StillerSpeed * dt)
 		local newPosition = position + step
 		stiller.model:PivotTo(CFrame.lookAt(newPosition, newPosition + flat.Unit))
+		stiller.steps.Playing = true
 	end
 
 	local gap = r.Position - stiller.model.PrimaryPart.Position
 	if here == goal and Vector3.new(gap.X, 0, gap.Z).Magnitude < Config.GrabRange then
 		grab(target)
-		-- It slips away to a far room after grabbing.
+		-- It slips away and goes back to sleep somewhere new.
 		local away = Maze.distances(maze, goal)
 		local choices = {}
 		for i = 1, N * N do
 			if away[i] >= 6 then table.insert(choices, i) end
 		end
+		setAwake(stiller, false)
 		if #choices > 0 then
 			local base = cellPosition(choices[math.random(#choices)])
 			stiller.model:PivotTo(CFrame.new(base + Vector3.new(0, 3.2, 0)))
+		end
+	end
+end
+
+-- Sludge slows you down. Creaky boards wake the Stillers nearby.
+local function checkFloor(player, position, now)
+	local speed = Config.PlayerSpeed
+	for _, pool in pools do
+		if math.abs(position.X - pool.X) < 5 and math.abs(position.Z - pool.Z) < 5 and position.Y < 4.5 then
+			speed = Config.SlowSpeed
+		end
+	end
+	local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+	if humanoid then humanoid.WalkSpeed = speed end
+
+	for _, board in boards do
+		local flat = Vector3.new(position.X - board.position.X, 0, position.Z - board.position.Z)
+		if now > board.readyAt and flat.Magnitude < 3 and position.Y < 4.5 then
+			board.readyAt = now + 8
+			player:SetAttribute("Creak", now)
+			local near = Maze.distances(maze, cellAt(position))
+			for _, stiller in stillers do
+				if not stiller.awake and near[cellAt(stiller.model.PrimaryPart.Position)] <= Config.NoiseSteps then
+					setAwake(stiller, true, player)
+				end
+			end
 		end
 	end
 end
@@ -394,6 +523,7 @@ RunService.Heartbeat:Connect(function(dt)
 		local r = root(player)
 		if status(player) == "free" and r then
 			free += 1
+			checkFloor(player, r.Position, now)
 			for i = #pickups, 1, -1 do
 				if (pickups[i].Position - r.Position).Magnitude < 5 then
 					pickups[i]:Destroy()
@@ -427,7 +557,13 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 
 	for _, stiller in stillers do
-		if not watched(stiller) then moveStiller(stiller, dt) end
+		if stiller.awake and now > stiller.wakeAt then
+			if watched(stiller) then
+				stiller.steps.Playing = false
+			else
+				moveStiller(stiller, dt)
+			end
+		end
 	end
 end)
 

@@ -26,7 +26,7 @@ end
 
 -- pick(k) must return a whole number from 1 to k.
 function Maze.generate(n, pick, extra)
-	local maze = { n = n, open = {} }
+	local maze = { n = n, open = {}, cache = {} }
 	for i = 1, n * n do maze.open[i] = {} end
 
 	local visited = { [1] = true }
@@ -62,6 +62,7 @@ end
 
 -- Steps from every room to the goal room.
 function Maze.distances(maze, goal)
+	if maze.cache[goal] then return maze.cache[goal] end
 	local dist = { [goal] = 0 }
 	local queue = { goal }
 	local head = 1
@@ -75,6 +76,7 @@ function Maze.distances(maze, goal)
 			end
 		end
 	end
+	maze.cache[goal] = dist
 	return dist
 end
 

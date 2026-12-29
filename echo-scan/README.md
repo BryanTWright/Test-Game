@@ -22,6 +22,7 @@ Also install Roblox Studio. Pull before you start work and push when you finish:
 
 ## Check the code
     luau tests/maze_test.luau
+    luau tests/layout_test.luau
     luau-compile --null src/server/Main.server.luau
 
 ## Play it
@@ -41,8 +42,12 @@ Also install Roblox Studio. Pull before you start work and push when you finish:
 On phones, use the on-screen Scan, Sweep and Struggle buttons.
 
 ## Rules
-- Collect 3 power cells (yellow dots), then reach the exit (green).
-- A Stiller (red dots) freezes while any free player looks at it.
+- Collect 4 power cells (yellow dots), then reach the exit (green).
+- Statues (white dots) may be harmless, or Stillers that are still asleep.
+- Scan a sleeping Stiller and it wakes, turns red, and hunts whoever found it.
+- An awake Stiller freezes while any free player looks at it.
+- Creaky boards wake the ones nearby. Sludge slows you. Jump the fallen beams.
+- A heartbeat and red screen edge mean an awake one is close.
 - You blink every so often, and they can move then.
 - If one grabs you, a teammate has 45 seconds to pull you free.
 - The team wins when someone reaches the exit and nobody is still held.
@@ -55,10 +60,13 @@ Numbers are in `src/shared/Config.luau`. After any change, rebuild and reopen:
 Rebuilding replaces `EchoScan.rbxlx`, so make changes in `src/`, not in Studio.
 
 ## Using the local model
-    tools/local-helper.sh
+Start it with the files your task names:
 
-Then type: `Do Task 1 in TASKS.md`. Type `/exit` when it finishes. Then rebuild,
-playtest, and ask Claude to review the change. Aider saves its edit as a git commit.
+    tools/local-helper.sh src/shared/Messages.luau
+
+Then type: `Do task 1 in TASKS.md`. It runs the checks after editing and saves
+its change as a git commit. Type `/exit`, then play it in Studio. `/undo` in
+Aider takes back its last change.
 
 ## Publishing
 In Studio: File > Publish to Roblox. Fill in the content questionnaire, and only

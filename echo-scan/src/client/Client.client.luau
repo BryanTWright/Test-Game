@@ -5,18 +5,30 @@ local ContextActionService = game:GetService("ContextActionService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Messages = require(ReplicatedStorage.Shared.Messages)
+local Layout = require(ReplicatedStorage.Shared.Layout)
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local state = ReplicatedStorage:WaitForChild("State")
 local lookRemote = ReplicatedStorage:WaitForChild("Look")
 local struggleRemote = ReplicatedStorage:WaitForChild("Struggle")
+local foundRemote = ReplicatedStorage:WaitForChild("Found")
+local reported = {}
 
 local COLORS = {
 	wall = Color3.fromRGB(0, 200, 255),
 	floor = Color3.fromRGB(40, 80, 160),
 	ceiling = Color3.fromRGB(70, 50, 130),
 	stiller = Color3.fromRGB(255, 40, 60),
+	statue = Color3.fromRGB(220, 220, 235),
+	wall1 = Color3.fromRGB(0, 200, 255),
+	wall2 = Color3.fromRGB(80, 200, 120),
+	wall3 = Color3.fromRGB(70, 110, 255),
+	wall4 = Color3.fromRGB(190, 130, 255),
+	hedge = Color3.fromRGB(40, 150, 60),
+	crate = Color3.fromRGB(200, 130, 70),
+	sludge = Color3.fromRGB(150, 190, 0),
+	board = Color3.fromRGB(255, 190, 120),
 	power = Color3.fromRGB(255, 220, 0),
 	exit = Color3.fromRGB(60, 255, 100),
 	friend = Color3.fromRGB(255, 150, 40),
@@ -39,11 +51,11 @@ local dots, nextDot = {}, 1
 local ghosts = {} -- dots on moving things fade quickly
 
 local function place(position, kind)
-	local moving = kind == "stiller" or kind == "friend"
+	local moving = kind == "stiller" or kind == "statue" or kind == "friend"
 	local dot
 	if moving then
 		dot = newDot()
-		table.insert(ghosts, { dot = dot, expires = os.clock() + 1.2 })
+		table.insert(ghosts, { dot = dot, expires = os.clock() + (if kind == "statue" then 4 else 1.2) })
 	else
 		dot = dots[nextDot]
 		if not dot then
@@ -75,6 +87,11 @@ local function ray(spread)
 	local model = hit.Instance:FindFirstAncestorOfClass("Model")
 	if model and Players:GetPlayerFromCharacter(model) then kind = "friend" end
 	place(hit.Position, kind)
+	-- Finding a statue may wake it.
+	if kind == "statue" and model and os.clock() > (reported[model] or 0) then
+		reported[model] = os.clock() + 1
+		foundRemote:FireServer(model)
+	end
 end
 
 local scanning = false
@@ -130,8 +147,78 @@ local crosshair = text(0.49, 16)
 crosshair.Text = "+"
 
 state:GetAttributeChangedSignal("Phase"):Connect(function()
-	if state:GetAttribute("Phase") == "playing" then clearDots() end
+	if state:GetAttribute("Phase") == "playing" then
+		clearDots()
+		reported = {}
+	end
 end)
+
+-- Suspense: a heartbeat and red edge that grow as an awake Stiller gets close.
+local danger = Instance.new("Frame")
+danger.Size = UDim2.fromScale(1, 1)
+danger.BackgroundTransparency = 1
+danger.BorderSizePixel = 0
+danger.Parent = gui
+local edge = Instance.new("UIStroke")
+edge.Color = Color3.fromRGB(200, 0, 20)
+edge.Thickness = 30
+edge.Transparency = 1
+edge.Parent = danger
+
+local zoneLabel = text(0.13, 18)
+zoneLabel.TextTransparency = 0.4
+local alert = text(0.35, 48)
+alert.TextColor3 = Color3.fromRGB(255, 70, 70)
+local alertUntil = 0
+
+local thump = Instance.new("Sound")
+thump.SoundId = "rbxasset://sounds/electronicpingshort.wav"
+thump.PlaybackSpeed = 0.25
+thump.Parent = gui
+local nextThump = 0
+
+local function shout(message, seconds)
+	alert.Text = message
+	alertUntil = os.clock() + seconds
+end
+player:GetAttributeChangedSignal("Creak"):Connect(function() shout("CREAK! Something heard you.", 2) end)
+player:GetAttributeChangedSignal("Status"):Connect(function()
+	if player:GetAttribute("Status") == "grabbed" then shout("GOT YOU!", 2.5) end
+end)
+
+local function closestAwake(position)
+	local best = math.huge
+	local folder = workspace:FindFirstChild("Creatures")
+	for _, model in (if folder then folder:GetChildren() else {}) do
+		local torso = model.PrimaryPart
+		if torso and torso:GetAttribute("ScanKind") == "stiller" then
+			best = math.min(best, (torso.Position - position).Magnitude)
+		end
+	end
+	return best
+end
+
+local function suspense(mine)
+	local character = player.Character
+	local body = character and character:FindFirstChild("HumanoidRootPart")
+	local near = 0
+	if body and mine ~= "lobby" then
+		near = math.clamp(1 - (closestAwake(body.Position) - 6) / 34, 0, 1)
+		local n = Config.GridSize
+		local x = math.clamp(math.floor(body.Position.X / Config.CellSize) + 1, 1, n)
+		local y = math.clamp(math.floor(body.Position.Z / Config.CellSize) + 1, 1, n)
+		zoneLabel.Text = Layout.Zones[Layout.zone(n, x, y)]
+	else
+		zoneLabel.Text = ""
+	end
+	edge.Transparency = 1 - near * 0.7
+	if near > 0 and os.clock() > nextThump then
+		nextThump = os.clock() + 1.1 - near * 0.75
+		thump.Volume = near
+		thump:Play()
+	end
+	alert.Visible = os.clock() < alertUntil
+end
 
 local sendTimer = 0
 RunService.RenderStepped:Connect(function(dt)
@@ -155,6 +242,7 @@ RunService.RenderStepped:Connect(function(dt)
 		lookRemote:FireServer(camera.CFrame.LookVector)
 	end
 
+	suspense(mine)
 	blink.Visible = mine == "free" and player:GetAttribute("Blinking") == true
 	top.Text = Messages.status(state:GetAttribute("Phase"), state:GetAttribute("Cells"), Config.CellsNeeded, state:GetAttribute("Result"))
 	hint.Text = Messages.hint(mine, player:GetAttribute("CanStruggle"), state:GetAttribute("Cells"), Config.CellsNeeded)
