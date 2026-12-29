@@ -9,6 +9,8 @@ local Layout = require(ReplicatedStorage.Shared.Layout)
 local Stamina = require(ReplicatedStorage.Shared.Stamina)
 local StillerModel = require(ReplicatedStorage.Shared.StillerModel)
 local Scenery = require(ReplicatedStorage.Shared.Scenery)
+local Stages = require(ReplicatedStorage.Shared.Stages)
+local Ship = require(ReplicatedStorage.Shared.Ship)
 
 local N, CELL, HEIGHT = Config.GridSize, Config.CellSize, Config.WallHeight
 local BLACK = Color3.new(0, 0, 0)
@@ -34,6 +36,7 @@ local lookRemote = remote("Look", "UnreliableRemoteEvent")
 local struggleRemote = remote("Struggle")
 local foundRemote = remote("Found")
 local voteRemote = remote("Vote")
+local crewRemote = remote("Crew")
 local runRemote = remote("Run")
 local dotsRemote = remote("Dots")
 
@@ -44,6 +47,19 @@ state:SetAttribute("Cells", 0)
 state:SetAttribute("Result", "")
 state:SetAttribute("Mode", Config.DefaultMode)
 state:SetAttribute("NextMode", Config.DefaultMode)
+local stageIndex = 1
+local function showStage()
+	local stage = Stages.List[stageIndex]
+	state:SetAttribute("Stage", stageIndex)
+	state:SetAttribute("StageName", stage.name)
+	state:SetAttribute("Objective", stage.objective)
+	state:SetAttribute("Needed", stage.needed)
+end
+showStage()
+state:SetAttribute("Aboard", 0)
+state:SetAttribute("CrewSize", 1)
+state:SetAttribute("Launch", 0)
+state:SetAttribute("Captain", "")
 state.Parent = ReplicatedStorage
 
 local function part(parent, size, position, kind)
@@ -61,9 +77,10 @@ local function part(parent, size, position, kind)
 end
 
 -- Lobby: a lit ring high above the maze.
-part(workspace, Vector3.new(40, 1, 40), LOBBY)
-for _, side in { Vector3.new(20, 0, 0), Vector3.new(-20, 0, 0), Vector3.new(0, 0, 20), Vector3.new(0, 0, -20) } do
-	local size = if side.X ~= 0 then Vector3.new(1, 8, 40) else Vector3.new(40, 8, 1)
+local DECK = LOBBY + Vector3.new(0, 0, 24)
+part(workspace, Vector3.new(70, 1, 70), LOBBY)
+for _, side in { Vector3.new(35, 0, 0), Vector3.new(-35, 0, 0), Vector3.new(0, 0, 35), Vector3.new(0, 0, -35) } do
+	local size = if side.X ~= 0 then Vector3.new(1, 8, 70) else Vector3.new(70, 8, 1)
 	part(workspace, size, LOBBY + side + Vector3.new(0, 4, 0))
 	local glow = part(workspace, size * Vector3.new(1, 0.04, 1), LOBBY + side * 0.97 + Vector3.new(0, 0.7, 0))
 	glow.Material = Enum.Material.Neon
@@ -77,9 +94,13 @@ spawnPad.Color = BLACK
 spawnPad.Neutral = true
 spawnPad.Parent = workspace
 
+Ship.build(workspace, function(parent, size, position)
+	return part(parent, size, position)
+end, DECK)
+
 -- Both monsters on show in the lobby, so you can study them safely.
 for index, kind in StillerModel.Kinds do
-	local spot = LOBBY + Vector3.new(if index == 1 then -11 else 11, 0, -13)
+	local spot = LOBBY + Vector3.new(if index == 1 then -22 else 22, 0, -24)
 	part(workspace, Vector3.new(6, 1.4, 6), spot + Vector3.new(0, 1, 0)).Color = Color3.fromRGB(80, 82, 78)
 	local model = StillerModel.build(kind, workspace, spot + Vector3.new(0, 2.8, 0), function(parent, size, position)
 		return part(parent, size, position)
@@ -109,6 +130,7 @@ end
 local mapFolder, creatureFolder
 local maze, stillers, pickups, exitPosition
 local pools, boards = {}, {}
+local buildObjective
 local mode = Config.Modes[Config.DefaultMode] -- the version being played
 
 -- Real Stillers and harmless decoys share the same two shapes.
@@ -254,6 +276,78 @@ local function buildLandmark(room, rng)
 	end
 end
 
+local data = {} -- per player
+
+local function isFree(player)
+	return data[player] ~= nil and player:GetAttribute("Status") == "free"
+end
+
+local function done(objective)
+	local index = table.find(pickups, objective)
+	if not index then return false end
+	table.remove(pickups, index)
+	state:SetAttribute("Cells", state:GetAttribute("Cells") + 1)
+	return true
+end
+
+local wakeNear -- defined with the Stiller code below
+
+local function addPrompt(target, action, seconds, onDone)
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = action
+	prompt.HoldDuration = seconds
+	prompt.MaxActivationDistance = 9
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = target
+	prompt.Triggered:Connect(function(player)
+		if isFree(player) then
+			prompt.Enabled = false
+			onDone(player)
+		end
+	end)
+end
+
+function buildObjective(kind, centre) -- declared near the top
+	local model = Instance.new("Model")
+	model.Name = "Objective"
+	model.Parent = mapFolder
+	local function piece(size, offset, colour, material)
+		local p = part(model, size, centre + offset, "power")
+		p.Color = colour
+		p.Material = material or Enum.Material.Slate
+		p.CanCollide = false
+		return p
+	end
+	local amber, suit = Color3.fromRGB(236, 200, 130), Color3.fromRGB(150, 140, 112)
+	local objective = { model = model, kind = kind }
+	if kind == "cells" then
+		objective.main = piece(Vector3.new(1.5, 2.5, 1.5), Vector3.new(0, 2, 0), amber, Enum.Material.Neon)
+	elseif kind == "explorers" then
+		objective.main = piece(Vector3.new(1.8, 2.2, 1), Vector3.new(0, 2.8, 0), suit)
+		piece(Vector3.new(1.3, 1.3, 1.3), Vector3.new(0, 4.6, 0), amber, Enum.Material.Glass)
+		piece(Vector3.new(0.7, 1.8, 0.7), Vector3.new(-0.5, 0.9, 0), suit)
+		piece(Vector3.new(0.7, 1.8, 0.7), Vector3.new(0.5, 0.9, 0), suit)
+		piece(Vector3.new(1.4, 1.6, 0.6), Vector3.new(0, 2.9, 0.9), suit, Enum.Material.Metal)
+		addPrompt(objective.main, "Free explorer", 3, function()
+			if done(objective) then model:Destroy() end
+		end)
+	else
+		objective.main = piece(Vector3.new(1.2, 5, 1.2), Vector3.new(0, 2.5, 0), suit, Enum.Material.Metal)
+		local lamp = piece(Vector3.new(1.8, 1.8, 1.8), Vector3.new(0, 5.8, 0), suit, Enum.Material.Metal)
+		addPrompt(objective.main, "Light beacon", 5, function(player)
+			if not done(objective) then return end
+			lamp.Color = amber
+			lamp.Material = Enum.Material.Neon
+			local light = Instance.new("PointLight")
+			light.Color, light.Range, light.Brightness = amber, 24, 1.5
+			light.Parent = lamp
+			-- The clang carries: nearby Stillers wake.
+			wakeNear(player, centre)
+		end)
+	end
+	return objective
+end
+
 local function buildMap()
 	if mapFolder then mapFolder:Destroy() end
 	if creatureFolder then creatureFolder:Destroy() end
@@ -301,10 +395,9 @@ local function buildMap()
 	end
 
 	pickups = {}
-	for _ = 1, Config.CellsNeeded do
-		local p = part(mapFolder, Vector3.new(1.5, 2.5, 1.5), cellPosition(takeFar()) + Vector3.new(0, 2, 0), "power")
-		p.CanCollide = false
-		table.insert(pickups, p)
+	local stage = Stages.List[stageIndex]
+	for _ = 1, stage.needed do
+		table.insert(pickups, buildObjective(stage.kind, cellPosition(takeFar())))
 	end
 
 	exitPosition = cellPosition(N * N) + Vector3.new(0, 4, 0)
@@ -338,8 +431,6 @@ local function buildMap()
 		table.insert(stillers, buildStiller(takeFar()))
 	end
 end
-
-local data = {} -- per player
 
 local function root(player)
 	local character = player.Character
@@ -570,6 +661,17 @@ local function moveStiller(stiller, dt)
 	end
 end
 
+function wakeNear(player, position)
+	if #stillers == 0 then return end
+	player:SetAttribute("Creak", os.clock())
+	local near = Maze.distances(maze, cellAt(position))
+	for _, stiller in stillers do
+		if not stiller.awake and near[cellAt(stiller.model.PrimaryPart.Position)] <= Config.NoiseSteps then
+			setAwake(stiller, true, player)
+		end
+	end
+end
+
 -- Sludge slows you down. Creaky boards wake the Stillers nearby.
 local function checkFloor(player, position, now, dt)
 	local speed = Config.PlayerSpeed
@@ -595,18 +697,18 @@ local function checkFloor(player, position, now, dt)
 		local flat = Vector3.new(position.X - board.position.X, 0, position.Z - board.position.Z)
 		if #stillers > 0 and now > board.readyAt and flat.Magnitude < 3 and position.Y < 4.5 then
 			board.readyAt = now + 8
-			player:SetAttribute("Creak", now)
-			local near = Maze.distances(maze, cellAt(position))
-			for _, stiller in stillers do
-				if not stiller.awake and near[cellAt(stiller.model.PrimaryPart.Position)] <= Config.NoiseSteps then
-					setAwake(stiller, true, player)
-				end
-			end
+			wakeNear(player, position)
 		end
 	end
 end
 
-local function finish(result)
+local function finish(won)
+	local nextIndex, escapedPlanet = Stages.after(stageIndex, won)
+	local result = if not won then "The Stillers got everyone. Try that stage again."
+		elseif escapedPlanet then "You made it off the planet!"
+		else `Stage complete! Next: {Stages.List[nextIndex].name}`
+	stageIndex = nextIndex
+	showStage()
 	state:SetAttribute("Result", result)
 	state:SetAttribute("Phase", "waiting")
 	for _, player in Players:GetPlayers() do
@@ -664,7 +766,7 @@ voteRemote.OnServerEvent:Connect(function(player, name)
 	state:SetAttribute("NextMode", chooseMode())
 end)
 
-local function startRound()
+local function startRound(crew)
 	local name = chooseMode()
 	mode = Config.Modes[name]
 	state:SetAttribute("Mode", name)
@@ -672,8 +774,9 @@ local function startRound()
 	buildMap()
 	state:SetAttribute("Cells", 0)
 	state:SetAttribute("Result", "")
-	for player, d in data do
-		if root(player) then
+	for _, player in crew do
+		local d = data[player]
+		if d and root(player) then
 			d.struggled = false
 			d.stamina = Stamina.new()
 			player:SetAttribute("Stamina", 1)
@@ -701,10 +804,10 @@ RunService.Heartbeat:Connect(function(dt)
 			free += 1
 			checkFloor(player, r.Position, now, dt)
 			for i = #pickups, 1, -1 do
-				if (pickups[i].Position - r.Position).Magnitude < 5 then
-					pickups[i]:Destroy()
-					table.remove(pickups, i)
-					state:SetAttribute("Cells", state:GetAttribute("Cells") + 1)
+				local objective = pickups[i]
+				if objective.kind == "cells" and (objective.main.Position - r.Position).Magnitude < 5 then
+					done(objective)
+					objective.model:Destroy()
 				end
 			end
 			if #pickups == 0 and (exitPosition - r.Position).Magnitude < 6 then escaped = true end
@@ -724,11 +827,11 @@ RunService.Heartbeat:Connect(function(dt)
 
 	-- The team only wins once nobody is left held.
 	if escaped and grabbed == 0 then
-		finish("You escaped together!")
+		finish(true)
 		return
 	end
 	if free == 0 and not canStruggle then
-		finish("The Stillers got everyone.")
+		finish(false)
 		return
 	end
 
@@ -743,10 +846,48 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 end)
 
+-- Boarding: the first one aboard is captain and picks the crew size.
+local boarded = {} -- players on the deck, in the order they arrived
+local chosenSize
+
+local function onDeck(player)
+	local r = root(player)
+	if not r or not data[player] or player:GetAttribute("Status") ~= "lobby" then return false end
+	local offset = r.Position - DECK
+	return math.abs(offset.X) < 9 and math.abs(offset.Z) < 7 and offset.Y > 0 and offset.Y < 8
+end
+
+crewRemote.OnServerEvent:Connect(function(player, size)
+	if player == boarded[1] and type(size) == "number" and size % 1 == 0 and size >= 1 and size <= Config.MaxCrew then
+		chosenSize = size
+	end
+end)
+
+local countdown = 0
 while true do
-	task.wait(1)
-	if state:GetAttribute("Phase") == "waiting" and #Players:GetPlayers() > 0 then
-		task.wait(Config.Intermission)
-		if #Players:GetPlayers() > 0 then startRound() end
+	task.wait(0.25)
+	if state:GetAttribute("Phase") ~= "waiting" then continue end
+
+	for i = #boarded, 1, -1 do
+		if not boarded[i].Parent or not onDeck(boarded[i]) then table.remove(boarded, i) end
+	end
+	for _, player in Players:GetPlayers() do
+		if onDeck(player) and not table.find(boarded, player) then table.insert(boarded, player) end
+	end
+	if #boarded == 0 then chosenSize = nil end
+
+	local size = Stages.crewSize(chosenSize, #Players:GetPlayers(), Config.MaxCrew)
+	state:SetAttribute("CrewSize", size)
+	state:SetAttribute("Aboard", math.min(#boarded, size))
+	state:SetAttribute("Captain", if boarded[1] then boarded[1].Name else "")
+
+	countdown = if Stages.ready(#boarded, size) then countdown + 0.25 else 0
+	state:SetAttribute("Launch", if countdown > 0 then math.ceil(Config.LaunchCountdown - countdown) else 0)
+	if countdown >= Config.LaunchCountdown then
+		countdown = 0
+		local crew = {}
+		for i = 1, size do table.insert(crew, boarded[i]) end
+		table.clear(boarded)
+		startRound(crew)
 	end
 end

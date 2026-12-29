@@ -23,6 +23,8 @@ return {
 	NoiseSteps = 5,        -- how far a creaky board wakes them
 	SlowSpeed = 8,         -- walking through sludge
 	PlayerSpeed = 14,
+	MaxCrew = 4,           -- biggest crew the ship takes
+	LaunchCountdown = 5,   -- seconds after the crew is aboard
 	RunSpeed = 20,
 
 	-- The scanner battery (not used in Explorer). It refills whenever you stop.

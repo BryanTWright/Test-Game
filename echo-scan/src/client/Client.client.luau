@@ -15,6 +15,7 @@ local lookRemote = ReplicatedStorage:WaitForChild("Look")
 local struggleRemote = ReplicatedStorage:WaitForChild("Struggle")
 local foundRemote = ReplicatedStorage:WaitForChild("Found")
 local voteRemote = ReplicatedStorage:WaitForChild("Vote")
+local crewRemote = ReplicatedStorage:WaitForChild("Crew")
 local runRemote = ReplicatedStorage:WaitForChild("Run")
 local dotsRemote = ReplicatedStorage:WaitForChild("Dots")
 local outgoing, sendDots = {}, 0 -- dots waiting to be shared with the team
@@ -272,13 +273,14 @@ end
 
 -- Lobby: pick which version to play.
 local picker = Instance.new("Frame")
-picker.AnchorPoint = Vector2.new(0.5, 0.5)
-picker.Position = UDim2.fromScale(0.5, 0.5)
-picker.Size = UDim2.new(0.8, 0, 0, 220)
+picker.AnchorPoint = Vector2.new(0, 0.5)
+picker.Position = UDim2.new(0, 12, 0.5, 0)
+picker.Size = UDim2.new(0.3, 0, 0, 290)
 picker.BackgroundTransparency = 1
 picker.Parent = gui
 local sizeLimit = Instance.new("UISizeConstraint")
-sizeLimit.MaxSize = Vector2.new(420, 220)
+sizeLimit.MaxSize = Vector2.new(260, 290)
+sizeLimit.MinSize = Vector2.new(190, 290)
 sizeLimit.Parent = picker
 local list = Instance.new("UIListLayout")
 list.Padding = UDim.new(0, 8)
@@ -301,7 +303,37 @@ for order, name in Config.ModeOrder do
 	buttons[name] = button
 end
 
+-- The captain (first aboard) picks how many are coming.
+local crewRow = Instance.new("Frame")
+crewRow.LayoutOrder = 10
+crewRow.Size = UDim2.new(1, 0, 0, 40)
+crewRow.BackgroundTransparency = 1
+crewRow.Parent = picker
+local rowLayout = Instance.new("UIListLayout")
+rowLayout.FillDirection = Enum.FillDirection.Horizontal
+rowLayout.Padding = UDim.new(0, 6)
+rowLayout.Parent = crewRow
+
+local crewButtons = {}
+for size = 1, Config.MaxCrew do
+	local button = Instance.new("TextButton")
+	button.Size = UDim2.new(1 / Config.MaxCrew, -5, 1, 0)
+	button.TextColor3 = Color3.new(1, 1, 1)
+	button.Font = Enum.Font.GothamMedium
+	button.TextSize = 16
+	button.Text = tostring(size)
+	button.Parent = crewRow
+	button.Activated:Connect(function() crewRemote:FireServer(size) end)
+	crewButtons[size] = button
+end
+
 local function showPicker(mine)
+	for size, button in crewButtons do
+		button.BackgroundColor3 = if state:GetAttribute("CrewSize") == size
+			then Color3.fromRGB(150, 118, 70)
+			else Color3.fromRGB(30, 35, 55)
+		button.TextTransparency = if state:GetAttribute("Captain") == player.Name then 0 else 0.5
+	end
 	picker.Visible = mine == "lobby"
 	for name, button in buttons do
 		button.BackgroundColor3 = if player:GetAttribute("Vote") == name
@@ -498,9 +530,18 @@ RunService.RenderStepped:Connect(function(dt)
 	body(mine, os.clock())
 	showPicker(mine)
 	if mine == "lobby" then
-		zoneLabel.Text = "Pick a version. Next game: " .. state:GetAttribute("NextMode")
+		local launch = state:GetAttribute("Launch")
+		zoneLabel.Text = if launch > 0 then `Lift off in {launch}...`
+			else `Stage {state:GetAttribute("Stage")}: {state:GetAttribute("StageName")} | {state:GetAttribute("NextMode")} | Aboard {state:GetAttribute("Aboard")}/{state:GetAttribute("CrewSize")}`
 	end
 	blink.Visible = mine == "free" and player:GetAttribute("Blinking") == true
-	top.Text = Messages.status(state:GetAttribute("Phase"), state:GetAttribute("Cells"), Config.CellsNeeded, state:GetAttribute("Result"))
-	hint.Text = Messages.hint(mine, player:GetAttribute("CanStruggle"), state:GetAttribute("Cells"), Config.CellsNeeded)
+	local cells, needed = state:GetAttribute("Cells"), state:GetAttribute("Needed")
+	top.Text = Messages.status(state:GetAttribute("Phase"), cells, needed, state:GetAttribute("Result"))
+	hint.Text = Messages.hint(mine, player:GetAttribute("CanStruggle"), cells, needed)
+	if mine == "lobby" then
+		if state:GetAttribute("Result") == "" then top.Text = "Find the lost team. Then get off this planet." end
+		hint.Text = "Board the Lantern Moth. First aboard picks the crew size (1-4)."
+	elseif state:GetAttribute("Phase") == "playing" then
+		top.Text = `{state:GetAttribute("Objective")} ({cells}/{needed})`
+	end
 end)

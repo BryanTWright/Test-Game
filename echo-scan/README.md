@@ -64,10 +64,21 @@ Both are our own designs: **the Hollow**, tall with a cracked bone mask and a cr
 of broken branches, and **the Prowler**, a hunched stone beast with back spines.
 Colours live in `src/shared/Palette.luau`, shapes in `src/shared/StillerModel.luau`.
 
+## The story
+Your crew flies the **Lantern Moth** to a dark planet to find a lost survey team,
+and then has to get off it again.
+
+1. **Landfall:** collect 4 power cells, then reach the gate.
+2. **The Lost Survey Team:** free 3 trapped explorers, then reach the gate.
+3. **Lift Off:** light 3 beacons (the noise wakes Stillers), then run for the ship.
+
+In the lobby, walk onto the ship. The first aboard is captain and picks a crew of
+1 to 4. It lifts off 5 seconds after that many are aboard.
+
 ## Rules
 - Your team sees the wall and object dots you scan, never the monsters.
 - In Hybrid and Scary the scanner has a battery (the thin bar). Stop scanning to refill it.
-- Collect 4 power cells (yellow dots), then reach the exit (green).
+- Finish the stage goal (amber dots), then reach the gate (green).
 - Statues (white dots) may be harmless, or Stillers that are still asleep.
 - Scan a sleeping Stiller and it wakes, turns red, and hunts whoever found it.
 - An awake Stiller freezes while any free player looks at it.
