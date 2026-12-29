@@ -28,12 +28,15 @@ end
 local lookRemote = remote("Look", "UnreliableRemoteEvent")
 local struggleRemote = remote("Struggle")
 local foundRemote = remote("Found")
+local voteRemote = remote("Vote")
 
 local state = Instance.new("Folder")
 state.Name = "State"
 state:SetAttribute("Phase", "waiting")
 state:SetAttribute("Cells", 0)
 state:SetAttribute("Result", "")
+state:SetAttribute("Mode", Config.DefaultMode)
+state:SetAttribute("NextMode", Config.DefaultMode)
 state.Parent = ReplicatedStorage
 
 local function part(parent, size, position, kind)
@@ -81,6 +84,7 @@ end
 local mapFolder, creatureFolder
 local maze, stillers, pickups, exitPosition
 local pools, boards = {}, {}
+local mode = Config.Modes[Config.DefaultMode] -- the version being played
 
 -- A statue made of blocks. Real Stillers and harmless decoys look the same.
 local function buildStatue(parent, base)
@@ -222,11 +226,11 @@ local function buildMap()
 	local door = part(mapFolder, Vector3.new(6, 8, 1), exitPosition, "exit")
 	door.CanCollide = false
 
-	for _ = 1, Config.DecoyCount do
+	for _ = 1, mode.Decoys do
 		buildStatue(mapFolder, cellPosition(takeFar()))
 	end
 	stillers = {}
-	for _ = 1, Config.StillerCount do
+	for _ = 1, mode.Stillers do
 		table.insert(stillers, buildStiller(takeFar()))
 	end
 end
@@ -294,7 +298,7 @@ local function grab(player)
 	setSpeed(player, 0)
 	r.Anchored = true
 	local d = data[player]
-	d.grabbedUntil = os.clock() + Config.GrabTimeout
+	d.grabbedUntil = os.clock() + mode.GrabTimeout
 	d.taps = 0
 	player:SetAttribute("CanStruggle", playersInMaze() == 1 and not d.struggled)
 
@@ -438,7 +442,7 @@ local function moveStiller(stiller, dt)
 
 	local flat = Vector3.new(aim.X, position.Y, aim.Z) - position
 	if flat.Magnitude > 0.1 then
-		local step = flat.Unit * math.min(flat.Magnitude, Config.StillerSpeed * dt)
+		local step = flat.Unit * math.min(flat.Magnitude, mode.StillerSpeed * dt)
 		local newPosition = position + step
 		stiller.model:PivotTo(CFrame.lookAt(newPosition, newPosition + flat.Unit))
 		stiller.steps.Playing = true
@@ -474,7 +478,7 @@ local function checkFloor(player, position, now)
 
 	for _, board in boards do
 		local flat = Vector3.new(position.X - board.position.X, 0, position.Z - board.position.Z)
-		if now > board.readyAt and flat.Magnitude < 3 and position.Y < 4.5 then
+		if #stillers > 0 and now > board.readyAt and flat.Magnitude < 3 and position.Y < 4.5 then
 			board.readyAt = now + 8
 			player:SetAttribute("Creak", now)
 			local near = Maze.distances(maze, cellAt(position))
@@ -495,7 +499,31 @@ local function finish(result)
 	end
 end
 
+-- The most popular vote wins. A tie goes to the gentler version.
+local function chooseMode()
+	local votes = {}
+	for _, player in Players:GetPlayers() do
+		local vote = player:GetAttribute("Vote")
+		if vote then votes[vote] = (votes[vote] or 0) + 1 end
+	end
+	local winner, most = Config.DefaultMode, 0
+	for _, name in Config.ModeOrder do
+		if (votes[name] or 0) > most then winner, most = name, votes[name] end
+	end
+	return winner
+end
+
+voteRemote.OnServerEvent:Connect(function(player, name)
+	if type(name) ~= "string" or not table.find(Config.ModeOrder, name) then return end
+	player:SetAttribute("Vote", name)
+	state:SetAttribute("NextMode", chooseMode())
+end)
+
 local function startRound()
+	local name = chooseMode()
+	mode = Config.Modes[name]
+	state:SetAttribute("Mode", name)
+	state:SetAttribute("NextMode", name)
 	buildMap()
 	state:SetAttribute("Cells", 0)
 	state:SetAttribute("Result", "")
@@ -532,8 +560,8 @@ RunService.Heartbeat:Connect(function(dt)
 				end
 			end
 			if #pickups == 0 and (exitPosition - r.Position).Magnitude < 6 then escaped = true end
-			if now >= d.nextBlink then
-				d.nextBlink = now + math.random(Config.BlinkEvery[1], Config.BlinkEvery[2])
+			if mode.Blink and now >= d.nextBlink then
+				d.nextBlink = now + math.random(mode.Blink[1], mode.Blink[2])
 				player:SetAttribute("Blinking", true)
 				task.delay(Config.BlinkLength, function()
 					if player.Parent then player:SetAttribute("Blinking", false) end

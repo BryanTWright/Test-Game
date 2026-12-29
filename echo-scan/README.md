@@ -41,6 +41,16 @@ Also install Roblox Studio. Pull before you start work and push when you finish:
 
 On phones, use the on-screen Scan, Sweep and Struggle buttons.
 
+## Versions
+Pick one in the lobby. With friends, the most votes wins and a tie goes to the
+gentler one. With no votes it is Hybrid.
+
+| Version | What it is like |
+|---|---|
+| Explorer | No Stillers or blinking. Explore, collect cells, find the exit. |
+| Hybrid | 7 slower Stillers, longer between blinks. |
+| Scary | 14 faster Stillers. |
+
 ## Rules
 - Collect 4 power cells (yellow dots), then reach the exit (green).
 - Statues (white dots) may be harmless, or Stillers that are still asleep.

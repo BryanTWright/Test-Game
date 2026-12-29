@@ -16,10 +16,9 @@ task, `sh tools/check.sh` must pass. Mark it done here and play it in Studio.
   `Config.ColorBlind = false`. Stiller, statue, power and exit must be easy to
   tell apart without red and green.
 
-- [ ] **3. Difficulty presets.** `src/shared/Config.luau`
-  Add `Config.Difficulty = "Normal"` with "Easy" and "Scary" options that change
-  StillerCount, StillerSpeed, CellsNeeded and BlinkEvery. Apply the preset just
-  before `return`, so the rest of the game needs no changes.
+- [ ] **3. Balance the three versions.** `src/shared/Config.luau`, `Config.Modes` only
+  After playtesting, adjust the numbers and the one-line `about` text for Explorer,
+  Hybrid and Scary. Keep Explorer with 0 Stillers.
 
 - [ ] **4. Zone warnings.** `src/shared/Messages.luau`, `src/client/Client.client.luau`
   Add `Messages.zoneTip(zoneName)` with one tip per zone (creaky boards, sludge,

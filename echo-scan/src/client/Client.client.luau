@@ -13,6 +13,7 @@ local state = ReplicatedStorage:WaitForChild("State")
 local lookRemote = ReplicatedStorage:WaitForChild("Look")
 local struggleRemote = ReplicatedStorage:WaitForChild("Struggle")
 local foundRemote = ReplicatedStorage:WaitForChild("Found")
+local voteRemote = ReplicatedStorage:WaitForChild("Vote")
 local reported = {}
 
 local COLORS = {
@@ -220,13 +221,53 @@ local function suspense(mine)
 	alert.Visible = os.clock() < alertUntil
 end
 
+-- Lobby: pick which version to play.
+local picker = Instance.new("Frame")
+picker.AnchorPoint = Vector2.new(0.5, 0.5)
+picker.Position = UDim2.fromScale(0.5, 0.5)
+picker.Size = UDim2.new(0.8, 0, 0, 220)
+picker.BackgroundTransparency = 1
+picker.Parent = gui
+local sizeLimit = Instance.new("UISizeConstraint")
+sizeLimit.MaxSize = Vector2.new(420, 220)
+sizeLimit.Parent = picker
+local list = Instance.new("UIListLayout")
+list.Padding = UDim.new(0, 8)
+list.SortOrder = Enum.SortOrder.LayoutOrder
+list.Parent = picker
+
+local buttons = {}
+for order, name in Config.ModeOrder do
+	local button = Instance.new("TextButton")
+	button.LayoutOrder = order
+	button.Size = UDim2.new(1, 0, 0, 64)
+	button.BackgroundColor3 = Color3.fromRGB(30, 35, 55)
+	button.TextColor3 = Color3.new(1, 1, 1)
+	button.Font = Enum.Font.GothamMedium
+	button.TextSize = 17
+	button.TextWrapped = true
+	button.Text = name .. "\n" .. Config.Modes[name].about
+	button.Parent = picker
+	button.Activated:Connect(function() voteRemote:FireServer(name) end)
+	buttons[name] = button
+end
+
+local function showPicker(mine)
+	picker.Visible = mine == "lobby"
+	for name, button in buttons do
+		button.BackgroundColor3 = if player:GetAttribute("Vote") == name
+			then Color3.fromRGB(0, 120, 170)
+			else Color3.fromRGB(30, 35, 55)
+	end
+end
+
 local sendTimer = 0
 RunService.RenderStepped:Connect(function(dt)
 	local mine = player:GetAttribute("Status")
 	player.CameraMode = if mine == "lobby" then Enum.CameraMode.Classic else Enum.CameraMode.LockFirstPerson
 
 	if scanning and mine ~= "lobby" then
-		for _ = 1, Config.RaysPerFrame do ray(math.rad(14)) end
+		for _ = 1, Config.Modes[state:GetAttribute("Mode")].Rays do ray(math.rad(14)) end
 	end
 
 	for i = #ghosts, 1, -1 do
@@ -243,6 +284,10 @@ RunService.RenderStepped:Connect(function(dt)
 	end
 
 	suspense(mine)
+	showPicker(mine)
+	if mine == "lobby" then
+		zoneLabel.Text = "Pick a version. Next game: " .. state:GetAttribute("NextMode")
+	end
 	blink.Visible = mine == "free" and player:GetAttribute("Blinking") == true
 	top.Text = Messages.status(state:GetAttribute("Phase"), state:GetAttribute("Cells"), Config.CellsNeeded, state:GetAttribute("Result"))
 	hint.Text = Messages.hint(mine, player:GetAttribute("CanStruggle"), state:GetAttribute("Cells"), Config.CellsNeeded)
