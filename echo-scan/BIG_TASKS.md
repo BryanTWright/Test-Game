@@ -68,3 +68,40 @@ Files: C = `src/client/Client.client.luau`, M = `src/server/Main.server.luau`
 - [ ] **B34** `README.md`: update the controls table to match the game.
 - [ ] **B35** Add tests for `Palette.shade`: colours stay between 0 and 1.
 - [ ] **B36** Read `NOTES.md` playtest notes and fix the small word and number ones.
+
+## Harder jobs: draft them, Claude cleans up
+
+These are big. A rough, working first draft is the goal.
+
+**Do each on its own branch, so a broken draft never breaks the game:**
+
+    git switch echo-scan && git pull
+    git switch -c aider/h1-takeoff      # use the task's own short name
+    ...work with Aider...
+    git push -u origin HEAD
+
+Then ask Claude to review that branch. Here the "leave it for Claude" rule about
+multiplayer and Stiller code is lifted, but **never touch `Store.server.luau` or
+anything about buying or saving.** Put new code in new files where you can, and
+write a short "what works, what doesn't" note in the commit message.
+
+- [ ] **H1 takeoff.** A 6 second scene when the ship launches: camera outside the
+  Lantern Moth, it shakes, rises, stars streak past. New client script.
+- [ ] **H2 landing.** The Moth stands in a large start room on the planet, and in
+  Lift Off the crew finishes by walking back aboard instead of through a gate.
+- [ ] **H3 escape.** After the last beacon, a 60 second countdown: more Stillers
+  wake and the crew must reach the ship in time.
+- [ ] **H4 carry.** In stage 2, a freed explorer follows the rescuer to the gate and
+  counts only when they arrive.
+- [ ] **H5 team-tasks.** Two-person jobs: two levers pulled within 3 seconds open a
+  shortcut. Solo crews get a single lever.
+- [ ] **H6 new-zone.** A fifth area, an original ice cavern, with slippery floor
+  patches. Update `Layout` and its test.
+- [ ] **H7 new-monster.** A third original monster, the Creeper on the ceiling,
+  in `StillerModel.luau` with resting and reaching poses. Looks only at first.
+- [ ] **H8 hide-and-seek.** A fourth version where one player is a Hollow and can
+  move only while no hider is looking.
+- [ ] **H9 journal-book.** Collectable journal pages in the maze and a book screen
+  in the lobby to reread them (this session only, no saving).
+- [ ] **H10 spectate.** Players waiting in the lobby can watch the crew's progress
+  on a map board, showing rooms visited but never the monsters.
