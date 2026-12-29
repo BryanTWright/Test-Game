@@ -1,0 +1,8 @@
+node_modules/
+dist/
+node_modules/.vite/
+test-results/
+.DS_Store
+.env
+.env.local
+.env.*.local
