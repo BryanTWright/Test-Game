@@ -86,6 +86,12 @@ Then type: `Do task 1 in TASKS.md`. It runs the checks after editing and saves
 its change as a git commit. Type `/exit`, then play it in Studio. `/undo` in
 Aider takes back its last change.
 
+Jumping and world tasks are in `WORLD_TASKS.md`. For example:
+
+    tools/local-helper.sh src/shared/Config.luau src/server/Main.server.luau
+
+Then type: `Do task W1 in WORLD_TASKS.md`.
+
 ## Publishing
 In Studio: File > Publish to Roblox. Fill in the content questionnaire, and only
 then make the game public.
