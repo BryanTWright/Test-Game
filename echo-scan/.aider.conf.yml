@@ -1,0 +1,9 @@
+model: ollama_chat/qwen3-coder:30b
+model-settings-file: .aider.model.settings.yml
+read:
+  - NOTES.md
+  - TASKS.md
+analytics-disable: true
+check-update: false
+auto-commits: true
+subtree-only: true

@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Packs the scripts in src/ into EchoScan.rbxlx, which Roblox Studio opens."""
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+root_dir = Path(__file__).resolve().parent.parent
+src = root_dir / "src"
+count = 0
+
+def item(parent, cls, name):
+    global count
+    count += 1
+    node = ET.SubElement(parent, "Item", {"class": cls, "referent": f"R{count}"})
+    props = ET.SubElement(node, "Properties")
+    ET.SubElement(props, "string", name="Name").text = name
+    return node
+
+def script(parent, cls, name, path):
+    node = item(parent, cls, name)
+    ET.SubElement(node.find("Properties"), "ProtectedString", name="Source").text = path.read_text()
+
+place = ET.Element("roblox", version="4")
+workspace = item(place, "Workspace", "Workspace")
+ET.SubElement(workspace.find("Properties"), "bool", name="StreamingEnabled").text = "false"
+shared = item(item(place, "ReplicatedStorage", "ReplicatedStorage"), "Folder", "Shared")
+for path in sorted((src / "shared").glob("*.luau")):
+    script(shared, "ModuleScript", path.stem, path)
+script(item(place, "ServerScriptService", "ServerScriptService"), "Script", "Main", src / "server/Main.server.luau")
+starter = item(place, "StarterPlayer", "StarterPlayer")
+script(item(starter, "StarterPlayerScripts", "StarterPlayerScripts"), "LocalScript", "Client", src / "client/Client.client.luau")
+out = root_dir / "EchoScan.rbxlx"
+ET.ElementTree(place).write(out, encoding="utf-8")
+ET.parse(out)
+print("wrote", out)
