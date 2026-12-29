@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ContextActionService = game:GetService("ContextActionService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local RunService = game:GetService("RunService")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 
 local Shop = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Shop"))
 local remote = ReplicatedStorage:WaitForChild("Store")
@@ -27,10 +28,6 @@ local function button(parent, text, size)
 	b.Parent = parent
 	return b
 end
-
-local open = button(gui, "STORE", UDim2.fromOffset(110, 40))
-open.AnchorPoint = Vector2.new(1, 0)
-open.Position = UDim2.new(1, -12, 0, 60)
 
 local panel = Instance.new("ScrollingFrame")
 panel.AnchorPoint = Vector2.new(1, 0)
@@ -71,7 +68,14 @@ for order, item in Shop.Items do
 		remote:FireServer(action, item.key)
 	end)
 end
-open.Activated:Connect(function() panel.Visible = not panel.Visible end)
+-- Walk up to the supply stall to shop; walking away closes it.
+local stallPart
+ProximityPromptService.PromptTriggered:Connect(function(prompt, who)
+	if who == player and prompt.Name == "Shop" then
+		stallPart = prompt.Parent
+		panel.Visible = not panel.Visible
+	end
+end)
 
 local function use(key)
 	remote:FireServer("use", key, camera.CFrame.LookVector)
@@ -101,8 +105,9 @@ belt.Parent = gui
 
 RunService.RenderStepped:Connect(function()
 	local lobby = player:GetAttribute("Status") == "lobby"
-	open.Visible = lobby
-	if not lobby then panel.Visible = false end
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	local away = not root or not stallPart or (root.Position - stallPart.Position).Magnitude > 16
+	if not lobby or away then panel.Visible = false end
 
 	local carried = {}
 	for _, item in Shop.Items do

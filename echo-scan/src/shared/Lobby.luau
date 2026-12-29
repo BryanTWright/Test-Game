@@ -1,0 +1,95 @@
+-- The expedition camp: spawn in the middle, supply stall to the west, the
+-- Lantern Moth to the north, and our two monsters on display to the south.
+local Lobby = {}
+
+local STONE = Color3.fromRGB(72, 74, 70)
+local WOOD = Color3.fromRGB(110, 86, 58)
+local CLOTH = Color3.fromRGB(122, 104, 74)
+local AMBER = Color3.fromRGB(236, 200, 130)
+
+Lobby.Size = 110
+Lobby.Deck = Vector3.new(0, 0, 38)   -- the ship, from the lobby centre
+Lobby.Stall = Vector3.new(-34, 0, 0) -- the store
+
+function Lobby.build(folder, makePart, origin)
+	local function add(size, offset, colour, material)
+		local p = makePart(folder, size, origin + offset)
+		p.Color = colour
+		p.Material = material or Enum.Material.Slate
+		return p
+	end
+	local function lamp(offset)
+		add(Vector3.new(0.5, 7, 0.5), offset + Vector3.new(0, 4, 0), WOOD, Enum.Material.Wood)
+		local bulb = add(Vector3.new(1.2, 1.2, 1.2), offset + Vector3.new(0, 8, 0), AMBER, Enum.Material.Neon)
+		local light = Instance.new("PointLight")
+		light.Color, light.Range, light.Brightness = AMBER, 26, 1.1
+		light.Parent = bulb
+	end
+	local function sign(target, words, height)
+		local board = Instance.new("BillboardGui")
+		board.Size = UDim2.fromOffset(220, 36)
+		board.StudsOffset = Vector3.new(0, height, 0)
+		board.LightInfluence = 0
+		board.MaxDistance = 120
+		local label = Instance.new("TextLabel")
+		label.Size = UDim2.fromScale(1, 1)
+		label.BackgroundTransparency = 1
+		label.TextColor3 = AMBER
+		label.Font = Enum.Font.Antique
+		label.TextScaled = true
+		label.Text = words
+		label.Parent = board
+		board.Parent = target
+	end
+
+	local half = Lobby.Size / 2
+	add(Vector3.new(Lobby.Size, 1, Lobby.Size), Vector3.zero, STONE, Enum.Material.Cobblestone)
+	for _, side in { -1, 1 } do
+		add(Vector3.new(1, 9, Lobby.Size), Vector3.new(side * half, 4.5, 0), STONE, Enum.Material.Brick)
+		add(Vector3.new(Lobby.Size, 9, 1), Vector3.new(0, 4.5, side * half), STONE, Enum.Material.Brick)
+	end
+	-- Paths from the middle to the stall and the ship.
+	add(Vector3.new(6, 0.1, 26), Vector3.new(0, 0.56, 17), WOOD, Enum.Material.WoodPlanks).CanCollide = false
+	add(Vector3.new(26, 0.1, 6), Vector3.new(-15, 0.56, 0), WOOD, Enum.Material.WoodPlanks).CanCollide = false
+	for _, spot in { Vector3.new(-8, 0, 8), Vector3.new(8, 0, 8), Vector3.new(8, 0, 26), Vector3.new(-8, 0, 26),
+		Vector3.new(-22, 0, -9), Vector3.new(-22, 0, 9), Vector3.new(20, 0, -14), Vector3.new(-14, 0, -24) } do
+		lamp(spot)
+	end
+
+	-- Supply stall: counter, posts, striped roof and a few goods on show.
+	local stall = Lobby.Stall
+	local counter = add(Vector3.new(3, 3, 12), stall + Vector3.new(0, 2, 0), WOOD, Enum.Material.WoodPlanks)
+	for _, z in { -7, 7 } do
+		for _, x in { -5, 2 } do
+			add(Vector3.new(0.7, 9, 0.7), stall + Vector3.new(x, 5, z), WOOD, Enum.Material.Wood)
+		end
+	end
+	for stripe = -3, 3 do
+		add(Vector3.new(9, 0.4, 2.1), stall + Vector3.new(-1.5, 9.7, stripe * 2.1),
+			if stripe % 2 == 0 then CLOTH else STONE, Enum.Material.Fabric)
+	end
+	local goods = {
+		{ Vector3.new(1.3, 1.3, 1.3), AMBER, Enum.PartType.Ball },           -- flare
+		{ Vector3.new(0.8, 1.5, 0.8), Color3.fromRGB(140, 180, 170) },      -- tonic
+		{ Vector3.new(1.4, 0.5, 1.4), Color3.fromRGB(150, 150, 142) },      -- ward
+		{ Vector3.new(1, 1.2, 1), Color3.fromRGB(196, 160, 112) },          -- battery
+	}
+	for i, item in goods do
+		local p = add(item[1], stall + Vector3.new(0, 4.2, -6.5 + i * 2.6), item[2], Enum.Material.Neon)
+		if item[3] then p.Shape = item[3] end
+	end
+	for _, z in { -4, 5 } do
+		add(Vector3.new(3, 3, 3), stall + Vector3.new(-4, 2, z), WOOD, Enum.Material.WoodPlanks)
+	end
+	sign(counter, "SUPPLY STALL", 9)
+
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "Shop"
+	prompt.ActionText = "Browse supplies"
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = 12
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = counter
+end
+
+return Lobby

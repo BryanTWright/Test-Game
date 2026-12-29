@@ -11,6 +11,7 @@ local StillerModel = require(ReplicatedStorage.Shared.StillerModel)
 local Scenery = require(ReplicatedStorage.Shared.Scenery)
 local Stages = require(ReplicatedStorage.Shared.Stages)
 local Ship = require(ReplicatedStorage.Shared.Ship)
+local Lobby = require(ReplicatedStorage.Shared.Lobby)
 
 local N, CELL, HEIGHT = Config.GridSize, Config.CellSize, Config.WallHeight
 local BLACK = Color3.new(0, 0, 0)
@@ -76,16 +77,11 @@ local function part(parent, size, position, kind)
 	return p
 end
 
--- Lobby: a lit ring high above the maze.
-local DECK = LOBBY + Vector3.new(0, 0, 24)
-part(workspace, Vector3.new(70, 1, 70), LOBBY)
-for _, side in { Vector3.new(35, 0, 0), Vector3.new(-35, 0, 0), Vector3.new(0, 0, 35), Vector3.new(0, 0, -35) } do
-	local size = if side.X ~= 0 then Vector3.new(1, 8, 70) else Vector3.new(70, 8, 1)
-	part(workspace, size, LOBBY + side + Vector3.new(0, 4, 0))
-	local glow = part(workspace, size * Vector3.new(1, 0.04, 1), LOBBY + side * 0.97 + Vector3.new(0, 0.7, 0))
-	glow.Material = Enum.Material.Neon
-	glow.Color = Color3.fromRGB(0, 200, 255)
+local DECK = LOBBY + Lobby.Deck
+local function plainPart(parent, size, position)
+	return part(parent, size, position)
 end
+
 local spawnPad = Instance.new("SpawnLocation")
 spawnPad.Anchored = true
 spawnPad.Size = Vector3.new(8, 1, 8)
@@ -94,17 +90,14 @@ spawnPad.Color = BLACK
 spawnPad.Neutral = true
 spawnPad.Parent = workspace
 
-Ship.build(workspace, function(parent, size, position)
-	return part(parent, size, position)
-end, DECK)
+Lobby.build(workspace, plainPart, LOBBY)
+Ship.build(workspace, plainPart, DECK)
 
 -- Both monsters on show in the lobby, so you can study them safely.
 for index, kind in StillerModel.Kinds do
-	local spot = LOBBY + Vector3.new(if index == 1 then -22 else 22, 0, -24)
+	local spot = LOBBY + Vector3.new(if index == 1 then -26 else 26, 0, -40)
 	part(workspace, Vector3.new(6, 1.4, 6), spot + Vector3.new(0, 1, 0)).Color = Color3.fromRGB(80, 82, 78)
-	local model = StillerModel.build(kind, workspace, spot + Vector3.new(0, 2.8, 0), function(parent, size, position)
-		return part(parent, size, position)
-	end)
+	local model = StillerModel.build(kind, workspace, spot + Vector3.new(0, 2.8, 0), plainPart)
 	StillerModel.pose(model, true)
 	-- Turn to face the middle of the lobby.
 	local pivot = model.PrimaryPart.Position
@@ -726,9 +719,9 @@ local function finish(won)
 end
 
 -- The most popular vote wins. A tie goes to the gentler version.
-local function chooseMode()
+local function chooseMode(crew)
 	local votes = {}
-	for _, player in Players:GetPlayers() do
+	for _, player in (crew or Players:GetPlayers()) do
 		local vote = player:GetAttribute("Vote")
 		if vote then votes[vote] = (votes[vote] or 0) + 1 end
 	end
@@ -776,7 +769,7 @@ voteRemote.OnServerEvent:Connect(function(player, name)
 end)
 
 local function startRound(crew)
-	local name = chooseMode()
+	local name = chooseMode(crew)
 	mode = Config.Modes[name]
 	state:SetAttribute("Mode", name)
 	state:SetAttribute("NextMode", name)
@@ -868,9 +861,10 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 end)
 
--- Boarding: the first one aboard is captain and picks the crew size.
+-- Boarding: the first one aboard is captain, picks the seats and can launch.
 local boarded = {} -- players on the deck, in the order they arrived
-local chosenSize
+local captain, chosenSize
+local ready, waited, countdown = false, 0, 0
 
 local function onDeck(player)
 	local r = root(player)
@@ -879,13 +873,15 @@ local function onDeck(player)
 	return math.abs(offset.X) < 9 and math.abs(offset.Z) < 7 and offset.Y > 0 and offset.Y < 8
 end
 
-crewRemote.OnServerEvent:Connect(function(player, size)
-	if player == boarded[1] and type(size) == "number" and size % 1 == 0 and size >= 1 and size <= Config.MaxCrew then
-		chosenSize = size
+crewRemote.OnServerEvent:Connect(function(player, choice)
+	if player ~= captain then return end
+	if choice == "ready" then
+		ready = true
+	elseif type(choice) == "number" and choice % 1 == 0 and choice >= 1 and choice <= Config.MaxCrew then
+		chosenSize = choice
 	end
 end)
 
-local countdown = 0
 while true do
 	task.wait(0.25)
 	if state:GetAttribute("Phase") ~= "waiting" then continue end
@@ -896,20 +892,35 @@ while true do
 	for _, player in Players:GetPlayers() do
 		if onDeck(player) and not table.find(boarded, player) then table.insert(boarded, player) end
 	end
-	if #boarded == 0 then chosenSize = nil end
+	-- A new captain starts the wait again.
+	if boarded[1] ~= captain then
+		captain = boarded[1]
+		chosenSize, ready, waited, countdown = nil, false, 0, 0
+	end
 
-	local size = Stages.crewSize(chosenSize, #Players:GetPlayers(), Config.MaxCrew)
+	local size = Stages.crewSize(chosenSize, Config.MaxCrew)
+	for _, player in Players:GetPlayers() do
+		local seat = table.find(boarded, player)
+		player:SetAttribute("Aboard", seat ~= nil and seat <= size)
+	end
+	if captain then
+		waited += 0.25
+		if countdown > 0 or Stages.startCountdown(ready, waited, Config.CrewWait) then
+			countdown += 0.25
+		end
+	end
 	state:SetAttribute("CrewSize", size)
 	state:SetAttribute("Aboard", math.min(#boarded, size))
-	state:SetAttribute("Captain", if boarded[1] then boarded[1].Name else "")
-
-	countdown = if Stages.ready(#boarded, size) then countdown + 0.25 else 0
+	state:SetAttribute("Captain", if captain then captain.Name else "")
+	state:SetAttribute("Waiting", if captain then math.max(0, math.ceil(Config.CrewWait - waited)) else 0)
 	state:SetAttribute("Launch", if countdown > 0 then math.ceil(Config.LaunchCountdown - countdown) else 0)
-	if countdown >= Config.LaunchCountdown then
-		countdown = 0
+
+	if captain and countdown >= Config.LaunchCountdown then
 		local crew = {}
-		for i = 1, size do table.insert(crew, boarded[i]) end
+		for i = 1, math.min(size, #boarded) do table.insert(crew, boarded[i]) end
 		table.clear(boarded)
+		captain, chosenSize, ready, waited, countdown = nil, nil, false, 0, 0
+		for _, player in Players:GetPlayers() do player:SetAttribute("Aboard", false) end
 		startRound(crew)
 	end
 end

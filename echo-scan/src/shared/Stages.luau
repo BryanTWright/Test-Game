@@ -19,12 +19,13 @@ function Stages.after(index, won)
 	return index + 1, false
 end
 
-function Stages.crewSize(chosen, players, max)
-	return math.clamp(chosen or players, 1, max)
+function Stages.crewSize(chosen, max)
+	return math.clamp(chosen or max, 1, max)
 end
 
-function Stages.ready(aboard, size)
-	return aboard > 0 and aboard >= size
+-- The countdown starts when the captain is ready, or after `wait` seconds.
+function Stages.startCountdown(ready, waited, wait)
+	return ready or waited >= wait
 end
 
 return Stages

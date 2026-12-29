@@ -278,12 +278,12 @@ end
 local picker = Instance.new("Frame")
 picker.AnchorPoint = Vector2.new(0, 0.5)
 picker.Position = UDim2.new(0, 12, 0.5, 0)
-picker.Size = UDim2.new(0.3, 0, 0, 290)
+picker.Size = UDim2.new(0.3, 0, 0, 320)
 picker.BackgroundTransparency = 1
 picker.Parent = gui
 local sizeLimit = Instance.new("UISizeConstraint")
-sizeLimit.MaxSize = Vector2.new(260, 290)
-sizeLimit.MinSize = Vector2.new(190, 290)
+sizeLimit.MaxSize = Vector2.new(280, 320)
+sizeLimit.MinSize = Vector2.new(230, 320)
 sizeLimit.Parent = picker
 local list = Instance.new("UIListLayout")
 list.Padding = UDim.new(0, 8)
@@ -330,14 +330,28 @@ for size = 1, Config.MaxCrew do
 	crewButtons[size] = button
 end
 
+local readyButton = Instance.new("TextButton")
+readyButton.LayoutOrder = 11
+readyButton.Size = UDim2.new(1, 0, 0, 48)
+readyButton.BackgroundColor3 = Color3.fromRGB(150, 118, 70)
+readyButton.TextColor3 = Color3.new(1, 1, 1)
+readyButton.Font = Enum.Font.GothamBold
+readyButton.TextSize = 18
+readyButton.Parent = picker
+readyButton.Activated:Connect(function() crewRemote:FireServer("ready") end)
+
 local function showPicker(mine)
+	local isCaptain = state:GetAttribute("Captain") == player.Name
+	crewRow.Visible = isCaptain
+	readyButton.Visible = isCaptain and state:GetAttribute("Launch") == 0
+	readyButton.Text = `READY TO LAUNCH ({state:GetAttribute("Waiting")}s)`
 	for size, button in crewButtons do
 		button.BackgroundColor3 = if state:GetAttribute("CrewSize") == size
 			then Color3.fromRGB(150, 118, 70)
 			else Color3.fromRGB(30, 35, 55)
 		button.TextTransparency = if state:GetAttribute("Captain") == player.Name then 0 else 0.5
 	end
-	picker.Visible = mine == "lobby"
+	picker.Visible = mine == "lobby" and player:GetAttribute("Aboard") == true
 	for name, button in buttons do
 		button.BackgroundColor3 = if player:GetAttribute("Vote") == name
 			then Color3.fromRGB(0, 120, 170)
@@ -553,7 +567,11 @@ RunService.RenderStepped:Connect(function(dt)
 	hint.Text = Messages.hint(mine, player:GetAttribute("CanStruggle"), cells, needed)
 	if mine == "lobby" then
 		if state:GetAttribute("Result") == "" then top.Text = "Find the lost team. Then get off this planet." end
-		hint.Text = "Board the Lantern Moth. First aboard picks the crew size (1-4)."
+		local captain, launch = state:GetAttribute("Captain"), state:GetAttribute("Launch")
+		hint.Text = if captain == "" then "Shop at the stall, then board the Lantern Moth."
+			elseif captain == player.Name then "You are captain. Pick seats, then press Ready."
+			elseif launch > 0 then "Get aboard!"
+			else `{captain} is captain. Board within {state:GetAttribute("Waiting")}s.`
 	elseif state:GetAttribute("Phase") == "playing" then
 		top.Text = `{state:GetAttribute("Objective")} ({cells}/{needed})`
 	end

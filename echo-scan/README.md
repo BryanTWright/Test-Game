@@ -72,11 +72,15 @@ and then has to get off it again.
 2. **The Lost Survey Team:** free 3 trapped explorers, then reach the gate.
 3. **Lift Off:** light 3 beacons (the noise wakes Stillers), then run for the ship.
 
-In the lobby, walk onto the ship. The first aboard is captain and picks a crew of
-1 to 4. It lifts off 5 seconds after that many are aboard.
+**The lobby.** Walk around the camp. Shop at the **supply stall** (press E at the
+counter), then walk onto the Lantern Moth. The first aboard is captain: they pick
+up to 6 seats and press **Ready**. It counts down 5 seconds, or starts by itself
+30 seconds after the captain boards. One expedition runs at a time per server.
+
+For more avatars in a server, set **Game Settings > Places > Server Size** (try 20).
 
 ## The store
-Open **STORE** in the lobby. Every crew member also gets one free Lantern Flare a
+Visit the supply stall in the lobby. Every crew member also gets one free Lantern Flare a
 round. In Studio, items with `id = 0` are free test copies and are not saved.
 
 | Item | Robux | Key |
