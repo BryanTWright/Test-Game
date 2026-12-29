@@ -65,6 +65,8 @@ of broken branches, and **the Prowler**, a hunched stone beast with back spines.
 Colours live in `src/shared/Palette.luau`, shapes in `src/shared/StillerModel.luau`.
 
 ## Rules
+- Your team sees the wall and object dots you scan, never the monsters.
+- In Hybrid and Scary the scanner has a battery (the thin bar). Stop scanning to refill it.
 - Collect 4 power cells (yellow dots), then reach the exit (green).
 - Statues (white dots) may be harmless, or Stillers that are still asleep.
 - Scan a sleeping Stiller and it wakes, turns red, and hunts whoever found it.

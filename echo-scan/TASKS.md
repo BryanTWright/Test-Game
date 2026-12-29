@@ -11,10 +11,10 @@ task, `sh tools/check.sh` must pass. Mark it done here and play it in Studio.
   3 or 4 short, spooky but kid-friendly lines per situation, under 45 characters.
   Both run every frame: pick with `math.floor(os.clock() / 6)`, never `math.random`.
 
-- [ ] **2. Colour-blind colours.** `src/shared/Config.luau`, `src/client/Client.client.luau`
-  Move `COLORS` to `Config.Colors`. Add `Config.ColorBlindColors` (same keys) and
-  `Config.ColorBlind = false`. Stiller, statue, power and exit must be easy to
-  tell apart without red and green.
+- [ ] **2. Colour-blind colours.** `src/shared/Palette.luau`, `src/client/Client.client.luau`
+  Add `Palette.ColorBlindColors` (same keys as `Palette.Colors`) and
+  `Palette.ColorBlind = false`. Have the client pick the matching table. Keep
+  the muted silent-film look; tell things apart by light and dark, not red/green.
 
 - [ ] **3. Balance the three versions.** `src/shared/Config.luau`, `Config.Modes` only
   After playtesting, adjust the numbers and the one-line `about` text for Explorer,
@@ -50,6 +50,23 @@ task, `sh tools/check.sh` must pass. Mark it done here and play it in Studio.
 
 - [ ] **11. Plinths.** `src/server/Main.server.luau`, only the decoy loop in `buildMap`
   Stand decoys on low blocks in The Gallery.
+
+## New ideas (do these first, in this order)
+
+- [ ] **13. Claw marks and footprints.** `src/server/Main.server.luau`, only `decorate`
+  In about 1 room in 8, add thin flat parts: 3 slanted claw marks on the floor,
+  or a short trail of footprints. `CanCollide = false`, scan kind "claw". Add a
+  "claw" colour to `Palette.Colors`. Also add "claw" to the `SHARED` list.
+
+- [ ] **14. Map percentage.** `src/client/Client.client.luau`
+  Show "Mapped 12%" at the top: the share of the `GridSize * GridSize` rooms that
+  have had at least one dot. Reset it when a new round starts.
+
+- [ ] **15. Fading dots in Scary.** `src/shared/Config.luau`, `src/client/Client.client.luau`
+  Add `DotLife` to each entry in `Config.Modes`: 25 for Scary, 0 (never) for the
+  others. When it is above 0, hide dots older than that. Dots are reused in the
+  `dots` table, so store each dot's time and check a few hundred per frame,
+  not all of them every frame.
 
 ## Ongoing
 

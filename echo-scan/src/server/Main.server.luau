@@ -34,6 +34,7 @@ local struggleRemote = remote("Struggle")
 local foundRemote = remote("Found")
 local voteRemote = remote("Vote")
 local runRemote = remote("Run")
+local dotsRemote = remote("Dots")
 
 local state = Instance.new("Folder")
 state.Name = "State"
@@ -604,6 +605,32 @@ local function chooseMode()
 	end
 	return winner
 end
+
+-- Show one explorer's dots to the rest of the team.
+local SHARED = { wall = true, floor = true, ceiling = true, wall1 = true, wall2 = true, wall3 = true,
+	wall4 = true, hedge = true, crate = true, sludge = true, board = true, power = true, exit = true }
+dotsRemote.OnServerEvent:Connect(function(player, batch)
+	local d = data[player]
+	local r = root(player)
+	if not d or not r or status(player) ~= "free" or type(batch) ~= "table" or #batch > 40 then return end
+	local now = os.clock()
+	if now < (d.nextDots or 0) then return end
+	d.nextDots = now + 0.2
+
+	local clean = {}
+	for i = 1, math.min(#batch, 40) do
+		local dot = batch[i]
+		if type(dot) == "table" and typeof(dot[1]) == "Vector3" and SHARED[dot[2]]
+			and (dot[1] - r.Position).Magnitude <= Config.ScanRange + 10 then
+			table.insert(clean, { dot[1], dot[2] })
+		end
+	end
+	for _, other in Players:GetPlayers() do
+		if other ~= player and status(other) ~= "lobby" then
+			dotsRemote:FireClient(other, clean)
+		end
+	end
+end)
 
 runRemote.OnServerEvent:Connect(function(player, wants)
 	if data[player] then data[player].wantsRun = wants == true end

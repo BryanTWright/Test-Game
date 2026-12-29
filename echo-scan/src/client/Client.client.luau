@@ -16,6 +16,9 @@ local struggleRemote = ReplicatedStorage:WaitForChild("Struggle")
 local foundRemote = ReplicatedStorage:WaitForChild("Found")
 local voteRemote = ReplicatedStorage:WaitForChild("Vote")
 local runRemote = ReplicatedStorage:WaitForChild("Run")
+local dotsRemote = ReplicatedStorage:WaitForChild("Dots")
+local outgoing, sendDots = {}, 0 -- dots waiting to be shared with the team
+local battery = 1
 local reported = {}
 
 local COLORS = Palette.Colors
@@ -127,6 +130,11 @@ local function ray(spread)
 	if model and Players:GetPlayerFromCharacter(model) then kind = "friend" end
 	place(hit.Position, kind)
 	beam(hit.Position)
+	-- Share a sample of what stays put. Moving things are never shared.
+	local shared = kind or "wall"
+	if shared ~= "friend" and shared ~= "stiller" and shared ~= "statue" and #outgoing < 40 and math.random() < 0.35 then
+		table.insert(outgoing, { hit.Position, shared })
+	end
 	-- Finding a statue may wake it.
 	if kind == "statue" and model and os.clock() > (reported[model] or 0) then
 		reported[model] = os.clock() + 1
@@ -142,8 +150,10 @@ ContextActionService:SetTitle("Scan", "Scan")
 
 local sweepReady = 0
 ContextActionService:BindAction("Sweep", function(_, inputState)
-	if inputState == Enum.UserInputState.Begin and os.clock() > sweepReady then
+	local uses = Config.Modes[state:GetAttribute("Mode")].Battery
+	if inputState == Enum.UserInputState.Begin and os.clock() > sweepReady and (not uses or battery >= Config.SweepCost) then
 		sweepReady = os.clock() + 4
+		if uses then battery -= Config.SweepCost end
 		for _ = 1, 450 do ray(math.rad(55)) end
 	end
 end, true, Enum.KeyCode.Q, Enum.KeyCode.ButtonL2)
@@ -319,6 +329,43 @@ fill.BorderSizePixel = 0
 fill.Parent = meter
 local meterLabel = text(0.925, 14)
 
+local cellBar = Instance.new("Frame")
+cellBar.AnchorPoint = Vector2.new(0.5, 0)
+cellBar.Position = UDim2.fromScale(0.5, 0.87)
+cellBar.Size = UDim2.fromOffset(240, 8)
+cellBar.BackgroundColor3 = Color3.fromRGB(35, 40, 55)
+cellBar.BorderSizePixel = 0
+cellBar.Parent = gui
+local cellFill = Instance.new("Frame")
+cellFill.BorderSizePixel = 0
+cellFill.BackgroundColor3 = Color3.fromRGB(238, 212, 150)
+cellFill.Parent = cellBar
+
+dotsRemote.OnClientEvent:Connect(function(batch)
+	for _, dot in batch do place(dot[1], dot[2]) end
+end)
+
+local function scanner(mine, dt)
+	local uses = Config.Modes[state:GetAttribute("Mode")].Battery
+	if mine == "lobby" then
+		battery = 1
+		table.clear(outgoing)
+	elseif uses and scanning and battery > 0 then
+		battery = math.max(0, battery - dt / Config.ScanSeconds)
+	elseif not scanning then
+		battery = math.min(1, battery + dt / Config.RechargeSeconds)
+	end
+	cellBar.Visible = uses and mine ~= "lobby"
+	cellFill.Size = UDim2.fromScale(battery, 1)
+
+	sendDots += dt
+	if sendDots > 0.25 and #outgoing > 0 then
+		sendDots = 0
+		dotsRemote:FireServer(outgoing)
+		outgoing = {}
+	end
+end
+
 local function makeSound(name, volume)
 	local sound = Instance.new("Sound")
 	sound.Name = name
@@ -417,7 +464,8 @@ RunService.RenderStepped:Connect(function(dt)
 	player.CameraMode = if mine == "lobby" then Enum.CameraMode.Classic else Enum.CameraMode.LockFirstPerson
 
 	holdGun(mine ~= "lobby", scanning and mine == "free")
-	if scanning and mine ~= "lobby" then
+	scanner(mine, dt)
+	if scanning and mine ~= "lobby" and (battery > 0 or not Config.Modes[state:GetAttribute("Mode")].Battery) then
 		for _ = 1, Config.Modes[state:GetAttribute("Mode")].Rays do ray(math.rad(14)) end
 	end
 
