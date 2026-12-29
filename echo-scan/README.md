@@ -59,7 +59,14 @@ come with Roblox. To use ours: in Studio open View > Asset Manager, import the
 three files, copy each asset id into `Config.Sounds` as `rbxassetid://NUMBER`,
 set its `speed` to 1, then rebuild.
 
+## Monsters
+Both are our own designs: **the Hollow**, tall with a cracked bone mask and a crown
+of broken branches, and **the Prowler**, a hunched stone beast with back spines.
+Colours live in `src/shared/Palette.luau`, shapes in `src/shared/StillerModel.luau`.
+
 ## Rules
+- Your team sees the wall and object dots you scan, never the monsters.
+- In Hybrid and Scary the scanner has a battery (the thin bar). Stop scanning to refill it.
 - Collect 4 power cells (yellow dots), then reach the exit (green).
 - Statues (white dots) may be harmless, or Stillers that are still asleep.
 - Scan a sleeping Stiller and it wakes, turns red, and hunts whoever found it.

@@ -6,6 +6,7 @@ local ContextActionService = game:GetService("ContextActionService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Messages = require(ReplicatedStorage.Shared.Messages)
 local Layout = require(ReplicatedStorage.Shared.Layout)
+local Palette = require(ReplicatedStorage.Shared.Palette)
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -15,26 +16,12 @@ local struggleRemote = ReplicatedStorage:WaitForChild("Struggle")
 local foundRemote = ReplicatedStorage:WaitForChild("Found")
 local voteRemote = ReplicatedStorage:WaitForChild("Vote")
 local runRemote = ReplicatedStorage:WaitForChild("Run")
+local dotsRemote = ReplicatedStorage:WaitForChild("Dots")
+local outgoing, sendDots = {}, 0 -- dots waiting to be shared with the team
+local battery = 1
 local reported = {}
 
-local COLORS = {
-	wall = Color3.fromRGB(0, 200, 255),
-	floor = Color3.fromRGB(40, 80, 160),
-	ceiling = Color3.fromRGB(70, 50, 130),
-	stiller = Color3.fromRGB(255, 40, 60),
-	statue = Color3.fromRGB(220, 220, 235),
-	wall1 = Color3.fromRGB(0, 200, 255),
-	wall2 = Color3.fromRGB(80, 200, 120),
-	wall3 = Color3.fromRGB(70, 110, 255),
-	wall4 = Color3.fromRGB(190, 130, 255),
-	hedge = Color3.fromRGB(40, 150, 60),
-	crate = Color3.fromRGB(200, 130, 70),
-	sludge = Color3.fromRGB(150, 190, 0),
-	board = Color3.fromRGB(255, 190, 120),
-	power = Color3.fromRGB(255, 220, 0),
-	exit = Color3.fromRGB(60, 255, 100),
-	friend = Color3.fromRGB(255, 150, 40),
-}
+local COLORS = Palette.Colors
 
 local dotFolder = Instance.new("Folder")
 dotFolder.Name = "Dots"
@@ -143,6 +130,11 @@ local function ray(spread)
 	if model and Players:GetPlayerFromCharacter(model) then kind = "friend" end
 	place(hit.Position, kind)
 	beam(hit.Position)
+	-- Share a sample of what stays put. Moving things are never shared.
+	local shared = kind or "wall"
+	if shared ~= "friend" and shared ~= "stiller" and shared ~= "statue" and #outgoing < 40 and math.random() < 0.35 then
+		table.insert(outgoing, { hit.Position, shared })
+	end
 	-- Finding a statue may wake it.
 	if kind == "statue" and model and os.clock() > (reported[model] or 0) then
 		reported[model] = os.clock() + 1
@@ -158,8 +150,10 @@ ContextActionService:SetTitle("Scan", "Scan")
 
 local sweepReady = 0
 ContextActionService:BindAction("Sweep", function(_, inputState)
-	if inputState == Enum.UserInputState.Begin and os.clock() > sweepReady then
+	local uses = Config.Modes[state:GetAttribute("Mode")].Battery
+	if inputState == Enum.UserInputState.Begin and os.clock() > sweepReady and (not uses or battery >= Config.SweepCost) then
 		sweepReady = os.clock() + 4
+		if uses then battery -= Config.SweepCost end
 		for _ = 1, 450 do ray(math.rad(55)) end
 	end
 end, true, Enum.KeyCode.Q, Enum.KeyCode.ButtonL2)
@@ -216,7 +210,7 @@ danger.BackgroundTransparency = 1
 danger.BorderSizePixel = 0
 danger.Parent = gui
 local edge = Instance.new("UIStroke")
-edge.Color = Color3.fromRGB(200, 0, 20)
+edge.Color = Color3.fromRGB(190, 175, 140)
 edge.Thickness = 30
 edge.Transparency = 1
 edge.Parent = danger
@@ -224,7 +218,7 @@ edge.Parent = danger
 local zoneLabel = text(0.13, 18)
 zoneLabel.TextTransparency = 0.4
 local alert = text(0.35, 48)
-alert.TextColor3 = Color3.fromRGB(255, 70, 70)
+alert.TextColor3 = Color3.fromRGB(235, 225, 195)
 local alertUntil = 0
 
 local thump = Instance.new("Sound")
@@ -335,6 +329,43 @@ fill.BorderSizePixel = 0
 fill.Parent = meter
 local meterLabel = text(0.925, 14)
 
+local cellBar = Instance.new("Frame")
+cellBar.AnchorPoint = Vector2.new(0.5, 0)
+cellBar.Position = UDim2.fromScale(0.5, 0.87)
+cellBar.Size = UDim2.fromOffset(240, 8)
+cellBar.BackgroundColor3 = Color3.fromRGB(35, 40, 55)
+cellBar.BorderSizePixel = 0
+cellBar.Parent = gui
+local cellFill = Instance.new("Frame")
+cellFill.BorderSizePixel = 0
+cellFill.BackgroundColor3 = Color3.fromRGB(238, 212, 150)
+cellFill.Parent = cellBar
+
+dotsRemote.OnClientEvent:Connect(function(batch)
+	for _, dot in batch do place(dot[1], dot[2]) end
+end)
+
+local function scanner(mine, dt)
+	local uses = Config.Modes[state:GetAttribute("Mode")].Battery
+	if mine == "lobby" then
+		battery = 1
+		table.clear(outgoing)
+	elseif uses and scanning and battery > 0 then
+		battery = math.max(0, battery - dt / Config.ScanSeconds)
+	elseif not scanning then
+		battery = math.min(1, battery + dt / Config.RechargeSeconds)
+	end
+	cellBar.Visible = uses and mine ~= "lobby"
+	cellFill.Size = UDim2.fromScale(battery, 1)
+
+	sendDots += dt
+	if sendDots > 0.25 and #outgoing > 0 then
+		sendDots = 0
+		dotsRemote:FireServer(outgoing)
+		outgoing = {}
+	end
+end
+
 local function makeSound(name, volume)
 	local sound = Instance.new("Sound")
 	sound.Name = name
@@ -398,7 +429,7 @@ landSound.Parent = player:WaitForChild("PlayerGui")
 local cameraOffsetY = 0
 
 local function setupCharacter(character)
-	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local humanoid = character:WaitForChild("Humanoid", 10)
 	if not humanoid then return end
 
 	humanoid.StateChanged:Connect(function(_, newState)
@@ -420,13 +451,21 @@ end
 -- Set up character when respawned
 player.CharacterAdded:Connect(setupCharacter)
 
+-- The old-film tint and a gentle projector flicker.
+local film = Instance.new("ColorCorrectionEffect")
+film.Saturation = Palette.Film.Saturation
+film.Contrast = Palette.Film.Contrast
+film.TintColor = Palette.Film.Tint
+film.Parent = game:GetService("Lighting")
+
 local sendTimer = 0
 RunService.RenderStepped:Connect(function(dt)
 	local mine = player:GetAttribute("Status")
 	player.CameraMode = if mine == "lobby" then Enum.CameraMode.Classic else Enum.CameraMode.LockFirstPerson
 
 	holdGun(mine ~= "lobby", scanning and mine == "free")
-	if scanning and mine ~= "lobby" then
+	scanner(mine, dt)
+	if scanning and mine ~= "lobby" and (battery > 0 or not Config.Modes[state:GetAttribute("Mode")].Battery) then
 		for _ = 1, Config.Modes[state:GetAttribute("Mode")].Rays do ray(math.rad(14)) end
 	end
 
@@ -454,6 +493,7 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 	end
 
+	film.Brightness = math.noise(os.clock() * 9) * Palette.Film.Flicker
 	suspense(mine)
 	body(mine, os.clock())
 	showPicker(mine)

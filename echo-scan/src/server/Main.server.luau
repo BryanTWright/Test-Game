@@ -7,6 +7,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Maze = require(ReplicatedStorage.Shared.Maze)
 local Layout = require(ReplicatedStorage.Shared.Layout)
 local Stamina = require(ReplicatedStorage.Shared.Stamina)
+local StillerModel = require(ReplicatedStorage.Shared.StillerModel)
 
 local N, CELL, HEIGHT = Config.GridSize, Config.CellSize, Config.WallHeight
 local BLACK = Color3.new(0, 0, 0)
@@ -33,6 +34,7 @@ local struggleRemote = remote("Struggle")
 local foundRemote = remote("Found")
 local voteRemote = remote("Vote")
 local runRemote = remote("Run")
+local dotsRemote = remote("Dots")
 
 local state = Instance.new("Folder")
 state.Name = "State"
@@ -90,25 +92,12 @@ local maze, stillers, pickups, exitPosition
 local pools, boards = {}, {}
 local mode = Config.Modes[Config.DefaultMode] -- the version being played
 
--- A statue made of blocks. Real Stillers and harmless decoys look the same.
+-- Real Stillers and harmless decoys share the same two shapes.
 local function buildStatue(parent, base)
-	local model = Instance.new("Model")
-	model.Name = "Statue"
-	local function piece(name, size, offset)
-		local p = part(model, size, base + offset, "statue")
-		p.Name = name
-		p.CanCollide = false
-		return p
-	end
-	local torso = piece("Torso", Vector3.new(2.6, 3.4, 1.8), Vector3.new(0, 3.2, 0))
-	piece("Head", Vector3.new(1.8, 2.2, 1.6), Vector3.new(0, 6, 0))
-	piece("Arm", Vector3.new(0.7, 4.6, 0.7), Vector3.new(-1.8, 2.8, 0))
-	piece("Arm", Vector3.new(0.7, 4.6, 0.7), Vector3.new(1.8, 2.8, 0))
-	piece("Leg", Vector3.new(1, 1.6, 1), Vector3.new(-0.7, 0.8, 0))
-	piece("Leg", Vector3.new(1, 1.6, 1), Vector3.new(0.7, 0.8, 0))
-	model.PrimaryPart = torso
-	model.Parent = parent
-	return model
+	local kind = StillerModel.Kinds[math.random(#StillerModel.Kinds)]
+	return StillerModel.build(kind, parent, base, function(model, size, position)
+		return part(model, size, position, "statue")
+	end)
 end
 
 -- Asleep: arms down. Awake: arms reaching forward, and the scanner shows it red.
@@ -116,16 +105,10 @@ local function setAwake(stiller, awake, hunter)
 	stiller.awake = awake
 	stiller.hunter = hunter
 	stiller.wakeAt = os.clock() + Config.WakeDelay
-	local torso = stiller.model.PrimaryPart
 	for _, p in stiller.model:GetChildren() do
 		p:SetAttribute("ScanKind", if awake then "stiller" else "statue")
-		if p.Name == "Arm" then
-			local side = if torso.CFrame:PointToObjectSpace(p.Position).X < 0 then -1.8 else 1.8
-			p.CFrame = if awake
-				then torso.CFrame * CFrame.new(side, 1, -2) * CFrame.Angles(math.rad(80), 0, 0)
-				else torso.CFrame * CFrame.new(side, -0.4, 0)
-		end
 	end
+	StillerModel.pose(stiller.model, awake)
 	if not awake then stiller.steps.Playing = false end
 end
 
@@ -176,8 +159,8 @@ local function decorate(i, rng)
 		else
 			-- Fallen columns (long, low) or low walls
 			local alongX = rng:NextNumber() > 0.5
-			local sizeX = if alongX then CELL - 1 else 1.2
-			local sizeZ = if alongX then 1.2 else CELL - 1
+			local sizeX = if alongX then Layout.MaxObstacle else 1.2
+			local sizeZ = if alongX then 1.2 else Layout.MaxObstacle
 			part(mapFolder, Vector3.new(sizeX, height, sizeZ), base + Vector3.new(0, height / 2, 0), "crate")
 		end
 	end
@@ -187,8 +170,8 @@ local function decorate(i, rng)
 			if rng:NextNumber() > 0.3 then continue end
 			local base = centre + Vector3.new(corner[1], 0, corner[2])
 			-- One block 2.5 tall beside one 5 tall
-			part(mapFolder, Vector3.new(2, 2.5, 2), base + Vector3.new(-0.5, 1.25, 0), "crate")
-			part(mapFolder, Vector3.new(2, 5, 2), base + Vector3.new(0.5, 2.5, 0), "crate")
+			part(mapFolder, Vector3.new(1.7, 2.5, 2), base + Vector3.new(-0.85, 1.25, 0), "crate")
+			part(mapFolder, Vector3.new(1.7, 5, 2), base + Vector3.new(0.85, 2.5, 0), "crate")
 		end
 	end
 	if i == 1 then return end
@@ -207,11 +190,48 @@ local function decorate(i, rng)
 		hasBoard = true
 	end
 	-- Hurdles across walkways (about 1 in 6 rooms, not with sludge or creaky board)
-	if not hasSludge and not hasBoard and roll < 1 / 6 then
+	if i ~= N * N and not hasSludge and not hasBoard and rng:NextNumber() < 1 / 6 then
 		local alongX = rng:NextNumber() > 0.5
 		local sizeX = if alongX then CELL - 1 else 1.2
 		local sizeZ = if alongX then 1.2 else CELL - 1
 		part(mapFolder, Vector3.new(sizeX, 1.2, sizeZ), centre + Vector3.new(0, 1.2, 0), "crate")
+	end
+end
+
+local function buildLandmark(room, rng)
+	local x, y = Maze.coords(N, room)
+	local centre = cellPosition(room)
+	local zone = Layout.zone(N, x, y)
+
+	-- Build a landmark in one of the corners
+	local corner = Layout.corners()[rng:NextInteger(1, #Layout.corners())]
+	local base = centre + Vector3.new(corner[1], 0, corner[2])
+
+	if zone == 1 then
+		-- The Gallery: Broken fountain
+		local size = rng:NextNumber(2, 3)
+		part(mapFolder, Vector3.new(size, 1, size), base + Vector3.new(0, 0.5, 0), "wall1")
+		part(mapFolder, Vector3.new(size - 0.5, 1, size - 0.5), base + Vector3.new(0, 1.5, 0), "wall1")
+		part(mapFolder, Vector3.new(size - 1, 1, size - 1), base + Vector3.new(0, 2.5, 0), "wall1")
+	elseif zone == 2 then
+		-- The Overgrowth: Tall broken column with vines
+		local height = rng:NextNumber(4, 7)
+		local width = rng:NextNumber(1, 2)
+		part(mapFolder, Vector3.new(width, height, width), base + Vector3.new(0, height / 2, 0), "hedge")
+	elseif zone == 3 then
+		-- The Flooded Vault: Waterlogged pillar
+		local height = rng:NextNumber(3, 5)
+		part(mapFolder, Vector3.new(2, height, 2), base + Vector3.new(0, height / 2, 0), "wall3")
+		-- Add some water level marker
+		part(mapFolder, Vector3.new(2.5, 0.2, 2.5), base + Vector3.new(0, height / 2 - 1, 0), "sludge")
+	else
+		-- The Workshop: Broken clock or machinery
+		local size = rng:NextNumber(2, 3)
+		part(mapFolder, Vector3.new(size, 1, size), base + Vector3.new(0, 0.5, 0), "crate")
+		part(mapFolder, Vector3.new(size - 0.5, 3, size - 0.5), base + Vector3.new(0, 2, 0), "crate")
+		-- Clock hands
+		part(mapFolder, Vector3.new(4, 0.2, 0.3), base + Vector3.new(0, 3.5, 0), "crate")
+		part(mapFolder, Vector3.new(0.3, 2.5, 0.3), base + Vector3.new(0, 3.5, 0), "crate")
 	end
 end
 
@@ -294,43 +314,6 @@ local function buildMap()
 	stillers = {}
 	for _ = 1, mode.Stillers do
 		table.insert(stillers, buildStiller(takeFar()))
-	end
-end
-
-local function buildLandmark(room, rng)
-	local x, y = Maze.coords(N, room)
-	local centre = cellPosition(room)
-	local zone = Layout.zone(N, x, y)
-
-	-- Build a landmark in one of the corners
-	local corner = Layout.corners()[rng:NextInteger(1, #Layout.corners())]
-	local base = centre + Vector3.new(corner[1], 0, corner[2])
-
-	if zone == 1 then
-		-- The Gallery: Broken fountain
-		local size = rng:NextNumber(2, 3)
-		part(mapFolder, Vector3.new(size, 1, size), base + Vector3.new(0, 0.5, 0), "wall1")
-		part(mapFolder, Vector3.new(size - 0.5, 1, size - 0.5), base + Vector3.new(0, 1.5, 0), "wall1")
-		part(mapFolder, Vector3.new(size - 1, 1, size - 1), base + Vector3.new(0, 2.5, 0), "wall1")
-	elseif zone == 2 then
-		-- The Overgrowth: Tall broken column with vines
-		local height = rng:NextNumber(4, 7)
-		local width = rng:NextNumber(1, 2)
-		part(mapFolder, Vector3.new(width, height, width), base + Vector3.new(0, height / 2, 0), "hedge")
-	elseif zone == 3 then
-		-- The Flooded Vault: Waterlogged pillar
-		local height = rng:NextNumber(3, 5)
-		part(mapFolder, Vector3.new(2, height, 2), base + Vector3.new(0, height / 2, 0), "wall3")
-		-- Add some water level marker
-		part(mapFolder, Vector3.new(2.5, 0.2, 2.5), base + Vector3.new(0, height / 2 - 1, 0), "sludge")
-	else
-		-- The Workshop: Broken clock or machinery
-		local size = rng:NextNumber(2, 3)
-		part(mapFolder, Vector3.new(size, 1, size), base + Vector3.new(0, 0.5, 0), "crate")
-		part(mapFolder, Vector3.new(size - 0.5, 3, size - 0.5), base + Vector3.new(0, 2, 0), "crate")
-		-- Clock hands
-		part(mapFolder, Vector3.new(4, 0.2, 0.3), base + Vector3.new(0, 3.5, 0), "crate")
-		part(mapFolder, Vector3.new(0.3, 2.5, 0.3), base + Vector3.new(0, 3.5, 0), "crate")
 	end
 end
 
@@ -622,6 +605,32 @@ local function chooseMode()
 	end
 	return winner
 end
+
+-- Show one explorer's dots to the rest of the team.
+local SHARED = { wall = true, floor = true, ceiling = true, wall1 = true, wall2 = true, wall3 = true,
+	wall4 = true, hedge = true, crate = true, sludge = true, board = true, power = true, exit = true }
+dotsRemote.OnServerEvent:Connect(function(player, batch)
+	local d = data[player]
+	local r = root(player)
+	if not d or not r or status(player) ~= "free" or type(batch) ~= "table" or #batch > 40 then return end
+	local now = os.clock()
+	if now < (d.nextDots or 0) then return end
+	d.nextDots = now + 0.2
+
+	local clean = {}
+	for i = 1, math.min(#batch, 40) do
+		local dot = batch[i]
+		if type(dot) == "table" and typeof(dot[1]) == "Vector3" and SHARED[dot[2]]
+			and (dot[1] - r.Position).Magnitude <= Config.ScanRange + 10 then
+			table.insert(clean, { dot[1], dot[2] })
+		end
+	end
+	for _, other in Players:GetPlayers() do
+		if other ~= player and status(other) ~= "lobby" then
+			dotsRemote:FireClient(other, clean)
+		end
+	end
+end)
 
 runRemote.OnServerEvent:Connect(function(player, wants)
 	if data[player] then data[player].wantsRun = wants == true end
