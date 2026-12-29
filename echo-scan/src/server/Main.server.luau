@@ -315,10 +315,10 @@ function buildObjective(kind, centre) -- declared near the top
 	local amber, suit = Color3.fromRGB(236, 200, 130), Color3.fromRGB(150, 140, 112)
 	local objective = { model = model, kind = kind }
 	if kind == "cells" then
-		objective.main = piece(Vector3.new(1.5, 2.5, 1.5), Vector3.new(0, 2, 0), amber, Enum.Material.Neon)
+		objective.main = piece(Vector3.new(1.5, 2.5, 1.5), Vector3.new(0, 2, 0), suit)
 	elseif kind == "explorers" then
 		objective.main = piece(Vector3.new(1.8, 2.2, 1), Vector3.new(0, 2.8, 0), suit)
-		piece(Vector3.new(1.3, 1.3, 1.3), Vector3.new(0, 4.6, 0), amber, Enum.Material.Glass)
+		piece(Vector3.new(1.3, 1.3, 1.3), Vector3.new(0, 4.6, 0), suit)
 		piece(Vector3.new(0.7, 1.8, 0.7), Vector3.new(-0.5, 0.9, 0), suit)
 		piece(Vector3.new(0.7, 1.8, 0.7), Vector3.new(0.5, 0.9, 0), suit)
 		piece(Vector3.new(1.4, 1.6, 0.6), Vector3.new(0, 2.9, 0.9), suit, Enum.Material.Metal)
@@ -362,9 +362,7 @@ local function buildMap()
 
 	local function wall(x, z, alongX, zone)
 		local size = if alongX then Vector3.new(CELL + 1, HEIGHT, 1) else Vector3.new(1, HEIGHT, CELL + 1)
-		local stone = part(mapFolder, size, Vector3.new(x, HEIGHT / 2, z), "wall" .. zone)
-		stone.Color = Color3.fromRGB(74, 76, 74)
-		stone.Material = Enum.Material.Cobblestone
+		part(mapFolder, size, Vector3.new(x, HEIGHT / 2, z), "wall" .. zone)
 	end
 	for i = 1, N * N do
 		local x, y = Maze.coords(N, i)

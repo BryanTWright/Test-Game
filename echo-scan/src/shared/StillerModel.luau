@@ -131,12 +131,6 @@ function StillerModel.build(kind, parent, base, makePart)
 			p:SetAttribute("Reach", reach or rest)
 		end
 	end
-	-- A weak, cold glow so the shape shows when you are close.
-	local glow = Instance.new("PointLight")
-	glow.Color = Color3.fromRGB(176, 190, 188)
-	glow.Brightness = 0.8
-	glow.Range = 8
-	glow.Parent = model.PrimaryPart
 	StillerModel.pose(model, false)
 	model.Parent = parent
 	return model

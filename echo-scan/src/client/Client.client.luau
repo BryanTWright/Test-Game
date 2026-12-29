@@ -552,7 +552,7 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 	end
 
-	film.Brightness = math.noise(os.clock() * 9) * Palette.Film.Flicker
+	film.Brightness = -math.abs(math.noise(os.clock() * 9)) * Palette.Film.Flicker
 	suspense(mine)
 	body(mine, os.clock())
 	showPicker(mine)

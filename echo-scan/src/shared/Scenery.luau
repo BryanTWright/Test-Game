@@ -1,11 +1,10 @@
--- Extra atmosphere: lanterns, arches, chains and roots. Nothing here blocks a
+-- Extra scenery: arches, chains, roots and rubble. None of it gives off light. Nothing here blocks a
 -- walkway: it is all overhead, flat against a corner, or cannot be touched.
 local Scenery = {}
 
 local IRON = Color3.fromRGB(46, 46, 48)
 local STONE = Color3.fromRGB(92, 94, 90)
 local ROOT = Color3.fromRGB(70, 62, 50)
-local AMBER = Color3.fromRGB(226, 190, 130)
 
 local function add(makePart, folder, size, cframe, colour, kind)
 	local p = makePart(folder, size, cframe.Position, kind)
@@ -14,18 +13,6 @@ local function add(makePart, folder, size, cframe, colour, kind)
 	p.Material = Enum.Material.Slate
 	p.CanCollide = false
 	return p
-end
-
-local function lantern(folder, makePart, centre, height)
-	add(makePart, folder, Vector3.new(0.15, 2.5, 0.15), CFrame.new(centre + Vector3.new(0, height - 1.25, 0)), IRON, "wall")
-	local glass = add(makePart, folder, Vector3.new(0.7, 1, 0.7), CFrame.new(centre + Vector3.new(0, height - 3, 0)), AMBER, "power")
-	glass.Material = Enum.Material.Neon
-	glass.Transparency = 0.35
-	local light = Instance.new("PointLight")
-	light.Color = AMBER
-	light.Range = 13
-	light.Brightness = 0.7
-	light.Parent = glass
 end
 
 local function arch(folder, makePart, centre, height, alongX, kind)
@@ -58,8 +45,7 @@ local function rubble(folder, makePart, centre, rng)
 end
 
 -- Called once for each room. zone is 1 to 4.
-function Scenery.decorate(folder, makePart, centre, height, zone, index, rng)
-	if index % 7 == 1 then lantern(folder, makePart, centre, height) end
+function Scenery.decorate(folder, makePart, centre, height, zone, _index, rng)
 	if rng:NextNumber() < 0.25 then
 		arch(folder, makePart, centre, height, rng:NextNumber() > 0.5, "wall" .. zone)
 	end
