@@ -53,7 +53,7 @@ local function place(position, kind)
 		end
 		nextDot = nextDot % Config.MaxDots + 1
 	end
-	dot.Color = COLORS[kind] or COLORS.wall
+	dot.Color = Palette.shade(COLORS[kind] or COLORS.wall, kind or "wall", position)
 	dot.Position = position
 end
 

@@ -31,6 +31,23 @@ local SHAPES = {
 		{ "Claw", Vector3.new(0.16, 1.2, 0.16), BONE, at(-1.55, -3.9, -0.2, 20), at(-1.45, 1.55, -5.1, 90) },
 		{ "Claw", Vector3.new(0.16, 1.1, 0.16), BONE, at(1.8, -3.8, -0.2, 20), at(1.9, 0.35, -5, 100, 25) },
 		{ "Claw", Vector3.new(0.16, 1.2, 0.16), BONE, at(1.55, -3.9, -0.2, 20), at(1.45, 0.3, -5.1, 90) },
+		-- ribs, shoulders, finger joints, tatters and legs
+		{ "Rib", Vector3.new(1.9, 0.14, 0.14), BONE, at(0, 0.7, -0.72, 0, 0, -4) },
+		{ "Rib", Vector3.new(1.7, 0.14, 0.14), BONE, at(0, 0.2, -0.72, 0, 0, 4) },
+		{ "Rib", Vector3.new(1.5, 0.14, 0.14), BONE, at(0, -0.3, -0.72, 0, 0, -4) },
+		{ "Shoulder", Vector3.new(0.9, 0.8, 1), STONE, at(-1.35, 1.25, 0, 0, 0, 20) },
+		{ "Elbow", Vector3.new(0.65, 0.65, 0.65), DARK, at(-1.55, -1, 0), at(-1.3, 1.1, -2.1) },
+		{ "Claw", Vector3.new(0.13, 0.9, 0.13), BONE, at(-2.05, -3.6, -0.1, 20, 0, -18), at(-2.3, 1.5, -4.8, 70, -45) },
+		{ "Leg", Vector3.new(0.4, 1.4, 0.4), DARK, at(-0.55, -2.9, 0.1, 0, 0, -6) },
+		{ "Shoulder", Vector3.new(0.9, 0.8, 1), STONE, at(1.35, 1.25, 0, 0, 0, -20) },
+		{ "Elbow", Vector3.new(0.65, 0.65, 0.65), DARK, at(1.55, -1, 0), at(1.3, 1.1, -2.1) },
+		{ "Claw", Vector3.new(0.13, 0.9, 0.13), BONE, at(2.05, -3.6, -0.1, 20, 0, 18), at(2.3, 0.4, -4.8, 70, 45) },
+		{ "Leg", Vector3.new(0.4, 1.4, 0.4), DARK, at(0.55, -2.9, 0.1, 0, 0, 6) },
+		{ "Tatter", Vector3.new(0.45, 2.2, 0.08), DARK, at(-1.1, -2.4, -0.6, 0, 0, 8) },
+		{ "Tatter", Vector3.new(0.45, 1.6, 0.08), DARK, at(-0.4, -2.8, -0.8, 0, 0, -4) },
+		{ "Tatter", Vector3.new(0.45, 2, 0.08), DARK, at(0.5, -2.5, -0.8, 0, 0, 3) },
+		{ "Tatter", Vector3.new(0.45, 1.5, 0.08), DARK, at(1.1, -2.7, -0.5, 0, 0, -9) },
+		{ "Tatter", Vector3.new(0.45, 3, 0.08), DARK, at(0, -1.8, 0.9, 0, 0, 0) },
 	},
 	Prowler = {
 		{ "Torso", Vector3.new(2.4, 2.2, 2.8), DARK, at(0, 0, 0, 18) },
@@ -50,6 +67,30 @@ local SHAPES = {
 		{ "Paw", Vector3.new(0.9, 0.4, 1.2), BONE, at(1.3, -3, -1.5), at(1.4, -2.4, -2.9, 10) },
 		{ "Leg", Vector3.new(0.8, 2, 0.9), DARK, at(-1, -2.2, 1.9, -15) },
 		{ "Leg", Vector3.new(0.8, 2, 0.9), DARK, at(1, -2.2, 1.9, -15) },
+		-- teeth, ribs, shoulder stones, claws and tail
+		{ "Tooth", Vector3.new(0.09, 0.45, 0.09), EYE, at(-0.34, 1.72, -3.6, 10), at(-0.34, 2.2, -4.0, -14) },
+		{ "Tooth", Vector3.new(0.09, 0.3, 0.09), EYE, at(-0.17, 1.72, -3.85, 10), at(-0.17, 2.2, -4.25, -14) },
+		{ "Tooth", Vector3.new(0.09, 0.3, 0.09), EYE, at(0.17, 1.72, -3.85, 10), at(0.17, 2.2, -4.25, -14) },
+		{ "Tooth", Vector3.new(0.09, 0.45, 0.09), EYE, at(0.34, 1.72, -3.6, 10), at(0.34, 2.2, -4.0, -14) },
+		{ "Rib", Vector3.new(0.14, 1.4, 0.18), BONE, at(-1.25, -0.1, -0.7, 30, 0, -8) },
+		{ "Rib", Vector3.new(0.14, 1.4, 0.18), BONE, at(-1.25, -0.25, -0.09999999999999998, 30, 0, -8) },
+		{ "Rib", Vector3.new(0.14, 1.4, 0.18), BONE, at(-1.25, -0.4, 0.5, 30, 0, -8) },
+		{ "Shoulder", Vector3.new(1, 1.1, 1.2), STONE, at(-1.15, 0.4, -0.9, 20, 0, 18) },
+		{ "Horn", Vector3.new(0.2, 1.3, 0.2), DARK, at(-0.6, 3, -1.6, 45, 0, 20), at(-0.6, 3.3, -2, 45, 0, 20) },
+		{ "Claw", Vector3.new(0.1, 0.12, 0.6), BONE, at(-1.58, -3.1, -2.3), at(-1.68, 0.9, -4.85, -25) },
+		{ "Claw", Vector3.new(0.1, 0.12, 0.6), BONE, at(-1.30, -3.1, -2.3), at(-1.40, 0.9, -4.85, -25) },
+		{ "Claw", Vector3.new(0.1, 0.12, 0.6), BONE, at(-1.02, -3.1, -2.3), at(-1.12, 0.9, -4.85, -25) },
+		{ "Rib", Vector3.new(0.14, 1.4, 0.18), BONE, at(1.25, -0.1, -0.7, 30, 0, 8) },
+		{ "Rib", Vector3.new(0.14, 1.4, 0.18), BONE, at(1.25, -0.25, -0.09999999999999998, 30, 0, 8) },
+		{ "Rib", Vector3.new(0.14, 1.4, 0.18), BONE, at(1.25, -0.4, 0.5, 30, 0, 8) },
+		{ "Shoulder", Vector3.new(1, 1.1, 1.2), STONE, at(1.15, 0.4, -0.9, 20, 0, -18) },
+		{ "Horn", Vector3.new(0.2, 1.3, 0.2), DARK, at(0.6, 3, -1.6, 45, 0, -20), at(0.6, 3.3, -2, 45, 0, -20) },
+		{ "Claw", Vector3.new(0.1, 0.12, 0.6), BONE, at(1.02, -3.1, -2.3), at(1.12, -2.4, -3.65, -25) },
+		{ "Claw", Vector3.new(0.1, 0.12, 0.6), BONE, at(1.30, -3.1, -2.3), at(1.40, -2.4, -3.65, -25) },
+		{ "Claw", Vector3.new(0.1, 0.12, 0.6), BONE, at(1.58, -3.1, -2.3), at(1.68, -2.4, -3.65, -25) },
+		{ "Tail", Vector3.new(0.6, 0.6, 1.3), STONE, at(0, -0.9, 3, 10) },
+		{ "Tail", Vector3.new(0.45, 0.45, 1.3), STONE, at(0, -0.6, 4, 22) },
+		{ "Tail", Vector3.new(0.3, 0.3, 1.3), STONE, at(0, -0.1, 4.8, 34) },
 	},
 }
 
@@ -77,6 +118,10 @@ function StillerModel.build(kind, parent, base, makePart)
 		p.Material = if name == "Eye" then Enum.Material.Neon else Enum.Material.Slate
 		p.CanCollide = false
 		p.CFrame = centre * rest
+		-- Uneven stone, so no two look quite the same.
+		if colour == STONE or colour == DARK then
+			p.Color = colour:Lerp(Color3.new(0, 0, 0), math.random() * 0.25)
+		end
 		-- The torso is what everything else is measured from, so it never poses.
 		if name == "Torso" then
 			model.PrimaryPart = p

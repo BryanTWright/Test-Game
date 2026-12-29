@@ -8,6 +8,7 @@ local Maze = require(ReplicatedStorage.Shared.Maze)
 local Layout = require(ReplicatedStorage.Shared.Layout)
 local Stamina = require(ReplicatedStorage.Shared.Stamina)
 local StillerModel = require(ReplicatedStorage.Shared.StillerModel)
+local Scenery = require(ReplicatedStorage.Shared.Scenery)
 
 local N, CELL, HEIGHT = Config.GridSize, Config.CellSize, Config.WallHeight
 local BLACK = Color3.new(0, 0, 0)
@@ -75,6 +76,24 @@ spawnPad.Position = LOBBY + Vector3.new(0, 0.6, 0)
 spawnPad.Color = BLACK
 spawnPad.Neutral = true
 spawnPad.Parent = workspace
+
+-- Both monsters on show in the lobby, so you can study them safely.
+for index, kind in StillerModel.Kinds do
+	local spot = LOBBY + Vector3.new(if index == 1 then -11 else 11, 0, -13)
+	part(workspace, Vector3.new(6, 1.4, 6), spot + Vector3.new(0, 1, 0)).Color = Color3.fromRGB(80, 82, 78)
+	local model = StillerModel.build(kind, workspace, spot + Vector3.new(0, 2.8, 0), function(parent, size, position)
+		return part(parent, size, position)
+	end)
+	StillerModel.pose(model, true)
+	-- Turn to face the middle of the lobby.
+	local pivot = model.PrimaryPart.Position
+	model:PivotTo(CFrame.lookAt(pivot, Vector3.new(LOBBY.X, pivot.Y, LOBBY.Z)))
+	local lamp = Instance.new("PointLight")
+	lamp.Color = Color3.fromRGB(226, 214, 180)
+	lamp.Range = 16
+	lamp.Brightness = 1.4
+	lamp.Parent = model.PrimaryPart
+end
 
 local function cellPosition(i)
 	local x, y = Maze.coords(N, i)
@@ -255,7 +274,9 @@ local function buildMap()
 
 	local function wall(x, z, alongX, zone)
 		local size = if alongX then Vector3.new(CELL + 1, HEIGHT, 1) else Vector3.new(1, HEIGHT, CELL + 1)
-		part(mapFolder, size, Vector3.new(x, HEIGHT / 2, z), "wall" .. zone)
+		local stone = part(mapFolder, size, Vector3.new(x, HEIGHT / 2, z), "wall" .. zone)
+		stone.Color = Color3.fromRGB(74, 76, 74)
+		stone.Material = Enum.Material.Cobblestone
 	end
 	for i = 1, N * N do
 		local x, y = Maze.coords(N, i)
@@ -266,6 +287,7 @@ local function buildMap()
 		if x == N or not maze.open[i][i + 1] then wall(x * CELL, centre.Z, false, zone) end
 		if y == N or not maze.open[i][i + N] then wall(centre.X, y * CELL, true, zone) end
 		decorate(i, rng)
+		Scenery.decorate(mapFolder, part, centre, HEIGHT, zone, i, rng)
 	end
 
 	local fromStart = Maze.distances(maze, 1)

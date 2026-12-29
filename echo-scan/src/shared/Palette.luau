@@ -2,7 +2,7 @@
 -- and blues as pale, and everything is washed with a tint.
 local rgb = Color3.fromRGB
 
-return {
+local Palette = {
 	Colors = {
 		wall = rgb(105, 125, 135), floor = rgb(70, 78, 82), ceiling = rgb(58, 62, 72),
 		wall1 = rgb(110, 132, 145), wall2 = rgb(112, 128, 108), wall3 = rgb(92, 112, 140), wall4 = rgb(132, 120, 132),
@@ -17,3 +17,25 @@ return {
 		Flicker = 0.025, -- keep small: strong flicker is uncomfortable
 	},
 }
+
+-- Gives dots a surface: stone courses on walls, flagstones on floors, and film
+-- grain over everything. Returns the colour for a dot at this position.
+function Palette.shade(colour, kind, position)
+	local light = 1 + math.noise(position.X * 0.7, position.Y * 0.7, position.Z * 0.7) * 0.45
+	if string.sub(kind, 1, 4) == "wall" then
+		local course = math.floor(position.Y / 2)
+		local along = position.X + position.Z + (course % 2) * 2
+		if position.Y % 2 < 0.2 or along % 4 < 0.2 then light *= 0.45 end
+		light *= 0.7 + 0.5 * math.clamp(position.Y / 12, 0, 1)
+	elseif kind == "floor" then
+		if position.X % 4 < 0.25 or position.Z % 4 < 0.25 then light *= 0.5 end
+	end
+	light = math.clamp(light, 0.25, 1.35)
+	return Color3.new(
+		math.min(colour.R * light, 1),
+		math.min(colour.G * light, 1),
+		math.min(colour.B * light, 1)
+	)
+end
+
+return Palette
