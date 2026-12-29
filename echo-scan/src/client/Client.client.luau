@@ -14,6 +14,7 @@ local lookRemote = ReplicatedStorage:WaitForChild("Look")
 local struggleRemote = ReplicatedStorage:WaitForChild("Struggle")
 local foundRemote = ReplicatedStorage:WaitForChild("Found")
 local voteRemote = ReplicatedStorage:WaitForChild("Vote")
+local runRemote = ReplicatedStorage:WaitForChild("Run")
 local reported = {}
 
 local COLORS = {
@@ -315,6 +316,80 @@ local function showPicker(mine)
 	end
 end
 
+-- Running, the run meter, footsteps and breathing.
+ContextActionService:BindAction("Run", function(_, inputState)
+	runRemote:FireServer(inputState == Enum.UserInputState.Begin)
+	return Enum.ContextActionResult.Pass
+end, true, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
+ContextActionService:SetTitle("Run", "Run")
+
+local meter = Instance.new("Frame")
+meter.AnchorPoint = Vector2.new(0.5, 0)
+meter.Position = UDim2.fromScale(0.5, 0.9)
+meter.Size = UDim2.fromOffset(240, 14)
+meter.BackgroundColor3 = Color3.fromRGB(35, 40, 55)
+meter.BorderSizePixel = 0
+meter.Parent = gui
+local fill = Instance.new("Frame")
+fill.BorderSizePixel = 0
+fill.Parent = meter
+local meterLabel = text(0.925, 14)
+
+local function makeSound(name, volume)
+	local sound = Instance.new("Sound")
+	sound.Name = name
+	sound.SoundId = Config.Sounds[name].id
+	sound.PlaybackSpeed = Config.Sounds[name].speed
+	sound.Volume = volume
+	sound.Parent = gui
+	return sound
+end
+local footstep = makeSound("Footstep", 0.6)
+local breathing = makeSound("Breath", 0)
+local nextStep, nextBreath, breathEnds = 0, 0, 0
+
+local function body(mine, now)
+	local playing = mine == "free"
+	local energy = player:GetAttribute("Stamina") or 1
+	local running = playing and player:GetAttribute("Running") == true
+	meter.Visible = playing
+	meterLabel.Visible = playing
+	fill.Size = UDim2.fromScale(energy, 1)
+	fill.BackgroundColor3 = if energy > 0.3 then Color3.fromRGB(90, 220, 255) else Color3.fromRGB(255, 110, 70)
+	meterLabel.Text = if energy < 0.3 and not running then "Catch your breath" else "Run: hold Shift"
+
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local rootPart = character and character:FindFirstChild("HumanoidRootPart")
+	if not humanoid or not rootPart then return end
+
+	-- We play our own footsteps, so silence the standard ones for you.
+	local standard = rootPart:FindFirstChild("Running")
+	if standard then standard.Volume = 0 end
+
+	local velocity = rootPart.AssemblyLinearVelocity
+	local moving = Vector3.new(velocity.X, 0, velocity.Z).Magnitude > 2
+	if mine ~= "grabbed" and moving and humanoid.FloorMaterial ~= Enum.Material.Air and now > nextStep then
+		nextStep = now + (if running then 0.27 else 0.42)
+		footstep.TimePosition = 0
+		footstep.Volume = if running then 1 else 0.6
+		footstep:Play()
+	end
+
+	-- Breathing while running, and afterwards until you have recovered.
+	if playing and (running or energy < 0.6) then
+		local effort = 1 - energy
+		breathing.Volume = 0.35 + effort * 0.65
+		if now > nextBreath then
+			nextBreath = now + 1.3 - effort * 0.5
+			breathEnds = now + 0.7
+			breathing.TimePosition = 0
+			breathing:Play()
+		end
+	end
+	if now > breathEnds then breathing:Stop() end
+end
+
 local sendTimer = 0
 RunService.RenderStepped:Connect(function(dt)
 	local mine = player:GetAttribute("Status")
@@ -339,6 +414,7 @@ RunService.RenderStepped:Connect(function(dt)
 	end
 
 	suspense(mine)
+	body(mine, os.clock())
 	showPicker(mine)
 	if mine == "lobby" then
 		zoneLabel.Text = "Pick a version. Next game: " .. state:GetAttribute("NextMode")

@@ -6,6 +6,7 @@ local Lighting = game:GetService("Lighting")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Maze = require(ReplicatedStorage.Shared.Maze)
 local Layout = require(ReplicatedStorage.Shared.Layout)
+local Stamina = require(ReplicatedStorage.Shared.Stamina)
 
 local N, CELL, HEIGHT = Config.GridSize, Config.CellSize, Config.WallHeight
 local BLACK = Color3.new(0, 0, 0)
@@ -29,6 +30,7 @@ local lookRemote = remote("Look", "UnreliableRemoteEvent")
 local struggleRemote = remote("Struggle")
 local foundRemote = remote("Found")
 local voteRemote = remote("Vote")
+local runRemote = remote("Run")
 
 local state = Instance.new("Folder")
 state.Name = "State"
@@ -128,11 +130,14 @@ end
 local function buildStiller(cell)
 	local model = buildStatue(creatureFolder, cellPosition(cell))
 	local steps = Instance.new("Sound")
-	steps.SoundId = "rbxasset://sounds/action_footsteps_plastic.mp3"
+	steps.Name = "Drag"
+	steps.SoundId = Config.Sounds.StoneDrag.id
 	steps.Looped = true
-	steps.PlaybackSpeed = 0.6
-	steps.Volume = 1.5
-	steps.RollOffMaxDistance = 60
+	steps.PlaybackSpeed = Config.Sounds.StoneDrag.speed
+	steps.Volume = 2
+	steps.RollOffMode = Enum.RollOffMode.InverseTapered
+	steps.RollOffMinDistance = 8
+	steps.RollOffMaxDistance = 80
 	steps.Parent = model.PrimaryPart
 	return { model = model, steps = steps, awake = false, wakeAt = 0 }
 end
@@ -350,7 +355,8 @@ struggleRemote.OnServerEvent:Connect(function(player)
 end)
 
 local function addPlayer(player)
-	data[player] = { safeUntil = 0, nextBlink = os.clock() + 12, taps = 0 }
+	data[player] = { safeUntil = 0, nextBlink = os.clock() + 12, taps = 0, stamina = Stamina.new(), wantsRun = false }
+	player.DevEnableMouseLock = false -- Shift is for running
 	player:SetAttribute("Status", "lobby")
 	player.CharacterAdded:Connect(function()
 		-- Resetting your character never gets you out of a grab.
@@ -466,13 +472,23 @@ local function moveStiller(stiller, dt)
 end
 
 -- Sludge slows you down. Creaky boards wake the Stillers nearby.
-local function checkFloor(player, position, now)
+local function checkFloor(player, position, now, dt)
 	local speed = Config.PlayerSpeed
 	for _, pool in pools do
 		if math.abs(position.X - pool.X) < 5 and math.abs(position.Z - pool.Z) < 5 and position.Y < 4.5 then
 			speed = Config.SlowSpeed
 		end
 	end
+	-- The server owns the run meter, so nobody can run forever.
+	local d = data[player]
+	local velocity = root(player).AssemblyLinearVelocity
+	local moving = Vector3.new(velocity.X, 0, velocity.Z).Magnitude > 2
+	local slowed = speed == Config.SlowSpeed
+	local running = Stamina.step(d.stamina, d.wantsRun and not slowed, moving, dt)
+	if running then speed = Config.RunSpeed end
+	player:SetAttribute("Running", running)
+	player:SetAttribute("Stamina", math.floor(d.stamina.energy * 50 + 0.5) / 50)
+
 	local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
 	if humanoid then humanoid.WalkSpeed = speed end
 
@@ -513,6 +529,10 @@ local function chooseMode()
 	return winner
 end
 
+runRemote.OnServerEvent:Connect(function(player, wants)
+	if data[player] then data[player].wantsRun = wants == true end
+end)
+
 voteRemote.OnServerEvent:Connect(function(player, name)
 	if type(name) ~= "string" or not table.find(Config.ModeOrder, name) then return end
 	player:SetAttribute("Vote", name)
@@ -530,6 +550,9 @@ local function startRound()
 	for player, d in data do
 		if root(player) then
 			d.struggled = false
+			d.stamina = Stamina.new()
+			player:SetAttribute("Stamina", 1)
+			player:SetAttribute("Running", false)
 			d.look = nil
 			d.safeUntil = os.clock() + 8
 			d.nextBlink = os.clock() + 12
@@ -551,7 +574,7 @@ RunService.Heartbeat:Connect(function(dt)
 		local r = root(player)
 		if status(player) == "free" and r then
 			free += 1
-			checkFloor(player, r.Position, now)
+			checkFloor(player, r.Position, now, dt)
 			for i = #pickups, 1, -1 do
 				if (pickups[i].Position - r.Position).Magnitude < 5 then
 					pickups[i]:Destroy()

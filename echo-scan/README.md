@@ -38,6 +38,7 @@ Also install Roblox Studio. Pull before you start work and push when you finish:
 | Wide sweep (every 4 s) | Q | L2 |
 | Rescue a teammate | Hold E next to them | prompt button |
 | Struggle free (solo, once) | Tap Space | X |
+| Run (short bursts) | Hold Shift | Press in left stick |
 
 On phones, use the on-screen Scan, Sweep and Struggle buttons.
 
@@ -50,6 +51,13 @@ gentler one. With no votes it is Hybrid.
 | Explorer | No Stillers or blinking. Explore, collect cells, find the exit. |
 | Hybrid | 7 slower Stillers, longer between blinks. |
 | Scary | 14 faster Stillers. |
+
+## Sounds
+`sounds/` holds our own footstep, breathing and stone-dragging sounds (made by
+`tools/make_sounds.py`). Until they are uploaded, the game uses stand-ins that
+come with Roblox. To use ours: in Studio open View > Asset Manager, import the
+three files, copy each asset id into `Config.Sounds` as `rbxassetid://NUMBER`,
+set its `speed` to 1, then rebuild.
 
 ## Rules
 - Collect 4 power cells (yellow dots), then reach the exit (green).

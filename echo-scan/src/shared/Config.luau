@@ -23,6 +23,15 @@ return {
 	NoiseSteps = 5,        -- how far a creaky board wakes them
 	SlowSpeed = 8,         -- walking through sludge
 	PlayerSpeed = 14,
+	RunSpeed = 20,
+
+	-- Built-in Roblox sounds stand in until you upload the ones in sounds/
+	-- (see README). After uploading, paste each id and set its speed to 1.
+	Sounds = {
+		Footstep = { id = "rbxasset://sounds/action_footsteps_plastic.mp3", speed = 1 },
+		Breath = { id = "rbxasset://sounds/action_falling.ogg", speed = 0.6 },
+		StoneDrag = { id = "rbxasset://sounds/action_footsteps_plastic.mp3", speed = 0.35 },
+	},
 	GrabRange = 4,
 	RescueHold = 3,        -- seconds a teammate holds the prompt
 	RescueGrace = 5,       -- cannot be grabbed again for this long
