@@ -115,7 +115,7 @@ Keep the paths, the spawn and the ship's open side clear. L = `src/shared/Lobby.
   No red badges, timers or offers.
 
 ## Progress line
-- [ ] **B48** C: a thin line under the objective showing how far the crew has got: one
+- [ ] **B48** C: a thin line just above the objective showing how far the crew has got: one
   mark for each objective (`Cells` out of `Needed`), then a mark for the gate, or the
   ship in Lift Off. Marks fill in as they are done. Show it only while playing. It
   must not show where anything is. Fit it on a phone, clear of the zone name.
