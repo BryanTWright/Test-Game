@@ -108,7 +108,7 @@ Keep the paths, the spawn and the ship's open side clear. L = `src/shared/Lobby.
 - [x] **B45** C: while a crew is boarding, list who is aboard, with the captain
   first. Use the players' `Aboard` attribute and `Captain`. Show it to everyone in
   the lobby.
-- [ ] **B46** C: show the number of votes on each version's button, from the
+- [x] **B46** C: show the number of votes on each version's button, from the
   players' `Vote` attribute.
 - [ ] **B47** C: a small menu at the left edge, in the lobby only, with buttons for
   Discoveries and Controls, so phone players do not need N or H. Needs B18 and B38.

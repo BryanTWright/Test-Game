@@ -369,7 +369,15 @@ local function showPicker(mine)
 		button.TextTransparency = if state:GetAttribute("Captain") == player.Name then 0 else 0.5
 	end
 	picker.Visible = mine == "lobby" and player:GetAttribute("Aboard") == true
+	local votes = {}
+	for _, other in Players:GetPlayers() do
+		local vote = other:GetAttribute("Vote")
+		if vote then votes[vote] = (votes[vote] or 0) + 1 end
+	end
 	for name, button in buttons do
+		local count = votes[name] or 0
+		local tally = if count == 0 then "" elseif count == 1 then " (1 vote)" else ` ({count} votes)`
+		button.Text = `{name}{tally}\n{Config.Modes[name].about}`
 		button.BackgroundColor3 = if player:GetAttribute("Vote") == name
 			then Color3.fromRGB(0, 120, 170)
 			else Color3.fromRGB(30, 35, 55)
