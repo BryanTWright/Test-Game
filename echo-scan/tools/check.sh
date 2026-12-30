@@ -6,6 +6,7 @@ luau tests/maze_test.luau
 luau tests/layout_test.luau
 luau tests/stamina_test.luau
 luau tests/roles_test.luau
+luau tests/discoveries_test.luau
 luau tests/stages_test.luau
 luau tests/shop_test.luau
 luau tests/hiding_test.luau
