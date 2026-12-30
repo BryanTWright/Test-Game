@@ -32,10 +32,10 @@ task, `sh tools/check.sh` must pass. Mark it done here and play it in Studio.
 - [ ] **6. Power cell lights.** `src/client/Client.client.luau`
   Show the collected cells as small squares at the top, filled or empty.
 
-- [ ] **7. Grab effect.** `src/client/Client.client.luau`
+- [x] **7. Grab effect.** `src/client/Client.client.luau`
   When grabbed, shake the camera gently for 1 second. No flashing.
 
-- [ ] **8. Scanner sound.** `src/client/Client.client.luau`
+- [x] **8. Scanner sound.** `src/client/Client.client.luau`
   A soft tick while scanning, at most 8 per second, using
   `rbxasset://sounds/electronicpingshort.wav`.
 

@@ -382,8 +382,12 @@ player:GetAttributeChangedSignal("TooLoud"):Connect(function()
 end)
 player:GetAttributeChangedSignal("Cracking"):Connect(function() shout("The floor is cracking! Move!", 1.5) end)
 player:GetAttributeChangedSignal("Creak"):Connect(function() shout("CREAK! Something heard you.", 2) end)
+local shakeUntil = 0 -- the camera trembles for a moment when you are caught
 player:GetAttributeChangedSignal("Status"):Connect(function()
-	if player:GetAttribute("Status") == "grabbed" then shout("GOT YOU!", 2.5) end
+	if player:GetAttribute("Status") == "grabbed" then
+		shout("GOT YOU!", 2.5)
+		shakeUntil = os.clock() + 1
+	end
 end)
 
 -- Hiding: E (or the Leave button) gets you out early.
@@ -764,6 +768,12 @@ landSound.Parent = player:WaitForChild("PlayerGui")
 
 local cameraOffsetY = 0
 
+local tick = Instance.new("Sound")
+tick.Name, tick.SoundId = "ScanTick", Config.Sounds.ScanTick.id
+tick.PlaybackSpeed, tick.Volume = Config.Sounds.ScanTick.speed, 0.15
+tick.Parent = game:GetService("SoundService")
+local nextTick = 0
+
 local function setupCharacter(character)
 	local humanoid = character:WaitForChild("Humanoid", 10)
 	if not humanoid then return end
@@ -876,6 +886,17 @@ RunService.RenderStepped:Connect(function(dt)
 	scanner(mine, dt)
 	local active = scanning and mine ~= "lobby" and mine ~= "hidden" and (battery > 0 or not Config.Modes[state:GetAttribute("Mode")].Battery)
 	reveal.step(dt, active, mine ~= "lobby" and mine ~= "hidden")
+	-- A soft tick while scanning, at most 8 a second.
+	if active and os.clock() >= nextTick then
+		nextTick = os.clock() + 0.125
+		tick:Play()
+	end
+	-- Gentle, and it dies away over the second. No flashing.
+	local shake = shakeUntil - os.clock()
+	if shake > 0 then
+		local t = os.clock() * 25
+		camera.CFrame *= CFrame.new(math.noise(t, 0) * 0.3 * shake, math.noise(0, t) * 0.3 * shake, 0)
+	end
 	showNoise(mine, active)
 	if active then
 		for _ = 1, Config.Modes[state:GetAttribute("Mode")].Rays do ray(math.rad(14)) end
