@@ -23,9 +23,10 @@ task, `sh tools/check.sh` must pass. Mark it done here and play it in Studio.
   Hybrid and Scary. Keep Explorer with 0 Stillers.
   ✅ Done but for review: Adjusted Stillers/Decoys/Speed/GrabTimeout based on initial balance assumptions.
 
-- [ ] **4. Zone warnings.** `src/shared/Messages.luau`, `src/client/Client.client.luau`
+- [x] **4. Zone warnings.** `src/shared/Messages.luau`, `src/client/Client.client.luau`
   Add `Messages.zoneTip(zoneName)` with one tip per zone (creaky boards, sludge,
   beams, pillars). Show it for 4 seconds when the player enters a new zone.
+  ✅ Done but for review: Added zoneTips table and zoneTip() function; tips display for 4 seconds on zone change.
 
 ## Medium: screen and sound (client only)
 
