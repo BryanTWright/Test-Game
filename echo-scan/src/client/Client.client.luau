@@ -265,6 +265,7 @@ local function shout(message, seconds)
 	alert.Text = message
 	alertUntil = os.clock() + seconds
 end
+player:GetAttributeChangedSignal("Cracking"):Connect(function() shout("The floor is cracking! Move!", 1.5) end)
 player:GetAttributeChangedSignal("Creak"):Connect(function() shout("CREAK! Something heard you.", 2) end)
 player:GetAttributeChangedSignal("Status"):Connect(function()
 	if player:GetAttribute("Status") == "grabbed" then shout("GOT YOU!", 2.5) end

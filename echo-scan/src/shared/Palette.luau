@@ -11,9 +11,10 @@ local Palette = {
 		power = rgb(238, 212, 150), exit = rgb(178, 222, 188), friend = rgb(214, 178, 130),
 		hide = rgb(176, 136, 206),
 		chime = rgb(120, 206, 196), vault = rgb(96, 150, 214), relic = rgb(250, 226, 140),
+		crack = rgb(206, 128, 96),
 	},
 	-- Kinds that keep their own colour whatever dot colour you wear, so you can spot them.
-	Fixed = { power = true, exit = true, hide = true, chime = true, vault = true, relic = true },
+	Fixed = { power = true, exit = true, hide = true, chime = true, vault = true, relic = true, crack = true },
 	Film = {
 		Saturation = -0.7,
 		Contrast = 0.22,

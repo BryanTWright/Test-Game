@@ -16,6 +16,7 @@ local Hiding = require(ReplicatedStorage.Shared.Hiding)
 local Roles = require(ReplicatedStorage.Shared.Roles)
 local Distress = require(ReplicatedStorage.Shared.Distress)
 local Vault = require(ReplicatedStorage.Shared.Vault)
+local Crack = require(ReplicatedStorage.Shared.Crack)
 
 local N, CELL, HEIGHT = Config.GridSize, Config.CellSize, Config.WallHeight
 local BLACK = Color3.new(0, 0, 0)
@@ -133,6 +134,7 @@ local pools, boards = {}, {}
 local hidingPlaces = {} -- { model, room, inside, use }
 local spareRooms = {} -- far from the start, with nothing standing in the middle
 local distress, nextCall -- the explorer calling for help, and when the next call comes
+local cracks = {} -- { centre, lid, use }
 local vault -- { room, door, part }: a sealed room, or nil
 local buildObjective, buildChimes
 local mode = Config.Modes[Config.DefaultMode] -- the version being played
@@ -429,6 +431,43 @@ function buildChimes(rooms) -- declared near the top
 	end
 end
 
+-- A room's floor with a shallow hole in the middle, covered by a cracked lid.
+local function buildCrackRoom(room)
+	local centre = cellPosition(room)
+	local size, depth = Config.Crack.Size, Config.Crack.Depth
+	local side, thick = (CELL - size) / 2, depth + 1
+	for _, way in { -1, 1 } do
+		local offset = way * (size + side) / 2
+		part(mapFolder, Vector3.new(CELL, thick, side), centre + Vector3.new(0, -thick / 2, offset), "floor")
+		part(mapFolder, Vector3.new(side, thick, size), centre + Vector3.new(offset, -thick / 2, 0), "floor")
+	end
+	part(mapFolder, Vector3.new(size, 1, size), centre + Vector3.new(0, -depth - 0.5, 0), "floor")
+	local lid = part(mapFolder, Vector3.new(size, 0.5, size), centre + Vector3.new(0, -0.25, 0), "crack")
+	table.insert(cracks, { centre = centre, lid = lid, use = Crack.new() })
+end
+
+-- One slab, or strips that leave gaps for the rooms with a cracked floor.
+local function buildFloor(cracked)
+	local span = N * CELL
+	if next(cracked) == nil then
+		part(mapFolder, Vector3.new(span, 1, span), Vector3.new(span / 2, -0.5, span / 2), "floor")
+		return
+	end
+	for y = 1, N do
+		local from = 1 -- first room of the strip being measured
+		for x = 1, N + 1 do
+			local room = if x <= N then Maze.index(N, x, y) else nil
+			if room and not cracked[room] then continue end
+			if x > from then
+				part(mapFolder, Vector3.new((x - from) * CELL, 1, CELL),
+					Vector3.new((from + x - 2) / 2 * CELL, -0.5, (y - 0.5) * CELL), "floor")
+			end
+			from = x + 1
+			if room then buildCrackRoom(room) end
+		end
+	end
+end
+
 local function buildMap()
 	if mapFolder then mapFolder:Destroy() end
 	if creatureFolder then creatureFolder:Destroy() end
@@ -438,7 +477,7 @@ local function buildMap()
 	creatureFolder = Instance.new("Folder")
 	creatureFolder.Name = "Creatures"
 	creatureFolder.Parent = workspace
-	pools, boards, hidingPlaces = {}, {}, {}
+	pools, boards, hidingPlaces, cracks = {}, {}, {}, {}
 
 	local rng = Random.new()
 	maze = Maze.generate(N, function(k) return rng:NextInteger(1, k) end, Config.ExtraOpenings)
@@ -470,8 +509,21 @@ local function buildMap()
 		end
 	end
 
+	-- Never the start or exit, never with a hiding place, and nothing else goes there.
+	local cracked = {}
+	for _ = 1, mode.Cracks do
+		local rooms = {}
+		for _, room in far do
+			if not hideCorner[room] then table.insert(rooms, room) end
+		end
+		if #rooms == 0 then break end
+		local room = rooms[rng:NextInteger(1, #rooms)]
+		table.remove(far, table.find(far, room))
+		cracked[room], bare[room] = true, true
+	end
+
 	local span = N * CELL
-	part(mapFolder, Vector3.new(span, 1, span), Vector3.new(span / 2, -0.5, span / 2), "floor")
+	buildFloor(cracked)
 	part(mapFolder, Vector3.new(span, 1, span), Vector3.new(span / 2, HEIGHT + 0.5, span / 2), "ceiling")
 
 	local function wall(x, z, alongX, zone)
@@ -868,6 +920,13 @@ local function checkFloor(player, position, now, dt)
 			speed = Config.SlowSpeed
 		end
 	end
+	-- Climbing about in a hole is slow.
+	for _, crack in cracks do
+		if crack.use.broken and position.Y < 2 and math.abs(position.X - crack.centre.X) < Config.Crack.Size / 2
+			and math.abs(position.Z - crack.centre.Z) < Config.Crack.Size / 2 then
+			speed = Config.SlowSpeed
+		end
+	end
 	-- The server owns the run meter, so nobody can run forever.
 	local d = data[player]
 	local velocity = root(player).AssemblyLinearVelocity
@@ -887,6 +946,29 @@ local function checkFloor(player, position, now, dt)
 		if #stillers > 0 and now > board.readyAt and flat.Magnitude < 3 and position.Y < 4.5 then
 			board.readyAt = now + 8
 			wakeNear(player, position)
+		end
+	end
+end
+
+-- Nobody gets hurt: you drop into a shallow hole and the noise wakes Stillers nearby.
+local function checkCracks(dt)
+	for _, crack in cracks do
+		if crack.use.broken then continue end
+		local on = {}
+		for player in data do
+			local r = root(player)
+			if r and status(player) == "free" and r.Position.Y < 4.5
+				and math.abs(r.Position.X - crack.centre.X) < Config.Crack.Size / 2
+				and math.abs(r.Position.Z - crack.centre.Z) < Config.Crack.Size / 2 then
+				table.insert(on, player)
+			end
+		end
+		local event = Crack.step(crack.use, #on > 0, dt, Config.Crack.Seconds)
+		if event == "warn" then
+			for _, player in on do player:SetAttribute("Cracking", os.clock()) end
+		elseif event == "break" then
+			crack.lid:Destroy()
+			for _, player in on do wakeNear(player, crack.centre) end
 		end
 	end
 end
@@ -967,7 +1049,7 @@ end
 -- Show one explorer's dots to the rest of the team.
 local SHARED = { wall = true, floor = true, ceiling = true, wall1 = true, wall2 = true, wall3 = true,
 	wall4 = true, hedge = true, crate = true, sludge = true, board = true, power = true, exit = true, hide = true,
-	chime = true, vault = true, relic = true }
+	chime = true, vault = true, relic = true, crack = true }
 dotsRemote.OnServerEvent:Connect(function(player, batch)
 	local d = data[player]
 	local r = root(player)
@@ -1052,6 +1134,7 @@ RunService.Heartbeat:Connect(function(dt)
 	local now = os.clock()
 	local free, grabbed, escaped, canStruggle = 0, 0, false, false
 	if nextCall and now >= nextCall then startDistress(now) end
+	checkCracks(dt)
 
 	for player, d in data do
 		local r = root(player)

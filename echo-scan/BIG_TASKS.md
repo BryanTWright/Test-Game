@@ -177,7 +177,7 @@ write a short "what works, what doesn't" note in the commit message.
   discover (B37). Explorer: no danger. Hybrid: each chime wakes nearby Stillers, the
   same way a beacon does. Not in Scary. The round can be won without it, and the
   vault must never cut off part of the maze.
-- [ ] **H15 cracking-floor.** Scary only: a few floor patches with their own dot
+- [x] **H15 cracking-floor.** Scary only: a few floor patches with their own dot
   colour that creak, then crack, if someone stands on them for 3 seconds. The player
   drops into a shallow hole and climbs out slowly, and the noise wakes nearby
   Stillers. Nobody is hurt. Never in the start room, the exit room, by a hiding place
