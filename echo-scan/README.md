@@ -73,6 +73,10 @@ and then has to get off it again.
 2. **The Lost Survey Team:** free 3 trapped explorers, then reach the gate.
 3. **Lift Off:** light 3 beacons (the noise wakes Stillers), then run for the ship.
 
+**Distress calls.** In stages 1 and 3, a lost explorer may call on the radio. They say
+which area they are in, and the signal gets stronger as you get closer. Going is up to
+you. Free them and the whole crew gets full batteries, or a story in Explorer.
+
 **The lobby.** Walk around the camp. Shop at the **supply stall** (press E at the
 counter), then walk onto the Lantern Moth. The first aboard is captain: they pick
 up to 6 seats and press **Ready**. It counts down 5 seconds, or starts by itself

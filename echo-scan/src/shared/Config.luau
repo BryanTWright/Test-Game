@@ -51,6 +51,13 @@ return {
 	MaxDots = 5000,
 	ScanRange = 70,
 
+	-- Distress calls: a lost explorer asks for help, once in a round
+	Distress = {
+		After = { 40, 70 }, -- seconds into the round
+		MinSteps = 4,       -- at least this many rooms from every player
+		ShowSeconds = 9,    -- how long a radio line stays on screen
+	},
+
 	-- Hiding places
 	Hiding = {
 		OneIn = 8,         -- about 1 room in this many has one

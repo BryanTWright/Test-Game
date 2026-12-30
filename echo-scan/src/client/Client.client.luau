@@ -345,6 +345,8 @@ local function suspense(mine)
 		zoneLabel.Text = Layout.Zones[Layout.zone(n, x, y)]
 		local role = Roles.find(player:GetAttribute("CrewRole"))
 		if role then zoneLabel.Text ..= " | " .. role.name end
+		local signal = player:GetAttribute("Signal") or ""
+		if signal ~= "" then zoneLabel.Text ..= " | Radio signal: " .. signal end
 	else
 		zoneLabel.Text = ""
 	end
@@ -422,6 +424,25 @@ readyButton.Font = Enum.Font.GothamBold
 readyButton.TextSize = 18
 readyButton.Parent = picker
 readyButton.Activated:Connect(function() crewRemote:FireServer("ready") end)
+
+-- The radio: a lost explorer asking for help, and their thanks.
+local radioLabel = text(0.24, 18)
+radioLabel.TextColor3 = Color3.fromRGB(236, 200, 130)
+local radioUntil = 0
+local radioBeep = Instance.new("Sound")
+radioBeep.SoundId = "rbxasset://sounds/electronicpingshort.wav"
+radioBeep.Volume = 0.4
+radioBeep.Parent = gui
+state:GetAttributeChangedSignal("Radio"):Connect(function()
+	local line = state:GetAttribute("Radio")
+	if line == "" or player:GetAttribute("Status") == "lobby" then return end
+	radioLabel.Text = "Radio | " .. line
+	radioUntil = os.clock() + Config.Distress.ShowSeconds
+	radioBeep:Play()
+end)
+local function showRadio(mine)
+	radioLabel.Visible = mine ~= "lobby" and os.clock() < radioUntil
+end
 
 -- Everyone in the lobby sees who is aboard and their roles, captain first.
 local rosterLabel = text(0.17, 16)
@@ -666,6 +687,7 @@ RunService.RenderStepped:Connect(function(dt)
 	suspense(mine)
 	hiding(mine)
 	rescuePrompts()
+	showRadio(mine)
 	body(mine, os.clock())
 	showPicker(mine)
 	showRoster(mine)
