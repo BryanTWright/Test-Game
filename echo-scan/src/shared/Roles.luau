@@ -1,4 +1,4 @@
--- Crew roles. Data only: nothing in the game uses the numbers yet (see H11).
+-- Crew roles, picked at the training camp. Never sold. No Roblox objects, so it can be tested.
 local Roles = {}
 
 Roles.List = {
@@ -19,6 +19,28 @@ end
 
 function Roles.limit(mode)
 	return LIMITS[mode] or 1
+end
+
+-- One of a role's numbers, or the normal value if the role does not change it.
+function Roles.value(key, number, normal)
+	local role = Roles.find(key)
+	return role and role[number] or normal
+end
+
+-- picks is what each crew member asked for, in the order they boarded.
+-- Returns what each one gets. "" means no role, which is always allowed.
+function Roles.assign(picks, limit)
+	local used, out = {}, {}
+	for i, key in picks do
+		local count = used[key] or 0
+		if Roles.find(key) and count < limit then
+			used[key] = count + 1
+			out[i] = key
+		else
+			out[i] = ""
+		end
+	end
+	return out
 end
 
 return Roles

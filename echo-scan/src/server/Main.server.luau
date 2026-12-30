@@ -13,6 +13,7 @@ local Stages = require(ReplicatedStorage.Shared.Stages)
 local Ship = require(ReplicatedStorage.Shared.Ship)
 local Lobby = require(ReplicatedStorage.Shared.Lobby)
 local Hiding = require(ReplicatedStorage.Shared.Hiding)
+local Roles = require(ReplicatedStorage.Shared.Roles)
 
 local N, CELL, HEIGHT = Config.GridSize, Config.CellSize, Config.WallHeight
 local BLACK = Color3.new(0, 0, 0)
@@ -92,7 +93,7 @@ spawnPad.Color = BLACK
 spawnPad.Neutral = true
 spawnPad.Parent = workspace
 
-Lobby.build(workspace, plainPart, LOBBY)
+local rolePrompts = Lobby.build(workspace, plainPart, LOBBY)
 Ship.build(workspace, plainPart, DECK)
 
 -- Both monsters on show in the lobby, so you can study them safely.
@@ -481,7 +482,7 @@ local function clearGrab(player)
 	if r then
 		r.Anchored = false
 		for _, child in r:GetChildren() do
-			if child.Name == "Rescue" or child.Name == "Help" then child:Destroy() end
+			if child.Name == "Rescue" or child.Name == "QuickRescue" or child.Name == "Help" then child:Destroy() end
 		end
 	end
 end
@@ -545,19 +546,26 @@ local function grab(player)
 	d.taps = 0
 	player:SetAttribute("CanStruggle", playersInMaze() == 1 and not d.struggled)
 
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = "Rescue"
-	prompt.ActionText = "Pull free"
-	prompt.ObjectText = player.DisplayName
-	prompt.HoldDuration = Config.RescueHold
-	prompt.MaxActivationDistance = 8
-	prompt.RequiresLineOfSight = false
-	prompt.Parent = r
-	prompt.Triggered:Connect(function(helper)
-		if helper ~= player and status(helper) == "free" and status(player) == "grabbed" then
-			release(player)
-		end
-	end)
+	-- Medics get their own, quicker prompt. Each player's screen shows only the right one,
+	-- and the server checks the helper really is a Medic.
+	local function rescuePrompt(name, seconds, medicOnly)
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = name
+		prompt.ActionText = "Pull free"
+		prompt.ObjectText = player.DisplayName
+		prompt.HoldDuration = seconds
+		prompt.MaxActivationDistance = 8
+		prompt.RequiresLineOfSight = false
+		prompt.Parent = r
+		prompt.Triggered:Connect(function(helper)
+			if medicOnly and helper:GetAttribute("CrewRole") ~= "medic" then return end
+			if helper ~= player and status(helper) == "free" and status(player) == "grabbed" then
+				release(player)
+			end
+		end)
+	end
+	rescuePrompt("Rescue", Config.RescueHold, false)
+	rescuePrompt("QuickRescue", Roles.value("medic", "RescueHold", Config.RescueHold), true)
 
 	local help = Instance.new("BillboardGui")
 	help.Name = "Help"
@@ -592,6 +600,19 @@ struggleRemote.OnServerEvent:Connect(function(player)
 	end
 end)
 
+-- "Role" is what a player asked for at the camp. "CrewRole" is what they have in this crew.
+for key, prompt in rolePrompts do
+	prompt.Triggered:Connect(function(player)
+		if not data[player] or status(player) ~= "lobby" then return end
+		player:SetAttribute("Role", if player:GetAttribute("Role") == key then "" else key)
+	end)
+end
+
+-- A Scout scans, wakes and freezes things from further away.
+local function scanRange(player)
+	return Config.ScanRange * Roles.value(player:GetAttribute("CrewRole"), "ScanRange", 1)
+end
+
 -- Only a "free" player can be hunted, grabbed, freeze a Stiller or share dots,
 -- so changing the status to "hidden" switches all of that off.
 hideRemote.OnServerEvent:Connect(function(player, action, model)
@@ -605,7 +626,7 @@ hideRemote.OnServerEvent:Connect(function(player, action, model)
 	for _, place in hidingPlaces do
 		if place.model ~= model then continue end
 		local distance = (place.inside - r.Position).Magnitude
-		if action == "found" and distance <= Config.ScanRange + 10 then
+		if action == "found" and distance <= scanRange(player) + 10 then
 			place.use.found[player] = true
 		elseif action == "enter" and distance <= Config.Hiding.Range + 2 and cellAt(r.Position) == place.room
 			and Hiding.enter(place.use, player, os.clock(), Config.Hiding.MaxSeconds) then
@@ -652,7 +673,7 @@ local function watched(stiller, only)
 			for _, height in { 3.2, 6 } do
 				local target = stiller.model.PrimaryPart.Position + Vector3.new(0, height - 3.2, 0)
 				local offset = target - head.Position
-				if offset.Magnitude < Config.ScanRange and d.look:Dot(offset.Unit) > math.cos(math.rad(50)) then
+				if offset.Magnitude < scanRange(player) and d.look:Dot(offset.Unit) > math.cos(math.rad(50)) then
 					local hit = workspace:Raycast(head.Position, offset * 1.05, params)
 					if hit and hit.Instance:IsDescendantOf(stiller.model) then return true end
 				end
@@ -828,7 +849,7 @@ dotsRemote.OnServerEvent:Connect(function(player, batch)
 	for i = 1, math.min(#batch, 40) do
 		local dot = batch[i]
 		if type(dot) == "table" and typeof(dot[1]) == "Vector3" and SHARED[dot[2]]
-			and (dot[1] - r.Position).Magnitude <= Config.ScanRange + 10 then
+			and (dot[1] - r.Position).Magnitude <= scanRange(player) + 10 then
 			table.insert(clean, { dot[1], dot[2] })
 		end
 	end
@@ -1001,6 +1022,15 @@ while true do
 	for _, player in Players:GetPlayers() do
 		local seat = table.find(boarded, player)
 		player:SetAttribute("Aboard", seat ~= nil and seat <= size)
+		if not player:GetAttribute("Aboard") then player:SetAttribute("CrewRole", "") end
+	end
+	-- Hand out roles in boarding order, up to the limit for the version this crew voted for.
+	local seated, picks = {}, {}
+	for i = 1, math.min(size, #boarded) do
+		seated[i], picks[i] = boarded[i], boarded[i]:GetAttribute("Role") or ""
+	end
+	for i, key in Roles.assign(picks, Roles.limit(chooseMode(seated))) do
+		seated[i]:SetAttribute("CrewRole", key)
 	end
 	if captain then
 		waited += 0.25

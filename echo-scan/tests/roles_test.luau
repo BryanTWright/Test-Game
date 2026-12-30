@@ -17,4 +17,16 @@ assert(Roles.find("engineer").Recharge == 1.25)
 assert(Roles.limit("Explorer") >= Config.MaxCrew, "no limit in Explorer")
 assert(Roles.limit("Hybrid") == 2 and Roles.limit("Scary") == 1)
 for _, mode in Config.ModeOrder do assert(Roles.limit(mode) >= 1) end
+
+-- Handing out roles: first aboard goes first, and no role is always fine.
+local function gets(picks, mode) return table.concat(Roles.assign(picks, Roles.limit(mode)), ",") end
+assert(gets({ "medic", "medic", "scout" }, "Scary") == "medic,,scout")
+assert(gets({ "medic", "medic", "medic" }, "Hybrid") == "medic,medic,")
+assert(gets({ "medic", "medic", "medic", "medic", "medic", "medic" }, "Explorer") == "medic,medic,medic,medic,medic,medic")
+assert(gets({ "", "", "engineer" }, "Scary") == ",,engineer", "playing without a role is allowed")
+assert(gets({ "wizard", "scout" }, "Scary") == ",scout", "made-up roles are ignored")
+assert(gets({}, "Scary") == "")
+
+assert(Roles.value("scout", "ScanRange", 1) == 1.25 and Roles.value("medic", "ScanRange", 1) == 1)
+assert(Roles.value("", "Recharge", 1) == 1 and Roles.value(nil, "Recharge", 1) == 1)
 print("roles tests passed")

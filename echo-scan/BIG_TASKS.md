@@ -150,7 +150,7 @@ write a short "what works, what doesn't" note in the commit message.
   in the lobby to reread them (this session only, no saving).
 - [ ] **H10 spectate.** Players waiting in the lobby can watch the crew's progress
   on a map board, showing rooms visited but never the monsters.
-- [ ] **H11 crew-roles.** Needs B40. Players pick a role in the lobby, and the crew
+- [x] **H11 crew-roles.** Needs B40. Players pick a role in the lobby, and the crew
   can see who has which. The server keeps the choice, enforces `Roles.limit` and
   applies the Medic's rescue time. Playing without a role is always allowed. Free
   the role if the player leaves. Roles are never sold.

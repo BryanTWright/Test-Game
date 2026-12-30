@@ -7,6 +7,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Messages = require(ReplicatedStorage.Shared.Messages)
 local Layout = require(ReplicatedStorage.Shared.Layout)
 local Palette = require(ReplicatedStorage.Shared.Palette)
+local Roles = require(ReplicatedStorage.Shared.Roles)
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -30,6 +31,11 @@ local COLORS = Palette.Colors
 local dotFolder = Instance.new("Folder")
 dotFolder.Name = "Dots"
 dotFolder.Parent = workspace
+
+-- One of my crew role's numbers, or the normal value.
+local function roleValue(number, normal)
+	return Roles.value(player:GetAttribute("CrewRole"), number, normal)
+end
 
 local function newDot()
 	local p = Instance.new("Part")
@@ -147,7 +153,7 @@ local function ray(spread)
 		* CFrame.Angles(0, 0, math.random() * math.pi * 2)
 		* CFrame.Angles(math.sqrt(math.random()) * spread, 0, 0)).LookVector
 	params.FilterDescendantsInstances = { player.Character, dotFolder }
-	local hit = workspace:Raycast(camera.CFrame.Position, direction * Config.ScanRange, params)
+	local hit = workspace:Raycast(camera.CFrame.Position, direction * Config.ScanRange * roleValue("ScanRange", 1), params)
 	if not hit then return end
 	local kind = hit.Instance:GetAttribute("ScanKind")
 	local model = hit.Instance:FindFirstAncestorOfClass("Model")
@@ -296,6 +302,25 @@ local function hiding(mine)
 	end
 end
 
+-- A Medic sees the quick rescue prompt. Everyone else sees the normal one.
+local function rescuePrompts()
+	local medic = player:GetAttribute("CrewRole") == "medic"
+	for _, other in Players:GetPlayers() do
+		local rootPart = other.Character and other.Character:FindFirstChild("HumanoidRootPart")
+		local normal = rootPart and rootPart:FindFirstChild("Rescue")
+		local quick = rootPart and rootPart:FindFirstChild("QuickRescue")
+		if normal and quick then
+			normal.Enabled = not medic
+			quick.Enabled = medic
+		end
+	end
+end
+
+player:GetAttributeChangedSignal("Role"):Connect(function()
+	local role = Roles.find(player:GetAttribute("Role"))
+	shout(if role then `{role.name} chosen` else "No role", 2)
+end)
+
 local function closestAwake(position)
 	local best = math.huge
 	local folder = workspace:FindFirstChild("Creatures")
@@ -318,6 +343,8 @@ local function suspense(mine)
 		local x = math.clamp(math.floor(body.Position.X / Config.CellSize) + 1, 1, n)
 		local y = math.clamp(math.floor(body.Position.Z / Config.CellSize) + 1, 1, n)
 		zoneLabel.Text = Layout.Zones[Layout.zone(n, x, y)]
+		local role = Roles.find(player:GetAttribute("CrewRole"))
+		if role then zoneLabel.Text ..= " | " .. role.name end
 	else
 		zoneLabel.Text = ""
 	end
@@ -396,18 +423,20 @@ readyButton.TextSize = 18
 readyButton.Parent = picker
 readyButton.Activated:Connect(function() crewRemote:FireServer("ready") end)
 
--- Everyone in the lobby sees who is aboard, captain first.
+-- Everyone in the lobby sees who is aboard and their roles, captain first.
 local rosterLabel = text(0.17, 16)
 rosterLabel.TextColor3 = Color3.fromRGB(236, 200, 130)
 local function showRoster(mine)
 	local names = {}
 	for _, other in Players:GetPlayers() do
 		if other:GetAttribute("Aboard") ~= true then continue end
-		if other.Name == state:GetAttribute("Captain") then
-			table.insert(names, 1, other.DisplayName .. " (captain)")
-		else
-			table.insert(names, other.DisplayName)
-		end
+		local isCaptain = other.Name == state:GetAttribute("Captain")
+		local role = Roles.find(other:GetAttribute("CrewRole"))
+		local notes = {}
+		if isCaptain then table.insert(notes, "captain") end
+		if role then table.insert(notes, role.name) end
+		local entry = other.DisplayName .. (if #notes > 0 then ` ({table.concat(notes, ", ")})` else "")
+		table.insert(names, if isCaptain then 1 else #names + 1, entry)
 	end
 	rosterLabel.Visible = mine == "lobby" and #names > 0
 	rosterLabel.Text = "Aboard: " .. table.concat(names, ", ")
@@ -484,7 +513,7 @@ local function scanner(mine, dt)
 		local longer = if player:GetAttribute("Own_battery") then 1.5 else 1
 		battery = math.max(0, battery - dt / (Config.ScanSeconds * longer))
 	elseif not scanning then
-		battery = math.min(1, battery + dt / Config.RechargeSeconds)
+		battery = math.min(1, battery + dt * roleValue("Recharge", 1) / Config.RechargeSeconds)
 	end
 	cellBar.Visible = uses and mine ~= "lobby"
 	cellFill.Size = UDim2.fromScale(battery, 1)
@@ -636,6 +665,7 @@ RunService.RenderStepped:Connect(function(dt)
 	film.Brightness = -math.abs(math.noise(os.clock() * 9)) * Palette.Film.Flicker
 	suspense(mine)
 	hiding(mine)
+	rescuePrompts()
 	body(mine, os.clock())
 	showPicker(mine)
 	showRoster(mine)
@@ -655,6 +685,10 @@ RunService.RenderStepped:Connect(function(dt)
 			elseif captain == player.Name then "You are captain. Pick seats, then press Ready."
 			elseif launch > 0 then "Get aboard!"
 			else `{captain} is captain. Board within {state:GetAttribute("Waiting")}s.`
+		local wanted = Roles.find(player:GetAttribute("Role"))
+		if wanted and player:GetAttribute("Aboard") and player:GetAttribute("CrewRole") == "" then
+			hint.Text = `This crew has no room for another {wanted.name}. Swap at the camp, or go without a role.`
+		end
 	elseif state:GetAttribute("Phase") == "playing" then
 		top.Text = `{state:GetAttribute("Objective")} ({cells}/{needed})`
 		if mine == "hidden" then hint.Text = `Shh... {player:GetAttribute("HideLeft") or 0}s left. Press E to get out.` end
