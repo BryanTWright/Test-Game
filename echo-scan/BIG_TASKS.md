@@ -183,6 +183,41 @@ write a short "what works, what doesn't" note in the commit message.
   Stillers. Nobody is hurt. Never in the start room, the exit room, by a hiding place
   or under an objective. Numbers in `Config`.
 
+## For Claude: making the scanner the star
+**Local model: do not start these.** They change the scanner, the Stillers and what
+the crew shares. Do H16 first: it matters more than any other task on this list.
+Lasting dots (`DotGrid.luau`) are already built, and several of these rely on them.
+
+- [ ] **H16 scan-noise.** Hybrid and Scary only: scanning makes noise, so seeing more
+  puts you in more danger. Holding the scanner slowly fills a noise meter, a sweep
+  fills it a lot, and being quiet empties it. A full meter wakes the nearest sleeping
+  Stiller. Always show the meter, so it feels fair. Scary is louder than Hybrid, and
+  Explorer has no noise at all. The server keeps the meter; numbers in `Config`.
+- [ ] **H17 scan-modes.** Two ways to scan: the Q sweep, a wide, rough and loud burst for
+  emergencies, and a new slow, narrow, quiet beam for detail and clues. Needs H16.
+- [ ] **H18 last-seen.** Monster dots stay where the monster was until someone scans that
+  spot again, so the crew sees old shapes and wonders where it went.
+- [ ] **H19 plain-shapes.** Scary only: statues and Stillers scan in the wall colour, so you
+  spot them by their shape, and the scanner paints more slowly. Explorer and Hybrid
+  keep the colour clues.
+- [ ] **H20 mapped.** A percent-mapped score for the crew, and a soft chime with "Room
+  mapped" when a room is filled in. A calm goal of its own in Explorer.
+- [ ] **H21 big-reveal.** When the crew wins, the maze lights up for a few seconds and they
+  see what they were walking past. This is the only time light is allowed in the
+  maze: the round must already be over, and it goes dark again before the lobby.
+- [ ] **H22 gap-monster.** A new, original monster that gives no dots at all: it shows only
+  as a gap in a wall you have already painted. Needs lasting dots.
+- [ ] **H23 shy-monster.** A new, original monster that moves only while nobody is scanning
+  it. Looking is not enough, which is the opposite lesson to the Stillers. After H22.
+- [ ] **H24 false-colour.** Scary only, late in a round: something copies the colour of a
+  power cell. Never fake the exit, a hiding place or another player, so those can
+  always be trusted.
+- [ ] **H25 split-jobs.** Scary only, as a vote: each player sees only their own dots, and one
+  carries a motion tracker instead of a scanner, so the crew has to talk. Solo
+  players keep the normal scanner.
+
+The sled's giant scan (S3) should use the noise from H16, so build H16 first.
+
 ## For Claude: the scanner sled
 
 **Local model: do not start these.** They change driving, multiplayer and Stiller
