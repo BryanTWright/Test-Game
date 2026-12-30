@@ -18,9 +18,12 @@ local voteRemote = ReplicatedStorage:WaitForChild("Vote")
 local crewRemote = ReplicatedStorage:WaitForChild("Crew")
 local runRemote = ReplicatedStorage:WaitForChild("Run")
 local dotsRemote = ReplicatedStorage:WaitForChild("Dots")
+local hideRemote = ReplicatedStorage:WaitForChild("Hide")
 local outgoing, sendDots = {}, 0 -- dots waiting to be shared with the team
 local battery = 1
 local reported = {}
+local hidePrompts = {} -- hiding places you have scanned, and their prompts
+local justFoundHiding = false
 
 local COLORS = Palette.Colors
 
@@ -56,7 +59,7 @@ local function place(position, kind)
 	end
 	local colour = COLORS[kind] or COLORS.wall
 	local skin = Palette.Skins[player:GetAttribute("DotSkin") or ""]
-	if skin and not moving and kind ~= "power" and kind ~= "exit" then colour = colour:Lerp(skin, 0.7) end
+	if skin and not moving and kind ~= "power" and kind ~= "exit" and kind ~= "hide" then colour = colour:Lerp(skin, 0.7) end
 	dot.Color = Palette.shade(colour, kind or "wall", position)
 	dot.Position = position
 end
@@ -119,6 +122,23 @@ local function holdGun(show, active)
 	end
 end
 
+-- Scanning a hiding place lets you use it. Only you see the prompt.
+local function foundHiding(model)
+	if player:GetAttribute("Status") ~= "free" or not model.PrimaryPart then return end
+	hideRemote:FireServer("found", model)
+	if hidePrompts[model] then return end
+	justFoundHiding = next(hidePrompts) == nil
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Hide"
+	prompt.HoldDuration = Config.Hiding.HoldSeconds
+	prompt.MaxActivationDistance = Config.Hiding.Range
+	prompt.RequiresLineOfSight = false
+	prompt.Enabled = false
+	prompt.Parent = model.PrimaryPart
+	prompt.Triggered:Connect(function() hideRemote:FireServer("enter", model) end)
+	hidePrompts[model] = prompt
+end
+
 local params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Exclude
 
@@ -139,6 +159,10 @@ local function ray(spread)
 	if shared ~= "friend" and shared ~= "stiller" and shared ~= "statue" and #outgoing < 40 and math.random() < 0.35 then
 		table.insert(outgoing, { hit.Position, shared })
 	end
+	if kind == "hide" and model and os.clock() > (reported[model] or 0) then
+		reported[model] = os.clock() + 1
+		foundHiding(model)
+	end
 	-- Finding a statue may wake it.
 	if kind == "statue" and model and os.clock() > (reported[model] or 0) then
 		reported[model] = os.clock() + 1
@@ -155,7 +179,7 @@ ContextActionService:SetTitle("Scan", "Scan")
 local sweepReady = 0
 ContextActionService:BindAction("Sweep", function(_, inputState)
 	local uses = Config.Modes[state:GetAttribute("Mode")].Battery
-	if inputState == Enum.UserInputState.Begin and os.clock() > sweepReady and (not uses or battery >= Config.SweepCost) then
+	if inputState == Enum.UserInputState.Begin and player:GetAttribute("Status") ~= "hidden" and os.clock() > sweepReady and (not uses or battery >= Config.SweepCost) then
 		sweepReady = os.clock() + 4
 		if uses then battery -= Config.SweepCost end
 		for _ = 1, 450 do ray(math.rad(55)) end
@@ -203,7 +227,7 @@ crosshair.Text = "+"
 state:GetAttributeChangedSignal("Phase"):Connect(function()
 	if state:GetAttribute("Phase") == "playing" then
 		clearDots()
-		reported = {}
+		reported, hidePrompts, justFoundHiding = {}, {}, false
 	end
 end)
 
@@ -239,6 +263,38 @@ player:GetAttributeChangedSignal("Creak"):Connect(function() shout("CREAK! Somet
 player:GetAttributeChangedSignal("Status"):Connect(function()
 	if player:GetAttribute("Status") == "grabbed" then shout("GOT YOU!", 2.5) end
 end)
+
+-- Hiding: E (or the Leave button) gets you out early.
+player:GetAttributeChangedSignal("Status"):Connect(function()
+	if player:GetAttribute("Status") == "hidden" then
+		ContextActionService:BindAction("Leave", function(_, inputState)
+			if inputState == Enum.UserInputState.Begin then hideRemote:FireServer("leave") end
+		end, true, Enum.KeyCode.E, Enum.KeyCode.ButtonB)
+		ContextActionService:SetTitle("Leave", "Leave")
+	else
+		ContextActionService:UnbindAction("Leave")
+	end
+end)
+
+local function roomAt(position)
+	local n = Config.GridSize
+	local x = math.clamp(math.floor(position.X / Config.CellSize) + 1, 1, n)
+	local y = math.clamp(math.floor(position.Z / Config.CellSize) + 1, 1, n)
+	return (y - 1) * n + x
+end
+
+local function hiding(mine)
+	if justFoundHiding then
+		justFoundHiding = false
+		shout("Hiding place found!", 2)
+	end
+	local character = player.Character
+	local rootPart = character and character:FindFirstChild("HumanoidRootPart")
+	local here = rootPart and roomAt(rootPart.Position)
+	for model, prompt in hidePrompts do
+		prompt.Enabled = mine == "free" and model:GetAttribute("Open") == true and model:GetAttribute("Room") == here
+	end
+end
 
 local function closestAwake(position)
 	local best = math.huge
@@ -399,7 +455,7 @@ local function scanner(mine, dt)
 	if mine == "lobby" then
 		battery = 1
 		table.clear(outgoing)
-	elseif uses and scanning and battery > 0 then
+	elseif uses and scanning and mine ~= "hidden" and battery > 0 then
 		local longer = if player:GetAttribute("Own_battery") then 1.5 else 1
 		battery = math.max(0, battery - dt / (Config.ScanSeconds * longer))
 	elseif not scanning then
@@ -522,9 +578,9 @@ RunService.RenderStepped:Connect(function(dt)
 	local mine = player:GetAttribute("Status")
 	player.CameraMode = if mine == "lobby" then Enum.CameraMode.Classic else Enum.CameraMode.LockFirstPerson
 
-	holdGun(mine ~= "lobby", scanning and mine == "free")
+	holdGun(mine ~= "lobby" and mine ~= "hidden", scanning and mine == "free")
 	scanner(mine, dt)
-	if scanning and mine ~= "lobby" and (battery > 0 or not Config.Modes[state:GetAttribute("Mode")].Battery) then
+	if scanning and mine ~= "lobby" and mine ~= "hidden" and (battery > 0 or not Config.Modes[state:GetAttribute("Mode")].Battery) then
 		for _ = 1, Config.Modes[state:GetAttribute("Mode")].Rays do ray(math.rad(14)) end
 	end
 
@@ -554,6 +610,7 @@ RunService.RenderStepped:Connect(function(dt)
 
 	film.Brightness = -math.abs(math.noise(os.clock() * 9)) * Palette.Film.Flicker
 	suspense(mine)
+	hiding(mine)
 	body(mine, os.clock())
 	showPicker(mine)
 	if mine == "lobby" then
@@ -574,5 +631,6 @@ RunService.RenderStepped:Connect(function(dt)
 			else `{captain} is captain. Board within {state:GetAttribute("Waiting")}s.`
 	elseif state:GetAttribute("Phase") == "playing" then
 		top.Text = `{state:GetAttribute("Objective")} ({cells}/{needed})`
+		if mine == "hidden" then hint.Text = `Shh... {player:GetAttribute("HideLeft") or 0}s left. Press E to get out.` end
 	end
 end)

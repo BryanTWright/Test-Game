@@ -50,4 +50,14 @@ return {
 	Intermission = 15,     -- time to pick a version
 	MaxDots = 5000,
 	ScanRange = 70,
+
+	-- Hiding places
+	Hiding = {
+		OneIn = 8,         -- about 1 room in this many has one
+		HoldSeconds = 0.5, -- hold E this long to get in
+		Range = 7,         -- how close you must be
+		MaxSeconds = 10,   -- longest you can stay in
+		Cooldown = 15,     -- then nobody can use that place for this long
+		LeaveGrace = 2,    -- cannot be grabbed for this long after getting out
+	},
 }

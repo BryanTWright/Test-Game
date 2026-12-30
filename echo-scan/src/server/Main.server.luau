@@ -12,6 +12,7 @@ local Scenery = require(ReplicatedStorage.Shared.Scenery)
 local Stages = require(ReplicatedStorage.Shared.Stages)
 local Ship = require(ReplicatedStorage.Shared.Ship)
 local Lobby = require(ReplicatedStorage.Shared.Lobby)
+local Hiding = require(ReplicatedStorage.Shared.Hiding)
 
 local N, CELL, HEIGHT = Config.GridSize, Config.CellSize, Config.WallHeight
 local BLACK = Color3.new(0, 0, 0)
@@ -40,6 +41,7 @@ local voteRemote = remote("Vote")
 local crewRemote = remote("Crew")
 local runRemote = remote("Run")
 local dotsRemote = remote("Dots")
+local hideRemote = remote("Hide")
 
 local state = Instance.new("Folder")
 state.Name = "State"
@@ -123,6 +125,7 @@ end
 local mapFolder, creatureFolder
 local maze, stillers, pickups, exitPosition
 local pools, boards = {}, {}
+local hidingPlaces = {} -- { model, room, inside, use }
 local buildObjective
 local mode = Config.Modes[Config.DefaultMode] -- the version being played
 
@@ -161,13 +164,36 @@ local function buildStiller(cell)
 	return { model = model, steps = steps, awake = false, wakeAt = 0 }
 end
 
-local function decorate(i, rng)
+-- A curtained stone niche in one corner. It gives off no light.
+local function buildHidingPlace(room, cornerIndex)
+	local corner = Layout.corners()[cornerIndex]
+	local base = cellPosition(room) + Vector3.new(corner[1], 0, corner[2])
+	local front = -math.sign(corner[2]) -- the curtain faces the middle of the room
+	local wide, tall = Layout.MaxObstacle, 7
+	local model = Instance.new("Model")
+	model.Name = "HidingPlace"
+	model:SetAttribute("Open", true)
+	model:SetAttribute("Room", room)
+	local function piece(size, offset)
+		return part(model, size, base + offset, "hide")
+	end
+	model.PrimaryPart = piece(Vector3.new(wide, tall, 0.3), Vector3.new(0, tall / 2, -front * (wide / 2 - 0.15)))
+	piece(Vector3.new(0.3, tall, wide), Vector3.new(-wide / 2 + 0.15, tall / 2, 0))
+	piece(Vector3.new(0.3, tall, wide), Vector3.new(wide / 2 - 0.15, tall / 2, 0))
+	piece(Vector3.new(wide, 0.4, wide), Vector3.new(0, tall + 0.2, 0))
+	piece(Vector3.new(wide - 0.6, tall - 0.4, 0.2), Vector3.new(0, tall / 2, front * (wide / 2 - 0.1)))
+	model.Parent = mapFolder
+	table.insert(hidingPlaces, { model = model, room = room, inside = base + Vector3.new(0, 3, 0), use = Hiding.new() })
+end
+
+-- keep is the corner number to leave empty for a hiding place, or nil.
+local function decorate(i, rng, keep)
 	local x, y = Maze.coords(N, i)
 	local zone = Layout.zone(N, x, y)
 	local centre = cellPosition(i)
 	local size = Layout.MaxObstacle
-	for _, corner in Layout.corners() do
-		if rng:NextNumber() > 0.3 then continue end
+	for c, corner in Layout.corners() do
+		if c == keep or rng:NextNumber() > 0.3 then continue end
 		local base = centre + Vector3.new(corner[1], 0, corner[2])
 		if zone == 1 then
 			part(mapFolder, Vector3.new(2, HEIGHT, 2), base + Vector3.new(0, HEIGHT / 2, 0), "wall1")
@@ -181,8 +207,8 @@ local function decorate(i, rng)
 		end
 	end
 	-- Low walls and broken columns in corners
-	for _, corner in Layout.corners() do
-		if rng:NextNumber() > 0.4 then continue end
+	for c, corner in Layout.corners() do
+		if c == keep or rng:NextNumber() > 0.4 then continue end
 		local base = centre + Vector3.new(corner[1], 0, corner[2])
 		local height = rng:NextNumber(1.5, 3)
 		if zone == 1 or zone == 2 then
@@ -200,8 +226,8 @@ local function decorate(i, rng)
 	end
 	-- Stepping blocks in The Workshop (zone 4)
 	if zone == 4 then
-		for _, corner in Layout.corners() do
-			if rng:NextNumber() > 0.3 then continue end
+		for c, corner in Layout.corners() do
+			if c == keep or rng:NextNumber() > 0.3 then continue end
 			local base = centre + Vector3.new(corner[1], 0, corner[2])
 			-- One block 2.5 tall beside one 5 tall
 			part(mapFolder, Vector3.new(1.7, 2.5, 2), base + Vector3.new(-0.85, 1.25, 0), "crate")
@@ -351,7 +377,7 @@ local function buildMap()
 	creatureFolder = Instance.new("Folder")
 	creatureFolder.Name = "Creatures"
 	creatureFolder.Parent = workspace
-	pools, boards = {}, {}
+	pools, boards, hidingPlaces = {}, {}, {}
 
 	local rng = Random.new()
 	maze = Maze.generate(N, function(k) return rng:NextInteger(1, k) end, Config.ExtraOpenings)
@@ -359,6 +385,8 @@ local function buildMap()
 	local span = N * CELL
 	part(mapFolder, Vector3.new(span, 1, span), Vector3.new(span / 2, -0.5, span / 2), "floor")
 	part(mapFolder, Vector3.new(span, 1, span), Vector3.new(span / 2, HEIGHT + 0.5, span / 2), "ceiling")
+
+	local hideCorner = Hiding.rooms(N, #Layout.corners(), Config.Hiding.OneIn, function(k) return rng:NextInteger(1, k) end)
 
 	local function wall(x, z, alongX, zone)
 		local size = if alongX then Vector3.new(CELL + 1, HEIGHT, 1) else Vector3.new(1, HEIGHT, CELL + 1)
@@ -372,7 +400,8 @@ local function buildMap()
 		if y == 1 then wall(centre.X, 0, true, zone) end
 		if x == N or not maze.open[i][i + 1] then wall(x * CELL, centre.Z, false, zone) end
 		if y == N or not maze.open[i][i + N] then wall(centre.X, y * CELL, true, zone) end
-		decorate(i, rng)
+		decorate(i, rng, hideCorner[i])
+		if hideCorner[i] then buildHidingPlace(i, hideCorner[i]) end
 		Scenery.decorate(mapFolder, part, centre, HEIGHT, zone, i, rng)
 	end
 
@@ -402,7 +431,7 @@ local function buildMap()
 		local candidates = {}
 		for i = 2, N * N - 1 do
 			local x, y = Maze.coords(N, i)
-			if Layout.zone(N, x, y) == zone then
+			if Layout.zone(N, x, y) == zone and not hideCorner[i] then
 				table.insert(candidates, i)
 			end
 		end
@@ -430,7 +459,7 @@ local function root(player)
 end
 
 local function status(player)
-	return player:GetAttribute("Status") -- "lobby", "free", "grabbed"
+	return player:GetAttribute("Status") -- "lobby", "free", "grabbed", "hidden"
 end
 
 local function teleport(player, position)
@@ -457,7 +486,27 @@ local function clearGrab(player)
 	end
 end
 
+-- Frees the hiding place. With back, the player also returns to where they stood.
+local function leaveHiding(player, back)
+	local d = data[player]
+	local place = d and d.hidingPlace
+	if not place then return end
+	local now = os.clock()
+	Hiding.leave(place.use, now, Config.Hiding.Cooldown)
+	d.hidingPlace = nil
+	player:SetAttribute("HideLeft", 0)
+	local r = root(player)
+	if r then r.Anchored = false end
+	if back then
+		teleport(player, d.hidFrom)
+		player:SetAttribute("Status", "free")
+		setSpeed(player, Config.PlayerSpeed)
+		d.safeUntil = math.max(d.safeUntil, now + Config.Hiding.LeaveGrace)
+	end
+end
+
 local function sendToLobby(player)
+	leaveHiding(player)
 	clearGrab(player)
 	player:SetAttribute("Status", "lobby")
 	setSpeed(player, 16)
@@ -543,11 +592,42 @@ struggleRemote.OnServerEvent:Connect(function(player)
 	end
 end)
 
+-- Only a "free" player can be hunted, grabbed, freeze a Stiller or share dots,
+-- so changing the status to "hidden" switches all of that off.
+hideRemote.OnServerEvent:Connect(function(player, action, model)
+	local d, r = data[player], root(player)
+	if not d or not r or state:GetAttribute("Phase") ~= "playing" then return end
+	if action == "leave" then
+		if status(player) == "hidden" then leaveHiding(player, true) end
+		return
+	end
+	if status(player) ~= "free" then return end
+	for _, place in hidingPlaces do
+		if place.model ~= model then continue end
+		local distance = (place.inside - r.Position).Magnitude
+		if action == "found" and distance <= Config.ScanRange + 10 then
+			place.use.found[player] = true
+		elseif action == "enter" and distance <= Config.Hiding.Range + 2 and cellAt(r.Position) == place.room
+			and Hiding.enter(place.use, player, os.clock(), Config.Hiding.MaxSeconds) then
+			d.hidingPlace, d.hidFrom = place, r.Position
+			place.model:SetAttribute("Open", false)
+			player:SetAttribute("Status", "hidden")
+			player:SetAttribute("Running", false)
+			player:SetAttribute("HideLeft", Config.Hiding.MaxSeconds)
+			setSpeed(player, 0)
+			teleport(player, place.inside)
+			r.Anchored = true
+		end
+		return
+	end
+end)
+
 local function addPlayer(player)
 	data[player] = { safeUntil = 0, nextBlink = os.clock() + 12, taps = 0, stamina = Stamina.new(), wantsRun = false }
 	player.DevEnableMouseLock = false -- Shift is for running
 	player:SetAttribute("Status", "lobby")
 	player.CharacterAdded:Connect(function()
+		leaveHiding(player)
 		-- Resetting your character never gets you out of a grab.
 		player:SetAttribute("Status", "lobby")
 		task.wait(0.2)
@@ -556,7 +636,10 @@ local function addPlayer(player)
 end
 Players.PlayerAdded:Connect(addPlayer)
 for _, player in Players:GetPlayers() do addPlayer(player) end
-Players.PlayerRemoving:Connect(function(player) data[player] = nil end)
+Players.PlayerRemoving:Connect(function(player)
+	leaveHiding(player)
+	data[player] = nil
+end)
 
 -- Is this player (or, with no player given, any free player) looking at it?
 local function watched(stiller, only)
@@ -732,7 +815,7 @@ end
 
 -- Show one explorer's dots to the rest of the team.
 local SHARED = { wall = true, floor = true, ceiling = true, wall1 = true, wall2 = true, wall3 = true,
-	wall4 = true, hedge = true, crate = true, sludge = true, board = true, power = true, exit = true }
+	wall4 = true, hedge = true, crate = true, sludge = true, board = true, power = true, exit = true, hide = true }
 dotsRemote.OnServerEvent:Connect(function(player, batch)
 	local d = data[player]
 	local r = root(player)
@@ -831,10 +914,28 @@ RunService.Heartbeat:Connect(function(dt)
 					if player.Parent then player:SetAttribute("Blinking", false) end
 				end)
 			end
+		elseif status(player) == "hidden" then
+			local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+			if not r or not humanoid or humanoid.Health <= 0 then
+				leaveHiding(player)
+				player:SetAttribute("Status", "free")
+				continue
+			end
+			free += 1 -- still in the round
+			Stamina.step(d.stamina, false, false, dt)
+			local left = Hiding.secondsLeft(d.hidingPlace.use, now)
+			player:SetAttribute("HideLeft", left)
+			if left == 0 then leaveHiding(player, true) end
 		elseif status(player) == "grabbed" then
 			grabbed += 1
 			if player:GetAttribute("CanStruggle") then canStruggle = true end
 			if now > d.grabbedUntil then sendToLobby(player) end
+		end
+	end
+
+	for _, place in hidingPlaces do
+		if not place.model:GetAttribute("Open") and Hiding.ready(place.use, now) then
+			place.model:SetAttribute("Open", true)
 		end
 	end
 

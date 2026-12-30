@@ -37,6 +37,7 @@ Also install Roblox Studio. Pull before you start work and push when you finish:
 | Scan | Hold left click | R2 |
 | Wide sweep (every 4 s) | Q | L2 |
 | Rescue a teammate | Hold E next to them | prompt button |
+| Hide (scan the place first) | Hold E next to it, E to get out | prompt button, B to get out |
 | Struggle free (solo, once) | Tap Space | X |
 | Run (short bursts) | Hold Shift | Press in left stick |
 
