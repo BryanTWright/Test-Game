@@ -1,19 +1,32 @@
--- On-screen text. Basic version; TASKS.md asks the local model to improve it.
+-- On-screen text: a little spooky, always kind. TASKS.md task 1.
 local Messages = {}
+
+Messages.Lines = {
+	idle = { "Next round starts soon", "The dark is waiting...", "Catch your breath, explorer." },
+	struggle = { "Tap Space to struggle free!", "Wriggle loose! Tap Space!", "Quick, tap Space to break away!" },
+	held = { "Held! Wait for a teammate.", "Stay brave. A friend can free you.", "Stuck fast! Call for your crew." },
+	scan = { "Hold click to scan. Q for a wide sweep.", "Something is out there. Keep scanning.",
+		"Your light is your map. Hold click.", "Press Q to sweep the whole room." },
+	exit = { "Find the green exit.", "All done! Head for the green glow.", "Run for the gate, and don't look back." },
+}
+
+-- Changes every 6 seconds. Not random: these are asked for every frame.
+local function pick(lines)
+	return lines[math.floor(os.clock() / 6) % #lines + 1]
+end
 
 function Messages.status(phase, cells, needed, result)
 	if phase == "playing" then
 		return `Power cells {cells}/{needed}`
 	end
-	return if result ~= "" then result else "Next round starts soon"
+	return if result ~= "" then result else pick(Messages.Lines.idle)
 end
 
 function Messages.hint(status, canStruggle, cells, needed)
 	if status == "grabbed" then
-		return if canStruggle then "Tap Space to struggle free!" else "Held! Wait for a teammate."
+		return pick(if canStruggle then Messages.Lines.struggle else Messages.Lines.held)
 	elseif status == "free" then
-		if cells >= needed then return "Find the green exit." end
-		return "Hold click to scan. Q for a wide sweep."
+		return pick(if cells >= needed then Messages.Lines.exit else Messages.Lines.scan)
 	end
 	return "Waiting in the lobby."
 end

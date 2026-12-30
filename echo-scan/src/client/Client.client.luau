@@ -61,6 +61,16 @@ local dots, grid = {}, newGrid()
 local ghosts = {} -- dots on moving things fade after a while
 local ghostAt = {} -- the fading dot already on each spot, so staring does not pile them up
 
+local function roomAt(position)
+	local n = Config.GridSize
+	local x = math.clamp(math.floor(position.X / Config.CellSize) + 1, 1, n)
+	local y = math.clamp(math.floor(position.Z / Config.CellSize) + 1, 1, n)
+	return (y - 1) * n + x
+end
+
+-- Rooms with at least one dot, for "Mapped 12%".
+local mapped = { rooms = {}, count = 0 }
+
 -- tone is set for points on a sculpted monster, which get much finer dots.
 local function place(position, kind, tone)
 	local moving = kind == "stiller" or kind == "statue" or kind == "friend"
@@ -87,6 +97,11 @@ local function place(position, kind, tone)
 		local slot, keep = DotGrid.claim(grid, position.X * fine, position.Y * fine, position.Z * fine, kind or "wall")
 		if not slot then return end -- already painted
 		if keep then dots[slot] = nil end
+		local room = roomAt(position)
+		if not mapped.rooms[room] then
+			mapped.rooms[room] = true
+			mapped.count += 1
+		end
 		dot = dots[slot]
 		if not dot then
 			dot = newDot()
@@ -117,6 +132,7 @@ end
 local function clearDots()
 	dotFolder:ClearAllChildren()
 	dots, grid, ghosts, ghostAt = {}, newGrid(), {}, {}
+	mapped = { rooms = {}, count = 0 }
 end
 
 -- A vault door that opens or a floor that breaks takes its dots with it.
@@ -379,13 +395,6 @@ player:GetAttributeChangedSignal("Status"):Connect(function()
 		ContextActionService:UnbindAction("Leave")
 	end
 end)
-
-local function roomAt(position)
-	local n = Config.GridSize
-	local x = math.clamp(math.floor(position.X / Config.CellSize) + 1, 1, n)
-	local y = math.clamp(math.floor(position.Z / Config.CellSize) + 1, 1, n)
-	return (y - 1) * n + x
-end
 
 local function hiding(mine)
 	if justFoundHiding then
@@ -932,6 +941,7 @@ RunService.RenderStepped:Connect(function(dt)
 				top.Text ..= `   {Messages.arrow(to:Dot(look.Unit), to:Dot(side))} {player:GetAttribute("GoalName")}, {far}`
 			end
 		end
+		top.Text ..= `   Mapped {math.floor(mapped.count * 100 / (Config.GridSize * Config.GridSize))}%`
 		if mine == "hidden" then hint.Text = `Shh... {player:GetAttribute("HideLeft") or 0}s left. Press E to get out.` end
 	end
 	showEscape(mine)

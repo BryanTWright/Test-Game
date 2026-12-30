@@ -5,7 +5,7 @@ task, `sh tools/check.sh` must pass. Mark it done here and play it in Studio.
 
 ## Easy: words, numbers, colours
 
-- [ ] **1. Better messages.** `src/shared/Messages.luau`
+- [x] **1. Better messages.** `src/shared/Messages.luau`
   Keep `Messages.status(phase, cells, needed, result)` and
   `Messages.hint(status, canStruggle, cells, needed)` as they are called now.
   3 or 4 short, spooky but kid-friendly lines per situation, under 45 characters.
@@ -53,16 +53,17 @@ task, `sh tools/check.sh` must pass. Mark it done here and play it in Studio.
 
 ## New ideas (do these first, in this order)
 
-- [ ] **13. Claw marks and footprints.** `src/server/Main.server.luau`, only `decorate`
+- [x] **13. Claw marks and footprints.** `src/server/Main.server.luau`, only `decorate`
   In about 1 room in 8, add thin flat parts: 3 slanted claw marks on the floor,
   or a short trail of footprints. `CanCollide = false`, scan kind "claw". Add a
   "claw" colour to `Palette.Colors`. Also add "claw" to the `SHARED` list.
 
-- [ ] **14. Map percentage.** `src/client/Client.client.luau`
+- [x] **14. Map percentage.** `src/client/Client.client.luau`
   Show "Mapped 12%" at the top: the share of the `GridSize * GridSize` rooms that
   have had at least one dot. Reset it when a new round starts.
 
-- [ ] **15. Fading dots in Scary.** `src/shared/Config.luau`, `src/client/Client.client.luau`
+- [x] ~~**15. Fading dots in Scary.**~~ Dropped: the owner wants dots to stay.
+  Old task: `src/shared/Config.luau`, `src/client/Client.client.luau`
   Add `DotLife` to each entry in `Config.Modes`: 25 for Scary, 0 (never) for the
   others. When it is above 0, hide dots older than that. Dots are reused in the
   `dots` table, so store each dot's time and check a few hundred per frame,

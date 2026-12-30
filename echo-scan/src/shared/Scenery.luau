@@ -44,6 +44,29 @@ local function rubble(folder, makePart, centre, rng)
 	end
 end
 
+-- Old traces on the floor, lying flat. They only show where your scan finds them.
+local CLAW = Color3.fromRGB(150, 140, 132)
+
+-- Three slashes side by side.
+local function clawMarks(folder, makePart, centre, rng)
+	local at = centre + Vector3.new(rng:NextNumber(-4, 4), 0.05, rng:NextNumber(-4, 4))
+	local turn = CFrame.new(at) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0)
+	for i = -1, 1 do
+		add(makePart, folder, Vector3.new(2.4 - math.abs(i) * 0.5, 0.08, 0.18),
+			turn * CFrame.new(i * 0.15, 0, i * 0.5), CLAW, "claw")
+	end
+end
+
+-- A short trail, left and right.
+local function footprints(folder, makePart, centre, rng)
+	local at = centre + Vector3.new(rng:NextNumber(-3, 3), 0.05, rng:NextNumber(-3, 3))
+	local turn = CFrame.new(at) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0)
+	for i = 0, rng:NextInteger(3, 4) do
+		add(makePart, folder, Vector3.new(0.7, 0.08, 0.38),
+			turn * CFrame.new(i * 1.3 - 2.5, 0, if i % 2 == 0 then 0.35 else -0.35), CLAW, "claw")
+	end
+end
+
 -- Called once for each room. zone is 1 to 4.
 function Scenery.decorate(folder, makePart, centre, height, zone, _index, rng)
 	if rng:NextNumber() < 0.25 then
@@ -55,6 +78,10 @@ function Scenery.decorate(folder, makePart, centre, height, zone, _index, rng)
 		hanging(folder, makePart, centre, height, IRON, "wall" .. zone, rng)
 	end
 	if rng:NextNumber() < 0.3 then rubble(folder, makePart, centre, rng) end
+	if rng:NextNumber() < 0.125 then
+		local trace = if rng:NextNumber() < 0.5 then clawMarks else footprints
+		trace(folder, makePart, centre, rng)
+	end
 end
 
 return Scenery
