@@ -73,7 +73,7 @@ Files: C = `src/client/Client.client.luau`, M = `src/server/Main.server.luau`
 Do these after the hiding places are merged. Keys already taken: Q, E, Space,
 Shift, C, B, T, F, H and J.
 
-- [ ] **B37** New `src/shared/Discoveries.luau`: a list of things to discover, each
+- [x] **B37** New `src/shared/Discoveries.luau`: a list of things to discover, each
   with a name, a one-line description and the scan kinds that count for it. Use the
   kinds in `Palette.Colors`, and count `wall1` to `wall4` as one per zone. Add
   `Discoveries.find(kind)`. New `tests/discoveries_test.luau`: no kind is listed
