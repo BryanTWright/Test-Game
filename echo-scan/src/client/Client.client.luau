@@ -22,6 +22,7 @@ local crewRemote = ReplicatedStorage:WaitForChild("Crew")
 local runRemote = ReplicatedStorage:WaitForChild("Run")
 local dotsRemote = ReplicatedStorage:WaitForChild("Dots")
 local hideRemote = ReplicatedStorage:WaitForChild("Hide")
+local scanRemote = ReplicatedStorage:WaitForChild("Scanning")
 local outgoing, sendDots = {}, 0 -- dots waiting to be shared with the team
 local battery = 1
 local reported = {}
@@ -195,6 +196,7 @@ ContextActionService:BindAction("Sweep", function(_, inputState)
 	if inputState == Enum.UserInputState.Begin and player:GetAttribute("Status") ~= "hidden" and os.clock() > sweepReady and (not uses or battery >= Config.SweepCost) then
 		sweepReady = os.clock() + 4
 		if uses then battery -= Config.SweepCost end
+		scanRemote:FireServer("sweep")
 		for _ = 1, 450 do ray(math.rad(55)) end
 	end
 end, true, Enum.KeyCode.Q, Enum.KeyCode.ButtonL2)
@@ -272,6 +274,9 @@ local function shout(message, seconds)
 	alert.Text = message
 	alertUntil = os.clock() + seconds
 end
+player:GetAttributeChangedSignal("TooLoud"):Connect(function()
+	shout(if player:GetAttribute("TooLoud") > 0 then "TOO LOUD! Something heard you." else "Too loud! You got lucky.", 2)
+end)
 player:GetAttributeChangedSignal("Cracking"):Connect(function() shout("The floor is cracking! Move!", 1.5) end)
 player:GetAttributeChangedSignal("Creak"):Connect(function() shout("CREAK! Something heard you.", 2) end)
 player:GetAttributeChangedSignal("Status"):Connect(function()
@@ -686,6 +691,34 @@ player:GetAttributeChangedSignal("Own_founder"):Connect(function()
 	end
 end)
 
+-- How much noise your scanner is making. Full means something hears you.
+local noiseBar = Instance.new("Frame")
+noiseBar.AnchorPoint = Vector2.new(0.5, 0)
+noiseBar.Position = UDim2.fromScale(0.5, 0.795)
+noiseBar.Size = UDim2.fromOffset(240, 8)
+noiseBar.BackgroundColor3 = Color3.fromRGB(35, 40, 55)
+noiseBar.BorderSizePixel = 0
+noiseBar.Visible = false
+noiseBar.Parent = gui
+local noiseFill = Instance.new("Frame")
+noiseFill.BorderSizePixel = 0
+noiseFill.Parent = noiseBar
+local noiseLabel = text(0.755, 14)
+local toldScanning = false
+local function showNoise(mine, active)
+	if active ~= toldScanning then
+		toldScanning = active
+		scanRemote:FireServer(active)
+	end
+	local shown = mine == "free" and Config.Modes[state:GetAttribute("Mode")].Noise > 0
+	noiseBar.Visible, noiseLabel.Visible = shown, shown
+	if not shown then return end
+	local level = player:GetAttribute("Noise") or 0
+	noiseFill.Size = UDim2.fromScale(math.min(level, 1), 1)
+	noiseFill.BackgroundColor3 = Color3.fromRGB(150, 170, 160):Lerp(Color3.fromRGB(255, 96, 60), math.min(level, 1))
+	noiseLabel.Text = if level > 0.7 then "Noise: stop scanning!" else "Noise"
+end
+
 -- A strip above the objective: one mark for each objective, then one for the gate or ship.
 local progressLine = Instance.new("Frame")
 progressLine.AnchorPoint = Vector2.new(0.5, 0)
@@ -726,7 +759,9 @@ RunService.RenderStepped:Connect(function(dt)
 
 	holdGun(mine ~= "lobby" and mine ~= "hidden", scanning and mine == "free")
 	scanner(mine, dt)
-	if scanning and mine ~= "lobby" and mine ~= "hidden" and (battery > 0 or not Config.Modes[state:GetAttribute("Mode")].Battery) then
+	local active = scanning and mine ~= "lobby" and mine ~= "hidden" and (battery > 0 or not Config.Modes[state:GetAttribute("Mode")].Battery)
+	showNoise(mine, active)
+	if active then
 		for _ = 1, Config.Modes[state:GetAttribute("Mode")].Rays do ray(math.rad(14)) end
 	end
 

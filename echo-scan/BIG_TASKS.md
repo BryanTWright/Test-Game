@@ -188,7 +188,7 @@ write a short "what works, what doesn't" note in the commit message.
 the crew shares. Do H16 first: it matters more than any other task on this list.
 Lasting dots (`DotGrid.luau`) are already built, and several of these rely on them.
 
-- [ ] **H16 scan-noise.** Hybrid and Scary only: scanning makes noise, so seeing more
+- [x] **H16 scan-noise.** Hybrid and Scary only: scanning makes noise, so seeing more
   puts you in more danger. Holding the scanner slowly fills a noise meter, a sweep
   fills it a lot, and being quiet empties it. A full meter wakes the nearest sleeping
   Stiller. Always show the meter, so it feels fair. Scary is louder than Hybrid, and

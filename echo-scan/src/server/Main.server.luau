@@ -17,6 +17,7 @@ local Roles = require(ReplicatedStorage.Shared.Roles)
 local Distress = require(ReplicatedStorage.Shared.Distress)
 local Vault = require(ReplicatedStorage.Shared.Vault)
 local Crack = require(ReplicatedStorage.Shared.Crack)
+local Noise = require(ReplicatedStorage.Shared.Noise)
 
 local N, CELL, HEIGHT = Config.GridSize, Config.CellSize, Config.WallHeight
 local BLACK = Color3.new(0, 0, 0)
@@ -46,6 +47,7 @@ local crewRemote = remote("Crew")
 local runRemote = remote("Run")
 local dotsRemote = remote("Dots")
 local hideRemote = remote("Hide")
+local scanRemote = remote("Scanning")
 
 local state = Instance.new("Folder")
 state.Name = "State"
@@ -782,7 +784,7 @@ hideRemote.OnServerEvent:Connect(function(player, action, model)
 end)
 
 local function addPlayer(player)
-	data[player] = { safeUntil = 0, nextBlink = os.clock() + 12, taps = 0, stamina = Stamina.new(), wantsRun = false }
+	data[player] = { safeUntil = 0, nextBlink = os.clock() + 12, taps = 0, stamina = Stamina.new(), wantsRun = false, noise = Noise.new() }
 	player.DevEnableMouseLock = false -- Shift is for running
 	player:SetAttribute("Status", "lobby")
 	player.CharacterAdded:Connect(function()
@@ -974,6 +976,37 @@ local function checkCracks(dt)
 	end
 end
 
+-- The player's game says when it is scanning. The server keeps the meter.
+scanRemote.OnServerEvent:Connect(function(player, what)
+	local d = data[player]
+	if not d then return end
+	if what == "sweep" then
+		local now = os.clock()
+		if status(player) ~= "free" or now < (d.nextSweep or 0) then return end
+		d.nextSweep = now + 3.5
+		Noise.sweep(d.noise, mode.Noise, Config.Noise)
+	else
+		d.scanning = what == true
+	end
+end)
+
+local function listen(player, d, now, dt)
+	local scanning = status(player) == "free" and (d.scanning or now < (d.heardUntil or 0))
+	local heard = Noise.step(d.noise, scanning, dt, mode.Noise, Config.Noise)
+	player:SetAttribute("Noise", math.floor(d.noise.level * 20 + 0.5) / 20)
+	local r = root(player)
+	if not heard or not r then return end
+	-- The nearest sleeper wakes, but never one right beside you.
+	local steps = Maze.distances(maze, cellAt(r.Position))
+	local nearest, best = nil, Config.Noise.WakeSteps + 1
+	for _, stiller in stillers do
+		local away = steps[cellAt(stiller.model.PrimaryPart.Position)]
+		if not stiller.awake and away >= Config.Noise.MinSteps and away < best then nearest, best = stiller, away end
+	end
+	if nearest then setAwake(nearest, true, player) end
+	player:SetAttribute("TooLoud", if nearest then os.clock() else -os.clock())
+end
+
 local function endDistress()
 	if distress then distress.objective.model:Destroy() end
 	distress, nextCall = nil, nil
@@ -1096,6 +1129,7 @@ dotsRemote.OnServerEvent:Connect(function(player, batch)
 	local now = os.clock()
 	if now < (d.nextDots or 0) then return end
 	d.nextDots = now + 0.2
+	d.heardUntil = now + 0.3 -- dots mean scanning, whatever the player's own game says
 
 	local clean = {}
 	for i = 1, math.min(#batch, 40) do
@@ -1144,6 +1178,8 @@ local function startRound(crew)
 			d.stamina = Stamina.new()
 			player:SetAttribute("Stamina", 1)
 			player:SetAttribute("Running", false)
+			d.noise = Noise.new()
+			player:SetAttribute("Noise", 0)
 			d.look = nil
 			d.safeUntil = os.clock() + 8
 			d.nextBlink = os.clock() + 12
@@ -1177,6 +1213,7 @@ RunService.Heartbeat:Connect(function(dt)
 
 	for player, d in data do
 		local r = root(player)
+		if status(player) ~= "lobby" then listen(player, d, now, dt) end
 		if status(player) == "free" and r then
 			free += 1
 			checkFloor(player, r.Position, now, dt)

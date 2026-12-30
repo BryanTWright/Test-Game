@@ -75,6 +75,10 @@ and then has to get off it again.
    the last beacon you have at least 60 seconds, or longer if you are far away. In
    Explorer the ship waits for you.
 
+**Scanning makes noise.** In Hybrid and Scary, a meter fills while you scan, and a wide
+sweep fills it a lot. If it gets full, the nearest sleeping Stiller wakes up and comes
+for you. Scan in short bursts and let it settle. Explorer is always quiet.
+
 **Distress calls.** In stages 1 and 3, a lost explorer may call on the radio. They say
 which area they are in, and the signal gets stronger as you get closer. Going is up to
 you. Free them and the whole crew gets full batteries, or a story in Explorer.
