@@ -115,7 +115,7 @@ Keep the paths, the spawn and the ship's open side clear. L = `src/shared/Lobby.
   No red badges, timers or offers.
 
 ## Progress line
-- [ ] **B48** C: a thin line just above the objective showing how far the crew has got: one
+- [x] **B48** C: a thin line just above the objective showing how far the crew has got: one
   mark for each objective (`Cells` out of `Needed`), then a mark for the gate, or the
   ship in Lift Off. Marks fill in as they are done. Show it only while playing. It
   must not show where anything is. Fit it on a phone, clear of the zone name.
@@ -140,7 +140,7 @@ write a short "what works, what doesn't" note in the commit message.
   Lantern Moth, it shakes, rises, stars streak past. New client script.
 - [ ] **H2 landing.** The Moth stands in a large start room on the planet, and in
   Lift Off the crew finishes by walking back aboard instead of through a gate.
-- [ ] **H3 escape.** After the last beacon, a 60 second countdown: more Stillers
+- [x] **H3 escape.** After the last beacon, a 60 second countdown: more Stillers
   wake and the crew must reach the ship in time. This is the big finale, so build
   up to it: a rumble, a warning, then the chase. In Explorer there are no Stillers
   and no way to fail: just a gentle countdown to lift off.
@@ -172,16 +172,51 @@ write a short "what works, what doesn't" note in the commit message.
   In Explorer they tell a short story from the journal instead. Use stages 1 and 3
   only. Original names, and nobody is hurt or scared for real. The server picks the
   room and checks the rescue. It must not count towards `Needed`.
-- [ ] **H14 echo-chimes.** Five stone chimes hidden in the maze, with their own dot
+- [x] **H14 echo-chimes.** Five stone chimes hidden in the maze, with their own dot
   colour. Ringing all five (hold E) opens a sealed vault room with something new to
   discover (B37). Explorer: no danger. Hybrid: each chime wakes nearby Stillers, the
   same way a beacon does. Not in Scary. The round can be won without it, and the
   vault must never cut off part of the maze.
-- [ ] **H15 cracking-floor.** Scary only: a few floor patches with their own dot
+- [x] **H15 cracking-floor.** Scary only: a few floor patches with their own dot
   colour that creak, then crack, if someone stands on them for 3 seconds. The player
   drops into a shallow hole and climbs out slowly, and the noise wakes nearby
   Stillers. Nobody is hurt. Never in the start room, the exit room, by a hiding place
   or under an objective. Numbers in `Config`.
+
+## For Claude: making the scanner the star
+**Local model: do not start these.** They change the scanner, the Stillers and what
+the crew shares. Do H16 first: it matters more than any other task on this list.
+Lasting dots (`DotGrid.luau`) are already built, and several of these rely on them.
+
+- [x] **H16 scan-noise.** Hybrid and Scary only: scanning makes noise, so seeing more
+  puts you in more danger. Holding the scanner slowly fills a noise meter, a sweep
+  fills it a lot, and being quiet empties it. A full meter wakes the nearest sleeping
+  Stiller. Always show the meter, so it feels fair. Scary is louder than Hybrid, and
+  Explorer has no noise at all. The server keeps the meter; numbers in `Config`.
+- [ ] **H17 scan-modes.** Two ways to scan: the Q sweep, a wide, rough and loud burst for
+  emergencies, and a new slow, narrow, quiet beam for detail and clues. Needs H16.
+- [ ] **H18 last-seen.** Monster dots stay where the monster was until someone scans that
+  spot again, so the crew sees old shapes and wonders where it went.
+- [ ] **H19 plain-shapes.** Scary only: statues and Stillers scan in the wall colour, so you
+  spot them by their shape, and the scanner paints more slowly. Explorer and Hybrid
+  keep the colour clues.
+- [ ] **H20 mapped.** A percent-mapped score for the crew, and a soft chime with "Room
+  mapped" when a room is filled in. A calm goal of its own in Explorer.
+- [ ] **H21 big-reveal.** When the crew wins, the maze lights up for a few seconds and they
+  see what they were walking past. This is the only time light is allowed in the
+  maze: the round must already be over, and it goes dark again before the lobby.
+- [ ] **H22 gap-monster.** A new, original monster that gives no dots at all: it shows only
+  as a gap in a wall you have already painted. Needs lasting dots.
+- [ ] **H23 shy-monster.** A new, original monster that moves only while nobody is scanning
+  it. Looking is not enough, which is the opposite lesson to the Stillers. After H22.
+- [ ] **H24 false-colour.** Scary only, late in a round: something copies the colour of a
+  power cell. Never fake the exit, a hiding place or another player, so those can
+  always be trusted.
+- [ ] **H25 split-jobs.** Scary only, as a vote: each player sees only their own dots, and one
+  carries a motion tracker instead of a scanner, so the crew has to talk. Solo
+  players keep the normal scanner.
+
+The sled's giant scan (S3) should use the noise from H16, so build H16 first.
 
 ## For Claude: the scanner sled
 

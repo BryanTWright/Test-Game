@@ -2,12 +2,14 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ContextActionService = game:GetService("ContextActionService")
+local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Messages = require(ReplicatedStorage.Shared.Messages)
 local Layout = require(ReplicatedStorage.Shared.Layout)
 local Palette = require(ReplicatedStorage.Shared.Palette)
 local Roles = require(ReplicatedStorage.Shared.Roles)
+local DotGrid = require(ReplicatedStorage.Shared.DotGrid)
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -20,6 +22,7 @@ local crewRemote = ReplicatedStorage:WaitForChild("Crew")
 local runRemote = ReplicatedStorage:WaitForChild("Run")
 local dotsRemote = ReplicatedStorage:WaitForChild("Dots")
 local hideRemote = ReplicatedStorage:WaitForChild("Hide")
+local scanRemote = ReplicatedStorage:WaitForChild("Scanning")
 local outgoing, sendDots = {}, 0 -- dots waiting to be shared with the team
 local battery = 1
 local reported = {}
@@ -46,7 +49,11 @@ local function newDot()
 	return p
 end
 
-local dots, nextDot = {}, 1
+local phone = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+local function newGrid()
+	return DotGrid.new(if phone then Config.PhoneDotSpacing else Config.DotSpacing, if phone then Config.PhoneDots else Config.MaxDots)
+end
+local dots, grid = {}, newGrid()
 local ghosts = {} -- dots on moving things fade quickly
 
 local function place(position, kind)
@@ -56,23 +63,24 @@ local function place(position, kind)
 		dot = newDot()
 		table.insert(ghosts, { dot = dot, expires = os.clock() + (if kind == "statue" then 4 else 1.2) })
 	else
-		dot = dots[nextDot]
+		local slot = DotGrid.claim(grid, position.X, position.Y, position.Z, kind or "wall")
+		if not slot then return end -- already painted
+		dot = dots[slot]
 		if not dot then
 			dot = newDot()
-			dots[nextDot] = dot
+			dots[slot] = dot
 		end
-		nextDot = nextDot % Config.MaxDots + 1
 	end
 	local colour = COLORS[kind] or COLORS.wall
 	local skin = Palette.Skins[player:GetAttribute("DotSkin") or ""]
-	if skin and not moving and kind ~= "power" and kind ~= "exit" and kind ~= "hide" then colour = colour:Lerp(skin, 0.7) end
+	if skin and not moving and not Palette.Fixed[kind or "wall"] then colour = colour:Lerp(skin, 0.7) end
 	dot.Color = Palette.shade(colour, kind or "wall", position)
 	dot.Position = position
 end
 
 local function clearDots()
 	dotFolder:ClearAllChildren()
-	dots, nextDot, ghosts = {}, 1, {}
+	dots, grid, ghosts = {}, newGrid(), {}
 end
 
 -- The scanner you hold: our own design, built from glowing blocks.
@@ -188,6 +196,7 @@ ContextActionService:BindAction("Sweep", function(_, inputState)
 	if inputState == Enum.UserInputState.Begin and player:GetAttribute("Status") ~= "hidden" and os.clock() > sweepReady and (not uses or battery >= Config.SweepCost) then
 		sweepReady = os.clock() + 4
 		if uses then battery -= Config.SweepCost end
+		scanRemote:FireServer("sweep")
 		for _ = 1, 450 do ray(math.rad(55)) end
 	end
 end, true, Enum.KeyCode.Q, Enum.KeyCode.ButtonL2)
@@ -265,6 +274,10 @@ local function shout(message, seconds)
 	alert.Text = message
 	alertUntil = os.clock() + seconds
 end
+player:GetAttributeChangedSignal("TooLoud"):Connect(function()
+	shout(if player:GetAttribute("TooLoud") > 0 then "TOO LOUD! Something heard you." else "Too loud! You got lucky.", 2)
+end)
+player:GetAttributeChangedSignal("Cracking"):Connect(function() shout("The floor is cracking! Move!", 1.5) end)
 player:GetAttributeChangedSignal("Creak"):Connect(function() shout("CREAK! Something heard you.", 2) end)
 player:GetAttributeChangedSignal("Status"):Connect(function()
 	if player:GetAttribute("Status") == "grabbed" then shout("GOT YOU!", 2.5) end
@@ -425,7 +438,7 @@ readyButton.TextSize = 18
 readyButton.Parent = picker
 readyButton.Activated:Connect(function() crewRemote:FireServer("ready") end)
 
--- The radio: a lost explorer asking for help, and their thanks.
+-- The radio (a lost explorer asking for help) and news for the whole crew.
 local radioLabel = text(0.24, 18)
 radioLabel.TextColor3 = Color3.fromRGB(236, 200, 130)
 local radioUntil = 0
@@ -433,13 +446,43 @@ local radioBeep = Instance.new("Sound")
 radioBeep.SoundId = "rbxasset://sounds/electronicpingshort.wav"
 radioBeep.Volume = 0.4
 radioBeep.Parent = gui
-state:GetAttributeChangedSignal("Radio"):Connect(function()
-	local line = state:GetAttribute("Radio")
-	if line == "" or player:GetAttribute("Status") == "lobby" then return end
-	radioLabel.Text = "Radio | " .. line
-	radioUntil = os.clock() + Config.Distress.ShowSeconds
-	radioBeep:Play()
-end)
+local function announce(attribute, before)
+	state:GetAttributeChangedSignal(attribute):Connect(function()
+		local line = state:GetAttribute(attribute)
+		if line == "" or player:GetAttribute("Status") == "lobby" then return end
+		radioLabel.Text = before .. line
+		radioUntil = os.clock() + Config.Distress.ShowSeconds
+		if attribute == "Radio" then radioBeep:Play() end
+	end)
+end
+announce("Radio", "Radio | ")
+announce("Notice", "")
+
+-- The final chase starts with a short, gentle rumble.
+local rumble = Instance.new("Sound")
+rumble.SoundId = Config.Sounds.StoneDrag.id
+rumble.PlaybackSpeed = 0.2
+rumble.Volume = 1.5
+rumble.Looped = true
+rumble.Parent = gui
+local rumbleUntil, escaping = 0, false
+local function showEscape(mine)
+	local left = state:GetAttribute("Escape")
+	local now = left ~= 0 and mine ~= "lobby"
+	if now and not escaping then rumbleUntil = os.clock() + 2.5 end
+	escaping = now
+	local shaking = now and os.clock() < rumbleUntil
+	if rumble.Playing ~= shaking then rumble.Playing = shaking end
+	if shaking then
+		camera.CFrame *= CFrame.new((math.random() - 0.5) * 0.08, (math.random() - 0.5) * 0.08, 0)
+	end
+	if not now or state:GetAttribute("Phase") ~= "playing" then return end
+	if Config.Modes[state:GetAttribute("Mode")].Chase > 0 then
+		top.Text = `Run for the ship! {math.max(left, 0)}s`
+	else
+		top.Text = if left > 0 then `Lift off in {left}s. No rush!` else "The Lantern Moth is ready when you are."
+	end
+end
 local function showRadio(mine)
 	radioLabel.Visible = mine ~= "lobby" and os.clock() < radioUntil
 end
@@ -648,6 +691,67 @@ player:GetAttributeChangedSignal("Own_founder"):Connect(function()
 	end
 end)
 
+-- How much noise your scanner is making. Full means something hears you.
+local noiseBar = Instance.new("Frame")
+noiseBar.AnchorPoint = Vector2.new(0.5, 0)
+noiseBar.Position = UDim2.fromScale(0.5, 0.795)
+noiseBar.Size = UDim2.fromOffset(240, 8)
+noiseBar.BackgroundColor3 = Color3.fromRGB(35, 40, 55)
+noiseBar.BorderSizePixel = 0
+noiseBar.Visible = false
+noiseBar.Parent = gui
+local noiseFill = Instance.new("Frame")
+noiseFill.BorderSizePixel = 0
+noiseFill.Parent = noiseBar
+local noiseLabel = text(0.755, 14)
+local toldScanning = false
+local function showNoise(mine, active)
+	if active ~= toldScanning then
+		toldScanning = active
+		scanRemote:FireServer(active)
+	end
+	local shown = mine == "free" and Config.Modes[state:GetAttribute("Mode")].Noise > 0
+	noiseBar.Visible, noiseLabel.Visible = shown, shown
+	if not shown then return end
+	local level = player:GetAttribute("Noise") or 0
+	noiseFill.Size = UDim2.fromScale(math.min(level, 1), 1)
+	noiseFill.BackgroundColor3 = Color3.fromRGB(150, 170, 160):Lerp(Color3.fromRGB(255, 96, 60), math.min(level, 1))
+	noiseLabel.Text = if level > 0.7 then "Noise: stop scanning!" else "Noise"
+end
+
+-- A strip above the objective: one mark for each objective, then one for the gate or ship.
+local progressLine = Instance.new("Frame")
+progressLine.AnchorPoint = Vector2.new(0.5, 0)
+progressLine.Position = UDim2.fromScale(0.5, 0.055)
+progressLine.Size = UDim2.new(0.3, 0, 0, 6)
+progressLine.BackgroundTransparency = 1
+progressLine.Visible = false
+progressLine.Parent = gui
+local progressMarks = {}
+local MARK_OFF, MARK_DONE, MARK_EXIT = Color3.fromRGB(45, 50, 62), Color3.fromRGB(236, 200, 130), Color3.fromRGB(178, 222, 188)
+local function showProgress(mine)
+	progressLine.Visible = state:GetAttribute("Phase") == "playing" and mine ~= "lobby"
+	if not progressLine.Visible then return end
+	local cells, needed = state:GetAttribute("Cells") or 0, state:GetAttribute("Needed") or 0
+	local total = needed + 1
+	if #progressMarks ~= total then
+		for _, mark in progressMarks do mark:Destroy() end
+		progressMarks = {}
+		for i = 1, total do
+			local mark = Instance.new("Frame")
+			mark.Position = UDim2.new((i - 1) / total, 2, 0, 0)
+			mark.Size = UDim2.new(1 / total, -4, 1, 0)
+			mark.BorderSizePixel = 0
+			mark.Parent = progressLine
+			progressMarks[i] = mark
+		end
+	end
+	for i, mark in progressMarks do
+		mark.BackgroundColor3 = if i == total then (if cells >= needed then MARK_EXIT else MARK_OFF)
+			elseif i <= cells then MARK_DONE else MARK_OFF
+	end
+end
+
 local sendTimer = 0
 RunService.RenderStepped:Connect(function(dt)
 	local mine = player:GetAttribute("Status")
@@ -655,7 +759,9 @@ RunService.RenderStepped:Connect(function(dt)
 
 	holdGun(mine ~= "lobby" and mine ~= "hidden", scanning and mine == "free")
 	scanner(mine, dt)
-	if scanning and mine ~= "lobby" and mine ~= "hidden" and (battery > 0 or not Config.Modes[state:GetAttribute("Mode")].Battery) then
+	local active = scanning and mine ~= "lobby" and mine ~= "hidden" and (battery > 0 or not Config.Modes[state:GetAttribute("Mode")].Battery)
+	showNoise(mine, active)
+	if active then
 		for _ = 1, Config.Modes[state:GetAttribute("Mode")].Rays do ray(math.rad(14)) end
 	end
 
@@ -691,6 +797,7 @@ RunService.RenderStepped:Connect(function(dt)
 	body(mine, os.clock())
 	showPicker(mine)
 	showRoster(mine)
+	showProgress(mine)
 	if mine == "lobby" then
 		local launch = state:GetAttribute("Launch")
 		zoneLabel.Text = if launch > 0 then `Lift off in {launch}...`
@@ -715,4 +822,5 @@ RunService.RenderStepped:Connect(function(dt)
 		top.Text = `{state:GetAttribute("Objective")} ({cells}/{needed})`
 		if mine == "hidden" then hint.Text = `Shh... {player:GetAttribute("HideLeft") or 0}s left. Press E to get out.` end
 	end
+	showEscape(mine)
 end)

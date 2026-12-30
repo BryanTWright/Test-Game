@@ -1,0 +1,31 @@
+local DotGrid = require("../src/shared/DotGrid")
+local Config = require("../src/shared/Config")
+
+-- A painted spot is skipped. A new spot, or another kind, gets a dot.
+local g = DotGrid.new(0.7, 100)
+assert(DotGrid.claim(g, 5, 0, 5, "floor") == 1)
+assert(DotGrid.claim(g, 5.01, 0, 5.01, "floor") == nil, "already painted")
+assert(DotGrid.claim(g, 5, 0.00001, 5, "floor") == nil and DotGrid.claim(g, 5, -0.00001, 5, "floor") == nil, "tiny errors do not matter")
+assert(DotGrid.claim(g, 5, 0, 5, "wall1") == 2, "a wall by the floor still shows")
+assert(DotGrid.claim(g, 6, 0, 5, "floor") == 3)
+
+-- At the limit the oldest dot moves, and its old spot can be painted again.
+local small = DotGrid.new(1, 3)
+for i = 1, 3 do assert(DotGrid.claim(small, i * 10, 0, 0, "wall") == i) end
+assert(DotGrid.claim(small, 40, 0, 0, "wall") == 1, "reuses the oldest")
+assert(DotGrid.claim(small, 10, 0, 0, "wall") == 2, "the oldest spot is free again")
+assert(DotGrid.claim(small, 30, 0, 0, "wall") == nil, "newer dots are still there")
+
+-- No two places in the maze may share a number, or parts of the map would go missing.
+local far = Config.GridSize * Config.CellSize
+for _, spacing in { Config.DotSpacing, Config.PhoneDotSpacing } do
+	assert((far + 1) / spacing < 1024 and Config.WallHeight / spacing < 1024, "the maze is too big for the numbering")
+	local grid, seen = DotGrid.new(spacing, 1e6), 0
+	for x = -1, far, 8 do for y = -4, Config.WallHeight, 4 do for z = -1, far, 8 do
+		assert(DotGrid.claim(grid, x, y, z, "wall"), "two places share a number")
+		seen += 1
+	end end end
+	assert(seen > 1000)
+end
+assert(Config.PhoneDots <= 5000, "phones were fine with 5000; try a real one before raising it")
+print("dot grid tests passed")

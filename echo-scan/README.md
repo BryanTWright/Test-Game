@@ -71,11 +71,25 @@ and then has to get off it again.
 
 1. **Landfall:** collect 4 power cells, then reach the gate.
 2. **The Lost Survey Team:** free 3 trapped explorers, then reach the gate.
-3. **Lift Off:** light 3 beacons (the noise wakes Stillers), then run for the ship.
+3. **Lift Off:** light 3 beacons (the noise wakes Stillers), then run for the ship. After
+   the last beacon you have at least 60 seconds, or longer if you are far away. In
+   Explorer the ship waits for you.
+
+**Scanning makes noise.** In Hybrid and Scary, a meter fills while you scan, and a wide
+sweep fills it a lot. If it gets full, the nearest sleeping Stiller wakes up and comes
+for you. Scan in short bursts and let it settle. Explorer is always quiet.
 
 **Distress calls.** In stages 1 and 3, a lost explorer may call on the radio. They say
 which area they are in, and the signal gets stronger as you get closer. Going is up to
 you. Free them and the whole crew gets full batteries, or a story in Explorer.
+
+**Echo chimes.** In Explorer and Hybrid, five chimes hang in the maze. Hold E to ring
+each one. Ring them all and a sealed vault opens. In Hybrid the noise wakes Stillers
+nearby. You can win without them.
+
+**Cracking floor.** In Scary, some floors crack if you stand on them for 3 seconds. You
+drop into a shallow hole and have to jump out, and the noise wakes Stillers nearby.
+Walking straight across is safe.
 
 **The lobby.** Walk around the camp. Shop at the **supply stall** (press E at the
 counter), then walk onto the Lantern Moth. The first aboard is captain: they pick

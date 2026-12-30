@@ -11,11 +11,11 @@ return {
 	DefaultMode = "Hybrid",
 	Modes = {
 		Explorer = { about = "No monsters. Explore and collect.", Stillers = 0, Decoys = 14,
-			StillerSpeed = 0, Blink = false, Battery = false, GrabTimeout = 60, Rays = 26 },
+			StillerSpeed = 0, Blink = false, Battery = false, GrabTimeout = 60, Rays = 26, Chimes = 5, Cracks = 0, Chase = 0, Noise = 0 },
 		Hybrid = { about = "A few Stillers. Spooky but fair.", Stillers = 7, Decoys = 9,
-			StillerSpeed = 9, Blink = { 16, 26 }, Battery = true, GrabTimeout = 60, Rays = 18 },
+			StillerSpeed = 9, Blink = { 16, 26 }, Battery = true, GrabTimeout = 60, Rays = 18, Chimes = 5, Cracks = 0, Chase = 3, Noise = 1 },
 		Scary = { about = "Many Stillers. Stay sharp!", Stillers = 14, Decoys = 8,
-			StillerSpeed = 11.5, Blink = { 10, 18 }, Battery = true, GrabTimeout = 45, Rays = 14 },
+			StillerSpeed = 11.5, Blink = { 10, 18 }, Battery = true, GrabTimeout = 45, Rays = 14, Chimes = 0, Cracks = 8, Chase = 6, Noise = 1.5 },
 	},
 
 	GiveUpSteps = 9,       -- a Stiller sleeps again if everyone is this many rooms away
@@ -48,14 +48,42 @@ return {
 	StruggleTaps = 12,     -- solo only, once per round
 	BlinkLength = 0.4,
 	Intermission = 15,     -- time to pick a version
-	MaxDots = 5000,
+	-- Scanner dots. A spot that already has one is skipped, so rooms stay painted.
+	MaxDots = 12000,       -- then the oldest dot moves
+	DotSpacing = 0.7,      -- studs between dots
+	PhoneDots = 5000,      -- phones and tablets keep fewer, a little further apart
+	PhoneDotSpacing = 0.9,
 	ScanRange = 70,
+
+	-- Scanning makes noise. Noise, above, is how loud each version is (0 is silent).
+	Noise = {
+		FillSeconds = 10,  -- holding the scanner this long gets you heard, at loudness 1
+		QuietSeconds = 12, -- from full to silent without scanning
+		Sweep = 0.35,      -- how much one wide sweep adds, at loudness 1
+		After = 0.3,       -- where the meter goes once you have been heard
+		MinSteps = 2,      -- never wakes one closer than this many rooms
+		WakeSteps = 9,     -- or further than this
+	},
 
 	-- Distress calls: a lost explorer asks for help, once in a round
 	Distress = {
 		After = { 40, 70 }, -- seconds into the round
 		MinSteps = 4,       -- at least this many rooms from every player
 		ShowSeconds = 9,    -- how long a radio line stays on screen
+	},
+
+	-- The final chase, after the last beacon. Chase, above, is how many Stillers wake.
+	-- With Chase = 0 there is no way to fail.
+	Escape = {
+		Seconds = 60, -- at least this long to reach the ship
+		PerRoom = 3,  -- or this long for every room the furthest player has to cross
+	},
+
+	-- Cracking floor patches (Cracks, above, is how many rooms have one)
+	Crack = {
+		Seconds = 3,   -- stand on it this long and it breaks
+		Size = 5.5,    -- studs across
+		Depth = 3,     -- of the hole: must be less than JumpHeight
 	},
 
 	-- Hiding places

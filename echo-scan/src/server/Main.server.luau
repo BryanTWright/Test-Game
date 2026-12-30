@@ -15,6 +15,9 @@ local Lobby = require(ReplicatedStorage.Shared.Lobby)
 local Hiding = require(ReplicatedStorage.Shared.Hiding)
 local Roles = require(ReplicatedStorage.Shared.Roles)
 local Distress = require(ReplicatedStorage.Shared.Distress)
+local Vault = require(ReplicatedStorage.Shared.Vault)
+local Crack = require(ReplicatedStorage.Shared.Crack)
+local Noise = require(ReplicatedStorage.Shared.Noise)
 
 local N, CELL, HEIGHT = Config.GridSize, Config.CellSize, Config.WallHeight
 local BLACK = Color3.new(0, 0, 0)
@@ -44,6 +47,7 @@ local crewRemote = remote("Crew")
 local runRemote = remote("Run")
 local dotsRemote = remote("Dots")
 local hideRemote = remote("Hide")
+local scanRemote = remote("Scanning")
 
 local state = Instance.new("Folder")
 state.Name = "State"
@@ -66,6 +70,8 @@ state:SetAttribute("CrewSize", 1)
 state:SetAttribute("Launch", 0)
 state:SetAttribute("Captain", "")
 state:SetAttribute("Radio", "") -- the latest line on the radio
+state:SetAttribute("Notice", "") -- the latest news for the whole crew
+state:SetAttribute("Escape", 0) -- seconds left to reach the ship, 0 for no countdown, -1 for ready
 state.Parent = ReplicatedStorage
 
 local function part(parent, size, position, kind)
@@ -131,7 +137,9 @@ local pools, boards = {}, {}
 local hidingPlaces = {} -- { model, room, inside, use }
 local spareRooms = {} -- far from the start, with nothing standing in the middle
 local distress, nextCall -- the explorer calling for help, and when the next call comes
-local buildObjective
+local cracks = {} -- { centre, lid, use }
+local vault -- { room, door, part }: a sealed room, or nil
+local buildObjective, buildChimes
 local mode = Config.Modes[Config.DefaultMode] -- the version being played
 
 -- Real Stillers and harmless decoys share the same two shapes.
@@ -192,7 +200,8 @@ local function buildHidingPlace(room, cornerIndex)
 end
 
 -- keep is the corner number to leave empty for a hiding place, or nil.
-local function decorate(i, rng, keep)
+-- bare means nothing goes in the middle of the room.
+local function decorate(i, rng, keep, bare)
 	local x, y = Maze.coords(N, i)
 	local zone = Layout.zone(N, x, y)
 	local centre = cellPosition(i)
@@ -239,7 +248,7 @@ local function decorate(i, rng, keep)
 			part(mapFolder, Vector3.new(1.7, 5, 2), base + Vector3.new(0.85, 2.5, 0), "crate")
 		end
 	end
-	if i == 1 then return end
+	if i == 1 or bare then return end
 	local roll = rng:NextNumber()
 	local hasSludge = false
 	local hasBoard = false
@@ -379,6 +388,89 @@ function buildObjective(kind, centre, onFreed) -- declared near the top
 	return objective
 end
 
+-- The round can be won without ringing a single one.
+function buildChimes(rooms) -- declared near the top
+	local rung = 0
+	local function stone(model, size, position, kind)
+		local p = part(model, size, position, kind)
+		p.Material = Enum.Material.Slate
+		p.CanCollide = false
+		return p
+	end
+	local function openVault()
+		vault.part:Destroy()
+		-- Built only now, so nobody can reach it through the wall.
+		local centre = cellPosition(vault.room)
+		local model = Instance.new("Model")
+		model.Name = "Relic"
+		model.Parent = mapFolder
+		stone(model, Vector3.new(2.4, 2, 2.4), centre + Vector3.new(0, 1, 0), "relic")
+		local lantern = stone(model, Vector3.new(1.2, 1.8, 1.2), centre + Vector3.new(0, 2.9, 0), "relic")
+		stone(model, Vector3.new(1.6, 0.3, 1.6), centre + Vector3.new(0, 3.95, 0), "relic")
+		addPrompt(lantern, "Look closer", 1, function() state:SetAttribute("Notice", Vault.Relic) end)
+	end
+	for _, room in rooms do
+		local centre = cellPosition(room)
+		local model = Instance.new("Model")
+		model.Name = "Chime"
+		model.Parent = mapFolder
+		for _, side in { -1, 1 } do
+			stone(model, Vector3.new(0.5, 6, 0.5), centre + Vector3.new(side * 1.6, 3, 0), "chime")
+		end
+		stone(model, Vector3.new(4, 0.5, 0.6), centre + Vector3.new(0, 6.2, 0), "chime")
+		local bell = stone(model, Vector3.new(1.3, 2.6, 1.3), centre + Vector3.new(0, 4.4, 0), "chime")
+		addPrompt(bell, "Ring chime", 1, function(player)
+			rung += 1
+			local sound = Instance.new("Sound")
+			sound.SoundId = "rbxasset://sounds/electronicpingshort.wav"
+			sound.PlaybackSpeed = 0.4 + rung * 0.08
+			sound.RollOffMaxDistance = 120
+			sound.Parent = bell
+			sound:Play()
+			state:SetAttribute("Notice", Vault.line(rung, #rooms))
+			if rung == #rooms then openVault() end
+			wakeNear(player, centre) -- does nothing when there are no Stillers
+		end)
+	end
+end
+
+-- A room's floor with a shallow hole in the middle, covered by a cracked lid.
+local function buildCrackRoom(room)
+	local centre = cellPosition(room)
+	local size, depth = Config.Crack.Size, Config.Crack.Depth
+	local side, thick = (CELL - size) / 2, depth + 1
+	for _, way in { -1, 1 } do
+		local offset = way * (size + side) / 2
+		part(mapFolder, Vector3.new(CELL, thick, side), centre + Vector3.new(0, -thick / 2, offset), "floor")
+		part(mapFolder, Vector3.new(side, thick, size), centre + Vector3.new(offset, -thick / 2, 0), "floor")
+	end
+	part(mapFolder, Vector3.new(size, 1, size), centre + Vector3.new(0, -depth - 0.5, 0), "floor")
+	local lid = part(mapFolder, Vector3.new(size, 0.5, size), centre + Vector3.new(0, -0.25, 0), "crack")
+	table.insert(cracks, { centre = centre, lid = lid, use = Crack.new() })
+end
+
+-- One slab, or strips that leave gaps for the rooms with a cracked floor.
+local function buildFloor(cracked)
+	local span = N * CELL
+	if next(cracked) == nil then
+		part(mapFolder, Vector3.new(span, 1, span), Vector3.new(span / 2, -0.5, span / 2), "floor")
+		return
+	end
+	for y = 1, N do
+		local from = 1 -- first room of the strip being measured
+		for x = 1, N + 1 do
+			local room = if x <= N then Maze.index(N, x, y) else nil
+			if room and not cracked[room] then continue end
+			if x > from then
+				part(mapFolder, Vector3.new((x - from) * CELL, 1, CELL),
+					Vector3.new((from + x - 2) / 2 * CELL, -0.5, (y - 0.5) * CELL), "floor")
+			end
+			from = x + 1
+			if room then buildCrackRoom(room) end
+		end
+	end
+end
+
 local function buildMap()
 	if mapFolder then mapFolder:Destroy() end
 	if creatureFolder then creatureFolder:Destroy() end
@@ -388,16 +480,54 @@ local function buildMap()
 	creatureFolder = Instance.new("Folder")
 	creatureFolder.Name = "Creatures"
 	creatureFolder.Parent = workspace
-	pools, boards, hidingPlaces = {}, {}, {}
+	pools, boards, hidingPlaces, cracks = {}, {}, {}, {}
 
 	local rng = Random.new()
 	maze = Maze.generate(N, function(k) return rng:NextInteger(1, k) end, Config.ExtraOpenings)
 
-	local span = N * CELL
-	part(mapFolder, Vector3.new(span, 1, span), Vector3.new(span / 2, -0.5, span / 2), "floor")
-	part(mapFolder, Vector3.new(span, 1, span), Vector3.new(span / 2, HEIGHT + 0.5, span / 2), "ceiling")
+	local fromStart = Maze.distances(maze, 1)
+	local far = {}
+	for i = 2, N * N - 1 do
+		if fromStart[i] >= 4 then table.insert(far, i) end
+	end
+	local function takeFar()
+		if #far == 0 then return rng:NextInteger(2, N * N - 1) end
+		return table.remove(far, rng:NextInteger(1, #far))
+	end
 
 	local hideCorner = Hiding.rooms(N, #Layout.corners(), Config.Hiding.OneIn, function(k) return rng:NextInteger(1, k) end)
+
+	-- Rooms with nothing extra in the middle.
+	local bare = {}
+	vault = nil
+	if mode.Chimes > 0 then
+		local ends = {}
+		for _, e in Vault.deadEnds(maze) do
+			if table.find(far, e.room) and not hideCorner[e.room] then table.insert(ends, e) end
+		end
+		if #ends > 0 then
+			vault = ends[rng:NextInteger(1, #ends)]
+			table.remove(far, table.find(far, vault.room))
+			bare[vault.room] = true
+		end
+	end
+
+	-- Never the start or exit, never with a hiding place, and nothing else goes there.
+	local cracked = {}
+	for _ = 1, mode.Cracks do
+		local rooms = {}
+		for _, room in far do
+			if not hideCorner[room] then table.insert(rooms, room) end
+		end
+		if #rooms == 0 then break end
+		local room = rooms[rng:NextInteger(1, #rooms)]
+		table.remove(far, table.find(far, room))
+		cracked[room], bare[room] = true, true
+	end
+
+	local span = N * CELL
+	buildFloor(cracked)
+	part(mapFolder, Vector3.new(span, 1, span), Vector3.new(span / 2, HEIGHT + 0.5, span / 2), "ceiling")
 
 	local function wall(x, z, alongX, zone)
 		local size = if alongX then Vector3.new(CELL + 1, HEIGHT, 1) else Vector3.new(1, HEIGHT, CELL + 1)
@@ -411,25 +541,24 @@ local function buildMap()
 		if y == 1 then wall(centre.X, 0, true, zone) end
 		if x == N or not maze.open[i][i + 1] then wall(x * CELL, centre.Z, false, zone) end
 		if y == N or not maze.open[i][i + N] then wall(centre.X, y * CELL, true, zone) end
-		decorate(i, rng, hideCorner[i])
+		decorate(i, rng, hideCorner[i], bare[i])
 		if hideCorner[i] then buildHidingPlace(i, hideCorner[i]) end
 		Scenery.decorate(mapFolder, part, centre, HEIGHT, zone, i, rng)
-	end
-
-	local fromStart = Maze.distances(maze, 1)
-	local far = {}
-	for i = 2, N * N - 1 do
-		if fromStart[i] >= 4 then table.insert(far, i) end
-	end
-	local function takeFar()
-		if #far == 0 then return rng:NextInteger(2, N * N - 1) end
-		return table.remove(far, rng:NextInteger(1, #far))
 	end
 
 	pickups = {}
 	local stage = Stages.List[stageIndex]
 	for _ = 1, stage.needed do
 		table.insert(pickups, buildObjective(stage.kind, cellPosition(takeFar())))
+	end
+
+	if vault then
+		local inside, outside = cellPosition(vault.room), cellPosition(vault.door)
+		local size = if inside.X == outside.X then Vector3.new(CELL, HEIGHT, 1) else Vector3.new(1, HEIGHT, CELL)
+		vault.part = part(mapFolder, size, (inside + outside) / 2 + Vector3.new(0, HEIGHT / 2, 0), "vault")
+		local rooms = {}
+		for _ = 1, mode.Chimes do table.insert(rooms, takeFar()) end
+		buildChimes(rooms)
 	end
 
 	exitPosition = cellPosition(N * N) + Vector3.new(0, 4, 0)
@@ -655,7 +784,7 @@ hideRemote.OnServerEvent:Connect(function(player, action, model)
 end)
 
 local function addPlayer(player)
-	data[player] = { safeUntil = 0, nextBlink = os.clock() + 12, taps = 0, stamina = Stamina.new(), wantsRun = false }
+	data[player] = { safeUntil = 0, nextBlink = os.clock() + 12, taps = 0, stamina = Stamina.new(), wantsRun = false, noise = Noise.new() }
 	player.DevEnableMouseLock = false -- Shift is for running
 	player:SetAttribute("Status", "lobby")
 	player.CharacterAdded:Connect(function()
@@ -765,7 +894,7 @@ local function moveStiller(stiller, dt)
 		local away = Maze.distances(maze, goal)
 		local choices = {}
 		for i = 1, N * N do
-			if away[i] >= 6 then table.insert(choices, i) end
+			if away[i] >= 6 and not (vault and vault.room == i) then table.insert(choices, i) end
 		end
 		setAwake(stiller, false)
 		if #choices > 0 then
@@ -794,6 +923,13 @@ local function checkFloor(player, position, now, dt)
 			speed = Config.SlowSpeed
 		end
 	end
+	-- Climbing about in a hole is slow.
+	for _, crack in cracks do
+		if crack.use.broken and position.Y < 2 and math.abs(position.X - crack.centre.X) < Config.Crack.Size / 2
+			and math.abs(position.Z - crack.centre.Z) < Config.Crack.Size / 2 then
+			speed = Config.SlowSpeed
+		end
+	end
 	-- The server owns the run meter, so nobody can run forever.
 	local d = data[player]
 	local velocity = root(player).AssemblyLinearVelocity
@@ -815,6 +951,60 @@ local function checkFloor(player, position, now, dt)
 			wakeNear(player, position)
 		end
 	end
+end
+
+-- Nobody gets hurt: you drop into a shallow hole and the noise wakes Stillers nearby.
+local function checkCracks(dt)
+	for _, crack in cracks do
+		if crack.use.broken then continue end
+		local on = {}
+		for player in data do
+			local r = root(player)
+			if r and status(player) == "free" and r.Position.Y < 4.5
+				and math.abs(r.Position.X - crack.centre.X) < Config.Crack.Size / 2
+				and math.abs(r.Position.Z - crack.centre.Z) < Config.Crack.Size / 2 then
+				table.insert(on, player)
+			end
+		end
+		local event = Crack.step(crack.use, #on > 0, dt, Config.Crack.Seconds)
+		if event == "warn" then
+			for _, player in on do player:SetAttribute("Cracking", os.clock()) end
+		elseif event == "break" then
+			crack.lid:Destroy()
+			for _, player in on do wakeNear(player, crack.centre) end
+		end
+	end
+end
+
+-- The player's game says when it is scanning. The server keeps the meter.
+scanRemote.OnServerEvent:Connect(function(player, what)
+	local d = data[player]
+	if not d then return end
+	if what == "sweep" then
+		local now = os.clock()
+		if status(player) ~= "free" or now < (d.nextSweep or 0) then return end
+		d.nextSweep = now + 3.5
+		Noise.sweep(d.noise, mode.Noise, Config.Noise)
+	else
+		d.scanning = what == true
+	end
+end)
+
+local function listen(player, d, now, dt)
+	local scanning = status(player) == "free" and (d.scanning or now < (d.heardUntil or 0))
+	local heard = Noise.step(d.noise, scanning, dt, mode.Noise, Config.Noise)
+	player:SetAttribute("Noise", math.floor(d.noise.level * 20 + 0.5) / 20)
+	local r = root(player)
+	if not heard or not r then return end
+	-- The nearest sleeper wakes, but never one right beside you.
+	local steps = Maze.distances(maze, cellAt(r.Position))
+	local nearest, best = nil, Config.Noise.WakeSteps + 1
+	for _, stiller in stillers do
+		local away = steps[cellAt(stiller.model.PrimaryPart.Position)]
+		if not stiller.awake and away >= Config.Noise.MinSteps and away < best then nearest, best = stiller, away end
+	end
+	if nearest then setAwake(nearest, true, player) end
+	player:SetAttribute("TooLoud", if nearest then os.clock() else -os.clock())
 end
 
 local function endDistress()
@@ -861,10 +1051,48 @@ local function startDistress(now)
 	state:SetAttribute("Radio", `{caller.name}: {Distress.line(caller, Layout.Zones[Layout.zone(N, x, y)])}`)
 end
 
-local function finish(won)
+local escapeAt -- when the ship leaves, during the final chase
+
+-- The last beacon is lit: the ship starts up, the noise wakes Stillers, and everyone runs.
+local function startEscape(now)
+	nextCall = nil -- no new distress calls now
+	local toShip = Maze.distances(maze, N * N)
+	local furthest = 0
+	for player in data do
+		local r = root(player)
+		if r and status(player) ~= "lobby" then furthest = math.max(furthest, toShip[cellAt(r.Position)]) end
+	end
+	escapeAt = now + Stages.escapeSeconds(furthest, Config.Escape.Seconds, Config.Escape.PerRoom)
+	state:SetAttribute("Notice", if mode.Chase == 0 then "The Lantern Moth is warming up. Head for the ship when you like."
+		else "The ground is shaking. Get to the Lantern Moth!")
+
+	-- Wake the closest sleepers, but never one right beside somebody.
+	local sleepers = {}
+	for _, stiller in stillers do
+		if stiller.awake then continue end
+		local steps = Maze.distances(maze, cellAt(stiller.model.PrimaryPart.Position))
+		local nearest, best = nil, math.huge
+		for player in data do
+			if canBeHunted(player) and steps[cellAt(root(player).Position)] < best then
+				nearest, best = player, steps[cellAt(root(player).Position)]
+			end
+		end
+		if nearest and best >= 3 and best <= Config.GiveUpSteps then
+			table.insert(sleepers, { stiller = stiller, player = nearest, steps = best })
+		end
+	end
+	table.sort(sleepers, function(a, b) return a.steps < b.steps end)
+	for i = 1, math.min(mode.Chase, #sleepers) do
+		setAwake(sleepers[i].stiller, true, sleepers[i].player)
+	end
+end
+
+local function finish(won, reason)
 	endDistress()
+	escapeAt = nil
+	state:SetAttribute("Escape", 0)
 	local nextIndex, escapedPlanet = Stages.after(stageIndex, won)
-	local result = if not won then "The Stillers got everyone. Try that stage again."
+	local result = if not won then (reason or "The Stillers got everyone.") .. " Try that stage again."
 		elseif escapedPlanet then "You made it off the planet!"
 		else `Stage complete! Next: {Stages.List[nextIndex].name}`
 	stageIndex = nextIndex
@@ -892,7 +1120,8 @@ end
 
 -- Show one explorer's dots to the rest of the team.
 local SHARED = { wall = true, floor = true, ceiling = true, wall1 = true, wall2 = true, wall3 = true,
-	wall4 = true, hedge = true, crate = true, sludge = true, board = true, power = true, exit = true, hide = true }
+	wall4 = true, hedge = true, crate = true, sludge = true, board = true, power = true, exit = true, hide = true,
+	chime = true, vault = true, relic = true, crack = true }
 dotsRemote.OnServerEvent:Connect(function(player, batch)
 	local d = data[player]
 	local r = root(player)
@@ -900,6 +1129,7 @@ dotsRemote.OnServerEvent:Connect(function(player, batch)
 	local now = os.clock()
 	if now < (d.nextDots or 0) then return end
 	d.nextDots = now + 0.2
+	d.heardUntil = now + 0.3 -- dots mean scanning, whatever the player's own game says
 
 	local clean = {}
 	for i = 1, math.min(#batch, 40) do
@@ -934,6 +1164,7 @@ local function startRound(crew)
 	endDistress()
 	buildMap()
 	state:SetAttribute("Radio", "")
+	state:SetAttribute("Notice", "")
 	if Distress.allowed(Stages.List[stageIndex].kind) then
 		nextCall = os.clock() + math.random(Config.Distress.After[1], Config.Distress.After[2])
 	end
@@ -947,6 +1178,8 @@ local function startRound(crew)
 			d.stamina = Stamina.new()
 			player:SetAttribute("Stamina", 1)
 			player:SetAttribute("Running", false)
+			d.noise = Noise.new()
+			player:SetAttribute("Noise", 0)
 			d.look = nil
 			d.safeUntil = os.clock() + 8
 			d.nextBlink = os.clock() + 12
@@ -976,9 +1209,11 @@ RunService.Heartbeat:Connect(function(dt)
 	local now = os.clock()
 	local free, grabbed, escaped, canStruggle = 0, 0, false, false
 	if nextCall and now >= nextCall then startDistress(now) end
+	checkCracks(dt)
 
 	for player, d in data do
 		local r = root(player)
+		if status(player) ~= "lobby" then listen(player, d, now, dt) end
 		if status(player) == "free" and r then
 			free += 1
 			checkFloor(player, r.Position, now, dt)
@@ -1033,6 +1268,15 @@ RunService.Heartbeat:Connect(function(dt)
 	if free == 0 and not canStruggle then
 		finish(false)
 		return
+	end
+	if not escapeAt and #pickups == 0 and Stages.List[stageIndex].kind == "beacons" then startEscape(now) end
+	if escapeAt then
+		local left = math.ceil(escapeAt - now)
+		if left <= 0 and mode.Chase > 0 then
+			finish(false, "The Lantern Moth had to leave without you.")
+			return
+		end
+		state:SetAttribute("Escape", if left > 0 then left else -1)
 	end
 
 	for _, stiller in stillers do
