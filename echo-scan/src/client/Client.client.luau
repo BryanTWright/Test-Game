@@ -445,6 +445,32 @@ local function announce(attribute, before)
 end
 announce("Radio", "Radio | ")
 announce("Notice", "")
+
+-- The final chase starts with a short, gentle rumble.
+local rumble = Instance.new("Sound")
+rumble.SoundId = Config.Sounds.StoneDrag.id
+rumble.PlaybackSpeed = 0.2
+rumble.Volume = 1.5
+rumble.Looped = true
+rumble.Parent = gui
+local rumbleUntil, escaping = 0, false
+local function showEscape(mine)
+	local left = state:GetAttribute("Escape")
+	local now = left ~= 0 and mine ~= "lobby"
+	if now and not escaping then rumbleUntil = os.clock() + 2.5 end
+	escaping = now
+	local shaking = now and os.clock() < rumbleUntil
+	if rumble.Playing ~= shaking then rumble.Playing = shaking end
+	if shaking then
+		camera.CFrame *= CFrame.new((math.random() - 0.5) * 0.08, (math.random() - 0.5) * 0.08, 0)
+	end
+	if not now or state:GetAttribute("Phase") ~= "playing" then return end
+	if Config.Modes[state:GetAttribute("Mode")].Chase > 0 then
+		top.Text = `Run for the ship! {math.max(left, 0)}s`
+	else
+		top.Text = if left > 0 then `Lift off in {left}s. No rush!` else "The Lantern Moth is ready when you are."
+	end
+end
 local function showRadio(mine)
 	radioLabel.Visible = mine ~= "lobby" and os.clock() < radioUntil
 end
@@ -720,4 +746,5 @@ RunService.RenderStepped:Connect(function(dt)
 		top.Text = `{state:GetAttribute("Objective")} ({cells}/{needed})`
 		if mine == "hidden" then hint.Text = `Shh... {player:GetAttribute("HideLeft") or 0}s left. Press E to get out.` end
 	end
+	showEscape(mine)
 end)

@@ -140,7 +140,7 @@ write a short "what works, what doesn't" note in the commit message.
   Lantern Moth, it shakes, rises, stars streak past. New client script.
 - [ ] **H2 landing.** The Moth stands in a large start room on the planet, and in
   Lift Off the crew finishes by walking back aboard instead of through a gate.
-- [ ] **H3 escape.** After the last beacon, a 60 second countdown: more Stillers
+- [x] **H3 escape.** After the last beacon, a 60 second countdown: more Stillers
   wake and the crew must reach the ship in time. This is the big finale, so build
   up to it: a rumble, a warning, then the chase. In Explorer there are no Stillers
   and no way to fail: just a gentle countdown to lift off.

@@ -71,7 +71,9 @@ and then has to get off it again.
 
 1. **Landfall:** collect 4 power cells, then reach the gate.
 2. **The Lost Survey Team:** free 3 trapped explorers, then reach the gate.
-3. **Lift Off:** light 3 beacons (the noise wakes Stillers), then run for the ship.
+3. **Lift Off:** light 3 beacons (the noise wakes Stillers), then run for the ship. After
+   the last beacon you have at least 60 seconds, or longer if you are far away. In
+   Explorer the ship waits for you.
 
 **Distress calls.** In stages 1 and 3, a lost explorer may call on the radio. They say
 which area they are in, and the signal gets stronger as you get closer. Going is up to

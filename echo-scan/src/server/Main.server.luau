@@ -69,6 +69,7 @@ state:SetAttribute("Launch", 0)
 state:SetAttribute("Captain", "")
 state:SetAttribute("Radio", "") -- the latest line on the radio
 state:SetAttribute("Notice", "") -- the latest news for the whole crew
+state:SetAttribute("Escape", 0) -- seconds left to reach the ship, 0 for no countdown, -1 for ready
 state.Parent = ReplicatedStorage
 
 local function part(parent, size, position, kind)
@@ -1017,10 +1018,48 @@ local function startDistress(now)
 	state:SetAttribute("Radio", `{caller.name}: {Distress.line(caller, Layout.Zones[Layout.zone(N, x, y)])}`)
 end
 
-local function finish(won)
+local escapeAt -- when the ship leaves, during the final chase
+
+-- The last beacon is lit: the ship starts up, the noise wakes Stillers, and everyone runs.
+local function startEscape(now)
+	nextCall = nil -- no new distress calls now
+	local toShip = Maze.distances(maze, N * N)
+	local furthest = 0
+	for player in data do
+		local r = root(player)
+		if r and status(player) ~= "lobby" then furthest = math.max(furthest, toShip[cellAt(r.Position)]) end
+	end
+	escapeAt = now + Stages.escapeSeconds(furthest, Config.Escape.Seconds, Config.Escape.PerRoom)
+	state:SetAttribute("Notice", if mode.Chase == 0 then "The Lantern Moth is warming up. Head for the ship when you like."
+		else "The ground is shaking. Get to the Lantern Moth!")
+
+	-- Wake the closest sleepers, but never one right beside somebody.
+	local sleepers = {}
+	for _, stiller in stillers do
+		if stiller.awake then continue end
+		local steps = Maze.distances(maze, cellAt(stiller.model.PrimaryPart.Position))
+		local nearest, best = nil, math.huge
+		for player in data do
+			if canBeHunted(player) and steps[cellAt(root(player).Position)] < best then
+				nearest, best = player, steps[cellAt(root(player).Position)]
+			end
+		end
+		if nearest and best >= 3 and best <= Config.GiveUpSteps then
+			table.insert(sleepers, { stiller = stiller, player = nearest, steps = best })
+		end
+	end
+	table.sort(sleepers, function(a, b) return a.steps < b.steps end)
+	for i = 1, math.min(mode.Chase, #sleepers) do
+		setAwake(sleepers[i].stiller, true, sleepers[i].player)
+	end
+end
+
+local function finish(won, reason)
 	endDistress()
+	escapeAt = nil
+	state:SetAttribute("Escape", 0)
 	local nextIndex, escapedPlanet = Stages.after(stageIndex, won)
-	local result = if not won then "The Stillers got everyone. Try that stage again."
+	local result = if not won then (reason or "The Stillers got everyone.") .. " Try that stage again."
 		elseif escapedPlanet then "You made it off the planet!"
 		else `Stage complete! Next: {Stages.List[nextIndex].name}`
 	stageIndex = nextIndex
@@ -1192,6 +1231,15 @@ RunService.Heartbeat:Connect(function(dt)
 	if free == 0 and not canStruggle then
 		finish(false)
 		return
+	end
+	if not escapeAt and #pickups == 0 and Stages.List[stageIndex].kind == "beacons" then startEscape(now) end
+	if escapeAt then
+		local left = math.ceil(escapeAt - now)
+		if left <= 0 and mode.Chase > 0 then
+			finish(false, "The Lantern Moth had to leave without you.")
+			return
+		end
+		state:SetAttribute("Escape", if left > 0 then left else -1)
 	end
 
 	for _, stiller in stillers do

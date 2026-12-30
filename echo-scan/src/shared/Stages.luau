@@ -19,6 +19,11 @@ function Stages.after(index, won)
 	return index + 1, false
 end
 
+-- How long the crew gets to reach the ship. steps is how many rooms away the furthest one is.
+function Stages.escapeSeconds(steps, least, perRoom)
+	return math.max(least, math.ceil(steps * perRoom))
+end
+
 function Stages.crewSize(chosen, max)
 	return math.clamp(chosen or max, 1, max)
 end

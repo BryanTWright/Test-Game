@@ -11,11 +11,11 @@ return {
 	DefaultMode = "Hybrid",
 	Modes = {
 		Explorer = { about = "No monsters. Explore and collect.", Stillers = 0, Decoys = 14,
-			StillerSpeed = 0, Blink = false, Battery = false, GrabTimeout = 60, Rays = 26, Chimes = 5, Cracks = 0 },
+			StillerSpeed = 0, Blink = false, Battery = false, GrabTimeout = 60, Rays = 26, Chimes = 5, Cracks = 0, Chase = 0 },
 		Hybrid = { about = "A few Stillers. Spooky but fair.", Stillers = 7, Decoys = 9,
-			StillerSpeed = 9, Blink = { 16, 26 }, Battery = true, GrabTimeout = 60, Rays = 18, Chimes = 5, Cracks = 0 },
+			StillerSpeed = 9, Blink = { 16, 26 }, Battery = true, GrabTimeout = 60, Rays = 18, Chimes = 5, Cracks = 0, Chase = 3 },
 		Scary = { about = "Many Stillers. Stay sharp!", Stillers = 14, Decoys = 8,
-			StillerSpeed = 11.5, Blink = { 10, 18 }, Battery = true, GrabTimeout = 45, Rays = 14, Chimes = 0, Cracks = 8 },
+			StillerSpeed = 11.5, Blink = { 10, 18 }, Battery = true, GrabTimeout = 45, Rays = 14, Chimes = 0, Cracks = 8, Chase = 6 },
 	},
 
 	GiveUpSteps = 9,       -- a Stiller sleeps again if everyone is this many rooms away
@@ -56,6 +56,13 @@ return {
 		After = { 40, 70 }, -- seconds into the round
 		MinSteps = 4,       -- at least this many rooms from every player
 		ShowSeconds = 9,    -- how long a radio line stays on screen
+	},
+
+	-- The final chase, after the last beacon. Chase, above, is how many Stillers wake.
+	-- With Chase = 0 there is no way to fail.
+	Escape = {
+		Seconds = 60, -- at least this long to reach the ship
+		PerRoom = 3,  -- or this long for every room the furthest player has to cross
 	},
 
 	-- Cracking floor patches (Cracks, above, is how many rooms have one)
