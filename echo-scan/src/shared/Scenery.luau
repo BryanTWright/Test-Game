@@ -44,6 +44,38 @@ local function rubble(folder, makePart, centre, rng)
 	end
 end
 
+local function clawMarks(folder, makePart, centre, rng)
+	-- 3 slanted claw marks on the floor
+	local clawColor = Color3.fromRGB(180, 180, 180)
+	for i = 1, 3 do
+		local angle = rng:NextNumber(0, math.pi * 2)
+		local offset = Vector3.new(rng:NextNumber(-5, 5), 0.1, rng:NextNumber(-5, 5))
+		local at = centre + offset
+		local length = rng:NextNumber(1, 2.5)
+		local width = rng:NextNumber(0.1, 0.2)
+		add(makePart, folder, Vector3.new(length, 0.1, width),
+			CFrame.new(at) * CFrame.Angles(math.rad(-90), 0, angle - math.pi / 2), clawColor, "claw")
+	end
+end
+
+local function footprints(folder, makePart, centre, rng)
+	-- A short trail of footprints
+	local footprintColor = Color3.fromRGB(160, 160, 160)
+	local angle = rng:NextNumber(0, math.pi * 2)
+	local direction = Vector3.new(math.cos(angle), 0, math.sin(angle))
+	local startOffset = rng:NextNumber(-3, 3)
+	local startPos = centre + Vector3.new(startOffset, 0.1, startOffset)
+	
+	for i = 1, rng:NextInteger(3, 5) do
+		local spacing = rng:NextNumber(1.5, 2.5)
+		local offset = startPos + direction * spacing * i
+		local rot = angle + rng:NextNumber(-0.2, 0.2)
+		local size = Vector3.new(rng:NextNumber(0.4, 0.6), 0.1, rng:NextNumber(0.2, 0.3))
+		add(makePart, folder, size,
+			CFrame.new(offset) * CFrame.Angles(math.rad(-90), rot, 0), footprintColor, "claw")
+	end
+end
+
 -- Called once for each room. zone is 1 to 4.
 function Scenery.decorate(folder, makePart, centre, height, zone, _index, rng)
 	if rng:NextNumber() < 0.25 then
@@ -55,6 +87,14 @@ function Scenery.decorate(folder, makePart, centre, height, zone, _index, rng)
 		hanging(folder, makePart, centre, height, IRON, "wall" .. zone, rng)
 	end
 	if rng:NextNumber() < 0.3 then rubble(folder, makePart, centre, rng) end
+	-- Claw marks and footprints appear in about 1 room in 8
+	if rng:NextNumber() < 0.125 then
+		if rng:NextNumber() > 0.5 then
+			clawMarks(folder, makePart, centre, rng)
+		else
+			footprints(folder, makePart, centre, rng)
+		end
+	end
 end
 
 return Scenery

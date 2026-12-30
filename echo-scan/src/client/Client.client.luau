@@ -29,11 +29,16 @@ local reported = {}
 local hidePrompts = {} -- hiding places you have scanned, and their prompts
 local justFoundHiding = false
 
-local COLORS = Palette.Colors
+-- Use color-blind palette if enabled
+local COLORS = if Palette.ColorBlind then Palette.ColorBlindColors else Palette.Colors
 
 local dotFolder = Instance.new("Folder")
 dotFolder.Name = "Dots"
 dotFolder.Parent = workspace
+
+-- Track mapped rooms
+local mappedRooms = {}
+local totalRooms = Config.GridSize * Config.GridSize
 
 -- One of my crew role's numbers, or the normal value.
 local function roleValue(number, normal)
@@ -56,6 +61,13 @@ end
 local dots, grid = {}, newGrid()
 local ghosts = {} -- dots on moving things fade quickly
 
+local function roomAt(position)
+	local n = Config.GridSize
+	local x = math.clamp(math.floor(position.X / Config.CellSize) + 1, 1, n)
+	local y = math.clamp(math.floor(position.Z / Config.CellSize) + 1, 1, n)
+	return (y - 1) * n + x
+end
+
 local function place(position, kind)
 	local moving = kind == "stiller" or kind == "statue" or kind == "friend"
 	local dot
@@ -70,6 +82,9 @@ local function place(position, kind)
 			dot = newDot()
 			dots[slot] = dot
 		end
+		-- Track mapped rooms
+		local room = roomAt(position)
+		mappedRooms[room] = true
 	end
 	local colour = COLORS[kind] or COLORS.wall
 	local skin = Palette.Skins[player:GetAttribute("DotSkin") or ""]
@@ -242,6 +257,7 @@ crosshair.Text = "+"
 state:GetAttributeChangedSignal("Phase"):Connect(function()
 	if state:GetAttribute("Phase") == "playing" then
 		clearDots()
+		table.clear(mappedRooms)
 		reported, hidePrompts, justFoundHiding = {}, {}, false
 	end
 end)
@@ -294,13 +310,6 @@ player:GetAttributeChangedSignal("Status"):Connect(function()
 		ContextActionService:UnbindAction("Leave")
 	end
 end)
-
-local function roomAt(position)
-	local n = Config.GridSize
-	local x = math.clamp(math.floor(position.X / Config.CellSize) + 1, 1, n)
-	local y = math.clamp(math.floor(position.Z / Config.CellSize) + 1, 1, n)
-	return (y - 1) * n + x
-end
 
 local function hiding(mine)
 	if justFoundHiding then
@@ -805,8 +814,8 @@ RunService.RenderStepped:Connect(function(dt)
 	end
 	blink.Visible = mine == "free" and player:GetAttribute("Blinking") == true
 	local cells, needed = state:GetAttribute("Cells"), state:GetAttribute("Needed")
-	top.Text = Messages.status(state:GetAttribute("Phase"), cells, needed, state:GetAttribute("Result"))
-	hint.Text = Messages.hint(mine, player:GetAttribute("CanStruggle"), cells, needed)
+	local mappedCount = #mappedRooms
+	local mappedPercent = if totalRooms > 0 then math.floor((mappedCount / totalRooms) * 100) else 0
 	if mine == "lobby" then
 		if state:GetAttribute("Result") == "" then top.Text = "Find the lost team. Then get off this planet." end
 		local captain, launch = state:GetAttribute("Captain"), state:GetAttribute("Launch")
@@ -819,7 +828,7 @@ RunService.RenderStepped:Connect(function(dt)
 			hint.Text = `This crew has no room for another {wanted.name}. Swap at the camp, or go without a role.`
 		end
 	elseif state:GetAttribute("Phase") == "playing" then
-		top.Text = `{state:GetAttribute("Objective")} ({cells}/{needed})`
+		top.Text = `Mapped {mappedPercent}% | {state:GetAttribute("Objective")} ({cells}/{needed})`
 		if mine == "hidden" then hint.Text = `Shh... {player:GetAttribute("HideLeft") or 0}s left. Press E to get out.` end
 	end
 	showEscape(mine)

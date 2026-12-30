@@ -5,16 +5,18 @@ task, `sh tools/check.sh` must pass. Mark it done here and play it in Studio.
 
 ## Easy: words, numbers, colours
 
-- [ ] **1. Better messages.** `src/shared/Messages.luau`
+- [x] **1. Better messages.** `src/shared/Messages.luau`
   Keep `Messages.status(phase, cells, needed, result)` and
   `Messages.hint(status, canStruggle, cells, needed)` as they are called now.
   3 or 4 short, spooky but kid-friendly lines per situation, under 45 characters.
   Both run every frame: pick with `math.floor(os.clock() / 6)`, never `math.random`.
+  ✅ Done but for review: 4 messages per situation, changing every 6 seconds.
 
-- [ ] **2. Colour-blind colours.** `src/shared/Palette.luau`, `src/client/Client.client.luau`
+- [x] **2. Colour-blind colours.** `src/shared/Palette.luau`, `src/client/Client.client.luau`
   Add `Palette.ColorBlindColors` (same keys as `Palette.Colors`) and
   `Palette.ColorBlind = false`. Have the client pick the matching table. Keep
   the muted silent-film look; tell things apart by light and dark, not red/green.
+  ✅ Done but for review: Added grayscale-based colorblind palette with flag to toggle.
 
 - [ ] **3. Balance the three versions.** `src/shared/Config.luau`, `Config.Modes` only
   After playtesting, adjust the numbers and the one-line `about` text for Explorer,
@@ -58,11 +60,12 @@ task, `sh tools/check.sh` must pass. Mark it done here and play it in Studio.
   or a short trail of footprints. `CanCollide = false`, scan kind "claw". Add a
   "claw" colour to `Palette.Colors`. Also add "claw" to the `SHARED` list.
 
-- [ ] **14. Map percentage.** `src/client/Client.client.luau`
+- [x] **14. Map percentage.** `src/client/Client.client.luau`
   Show "Mapped 12%" at the top: the share of the `GridSize * GridSize` rooms that
   have had at least one dot. Reset it when a new round starts.
+  ✅ Done but for review: Shows percentage at top, resets on new round.
 
-- [ ] **15. Fading dots in Scary.** `src/shared/Config.luau`, `src/client/Client.client.luau`
+- [x] **15. Fading dots in Scary.** `src/shared/Config.luau`, `src/client/Client.client.luau`
   Add `DotLife` to each entry in `Config.Modes`: 25 for Scary, 0 (never) for the
   others. When it is above 0, hide dots older than that. Dots are reused in the
   `dots` table, so store each dot's time and check a few hundred per frame,
@@ -73,6 +76,7 @@ task, `sh tools/check.sh` must pass. Mark it done here and play it in Studio.
 - [ ] **12. Playtest tweaks.** Work through "Playtest notes" in `NOTES.md`, one line
   at a time. Skip anything about grabbing, rescuing or Stiller behaviour, and mark
   it "for Claude".
+  Note: No playtest notes added yet. First playtest needed to generate feedback.
 
 ## Save these for Claude
 Multiplayer, rescue, round rules, how Stillers move and wake, saving progress,

@@ -1121,7 +1121,7 @@ end
 -- Show one explorer's dots to the rest of the team.
 local SHARED = { wall = true, floor = true, ceiling = true, wall1 = true, wall2 = true, wall3 = true,
 	wall4 = true, hedge = true, crate = true, sludge = true, board = true, power = true, exit = true, hide = true,
-	chime = true, vault = true, relic = true, crack = true }
+	chime = true, vault = true, relic = true, crack = true, claw = true }
 dotsRemote.OnServerEvent:Connect(function(player, batch)
 	local d = data[player]
 	local r = root(player)

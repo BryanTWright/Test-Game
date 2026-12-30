@@ -11,10 +11,23 @@ local Palette = {
 		power = rgb(238, 212, 150), exit = rgb(178, 222, 188), friend = rgb(214, 178, 130),
 		hide = rgb(176, 136, 206),
 		chime = rgb(120, 206, 196), vault = rgb(96, 150, 214), relic = rgb(250, 226, 140),
-		crack = rgb(206, 128, 96),
+		crack = rgb(206, 128, 96), claw = rgb(180, 180, 180),
+	},
+	-- Color-blind friendly palette: same keys as Colors, but using light/dark contrast instead of red/green
+	ColorBlindColors = {
+		wall = rgb(118, 118, 118), floor = rgb(76, 76, 76), ceiling = rgb(66, 66, 66),
+		wall1 = rgb(135, 135, 135), wall2 = rgb(100, 100, 100), wall3 = rgb(80, 80, 80), wall4 = rgb(150, 150, 150),
+		hedge = rgb(90, 90, 90), crate = rgb(155, 155, 155), sludge = rgb(130, 130, 130), board = rgb(175, 175, 175),
+		stiller = rgb(235, 235, 235), statue = rgb(175, 175, 175),
+		power = rgb(245, 245, 200), exit = rgb(200, 240, 200), friend = rgb(220, 200, 160),
+		hide = rgb(200, 160, 200),
+		chime = rgb(140, 220, 210), vault = rgb(110, 160, 220), relic = rgb(255, 235, 180),
+		crack = rgb(220, 150, 120), claw = rgb(200, 200, 200),
 	},
 	-- Kinds that keep their own colour whatever dot colour you wear, so you can spot them.
 	Fixed = { power = true, exit = true, hide = true, chime = true, vault = true, relic = true, crack = true },
+	-- Color-blind mode disabled by default
+	ColorBlind = false,
 	Film = {
 		Saturation = -0.7,
 		Contrast = 0.22,
