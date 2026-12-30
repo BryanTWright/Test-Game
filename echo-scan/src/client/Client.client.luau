@@ -686,6 +686,39 @@ player:GetAttributeChangedSignal("Own_founder"):Connect(function()
 	end
 end)
 
+-- A strip above the objective: one mark for each objective, then one for the gate or ship.
+local progressLine = Instance.new("Frame")
+progressLine.AnchorPoint = Vector2.new(0.5, 0)
+progressLine.Position = UDim2.fromScale(0.5, 0.055)
+progressLine.Size = UDim2.new(0.3, 0, 0, 6)
+progressLine.BackgroundTransparency = 1
+progressLine.Visible = false
+progressLine.Parent = gui
+local progressMarks = {}
+local MARK_OFF, MARK_DONE, MARK_EXIT = Color3.fromRGB(45, 50, 62), Color3.fromRGB(236, 200, 130), Color3.fromRGB(178, 222, 188)
+local function showProgress(mine)
+	progressLine.Visible = state:GetAttribute("Phase") == "playing" and mine ~= "lobby"
+	if not progressLine.Visible then return end
+	local cells, needed = state:GetAttribute("Cells") or 0, state:GetAttribute("Needed") or 0
+	local total = needed + 1
+	if #progressMarks ~= total then
+		for _, mark in progressMarks do mark:Destroy() end
+		progressMarks = {}
+		for i = 1, total do
+			local mark = Instance.new("Frame")
+			mark.Position = UDim2.new((i - 1) / total, 2, 0, 0)
+			mark.Size = UDim2.new(1 / total, -4, 1, 0)
+			mark.BorderSizePixel = 0
+			mark.Parent = progressLine
+			progressMarks[i] = mark
+		end
+	end
+	for i, mark in progressMarks do
+		mark.BackgroundColor3 = if i == total then (if cells >= needed then MARK_EXIT else MARK_OFF)
+			elseif i <= cells then MARK_DONE else MARK_OFF
+	end
+end
+
 local sendTimer = 0
 RunService.RenderStepped:Connect(function(dt)
 	local mine = player:GetAttribute("Status")
@@ -729,6 +762,7 @@ RunService.RenderStepped:Connect(function(dt)
 	body(mine, os.clock())
 	showPicker(mine)
 	showRoster(mine)
+	showProgress(mine)
 	if mine == "lobby" then
 		local launch = state:GetAttribute("Launch")
 		zoneLabel.Text = if launch > 0 then `Lift off in {launch}...`
