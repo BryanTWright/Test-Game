@@ -48,7 +48,11 @@ return {
 	StruggleTaps = 12,     -- solo only, once per round
 	BlinkLength = 0.4,
 	Intermission = 15,     -- time to pick a version
-	MaxDots = 5000,
+	-- Scanner dots. A spot that already has one is skipped, so rooms stay painted.
+	MaxDots = 12000,       -- then the oldest dot moves
+	DotSpacing = 0.7,      -- studs between dots
+	PhoneDots = 5000,      -- phones and tablets keep fewer, a little further apart
+	PhoneDotSpacing = 0.9,
 	ScanRange = 70,
 
 	-- Distress calls: a lost explorer asks for help, once in a round

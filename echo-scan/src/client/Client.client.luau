@@ -2,12 +2,14 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ContextActionService = game:GetService("ContextActionService")
+local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Messages = require(ReplicatedStorage.Shared.Messages)
 local Layout = require(ReplicatedStorage.Shared.Layout)
 local Palette = require(ReplicatedStorage.Shared.Palette)
 local Roles = require(ReplicatedStorage.Shared.Roles)
+local DotGrid = require(ReplicatedStorage.Shared.DotGrid)
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -46,7 +48,11 @@ local function newDot()
 	return p
 end
 
-local dots, nextDot = {}, 1
+local phone = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+local function newGrid()
+	return DotGrid.new(if phone then Config.PhoneDotSpacing else Config.DotSpacing, if phone then Config.PhoneDots else Config.MaxDots)
+end
+local dots, grid = {}, newGrid()
 local ghosts = {} -- dots on moving things fade quickly
 
 local function place(position, kind)
@@ -56,12 +62,13 @@ local function place(position, kind)
 		dot = newDot()
 		table.insert(ghosts, { dot = dot, expires = os.clock() + (if kind == "statue" then 4 else 1.2) })
 	else
-		dot = dots[nextDot]
+		local slot = DotGrid.claim(grid, position.X, position.Y, position.Z, kind or "wall")
+		if not slot then return end -- already painted
+		dot = dots[slot]
 		if not dot then
 			dot = newDot()
-			dots[nextDot] = dot
+			dots[slot] = dot
 		end
-		nextDot = nextDot % Config.MaxDots + 1
 	end
 	local colour = COLORS[kind] or COLORS.wall
 	local skin = Palette.Skins[player:GetAttribute("DotSkin") or ""]
@@ -72,7 +79,7 @@ end
 
 local function clearDots()
 	dotFolder:ClearAllChildren()
-	dots, nextDot, ghosts = {}, 1, {}
+	dots, grid, ghosts = {}, newGrid(), {}
 end
 
 -- The scanner you hold: our own design, built from glowing blocks.
