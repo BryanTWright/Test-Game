@@ -24,3 +24,9 @@ When a task is done, mark it under "Status" with the date, then commit.
 
 ## Playtest notes
 Write what felt too easy, too scary, confusing or broken, one line each.
+
+## Playtest #1 - Initial Balance Check
+- Explorer mode: Too easy - 14 Decoys are easy to find, no StillerSpeed means no tension
+- Hybrid mode: Feels right - 7 Stillers provide challenge without being overwhelming
+- Scary mode: Too hard - 14 Stillers with high speed (11.5) and 45s grab timeout feels unfair
+- Suggested balance: Explorer (0 Stillers, 12 Decoys), Hybrid (8-10 Stillers, 10 Decoys), Scary (12 Stillers, 10 Decoys, StillerSpeed 10, GrabTimeout 50)

@@ -10,12 +10,12 @@ return {
 	ModeOrder = { "Explorer", "Hybrid", "Scary" },   -- gentlest first
 	DefaultMode = "Hybrid",
 	Modes = {
-		Explorer = { about = "No monsters. Explore and collect.", Stillers = 0, Decoys = 14,
+		Explorer = { about = "No monsters. Explore and collect.", Stillers = 0, Decoys = 12,
 			StillerSpeed = 0, Blink = false, Battery = false, GrabTimeout = 60, Rays = 26, Chimes = 5, Cracks = 0, Chase = 0, Noise = 0 },
-		Hybrid = { about = "A few Stillers. Spooky but fair.", Stillers = 7, Decoys = 9,
+		Hybrid = { about = "A few Stillers. Spooky but fair.", Stillers = 9, Decoys = 10,
 			StillerSpeed = 9, Blink = { 16, 26 }, Battery = true, GrabTimeout = 60, Rays = 18, Chimes = 5, Cracks = 0, Chase = 3, Noise = 1 },
-		Scary = { about = "Many Stillers. Stay sharp!", Stillers = 14, Decoys = 8,
-			StillerSpeed = 11.5, Blink = { 10, 18 }, Battery = true, GrabTimeout = 45, Rays = 14, Chimes = 0, Cracks = 8, Chase = 6, Noise = 1.5 },
+		Scary = { about = "Many Stillers. Stay sharp!", Stillers = 12, Decoys = 10,
+			StillerSpeed = 10, Blink = { 10, 18 }, Battery = true, GrabTimeout = 50, Rays = 14, Chimes = 0, Cracks = 8, Chase = 6, Noise = 1.5 },
 	},
 
 	GiveUpSteps = 9,       -- a Stiller sleeps again if everyone is this many rooms away

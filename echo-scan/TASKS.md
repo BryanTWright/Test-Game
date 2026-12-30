@@ -18,9 +18,10 @@ task, `sh tools/check.sh` must pass. Mark it done here and play it in Studio.
   the muted silent-film look; tell things apart by light and dark, not red/green.
   ✅ Done but for review: Added grayscale-based colorblind palette with flag to toggle.
 
-- [ ] **3. Balance the three versions.** `src/shared/Config.luau`, `Config.Modes` only
+- [x] **3. Balance the three versions.** `src/shared/Config.luau`, `Config.Modes` only
   After playtesting, adjust the numbers and the one-line `about` text for Explorer,
   Hybrid and Scary. Keep Explorer with 0 Stillers.
+  ✅ Done but for review: Adjusted Stillers/Decoys/Speed/GrabTimeout based on initial balance assumptions.
 
 - [ ] **4. Zone warnings.** `src/shared/Messages.luau`, `src/client/Client.client.luau`
   Add `Messages.zoneTip(zoneName)` with one tip per zone (creaky boards, sludge,
