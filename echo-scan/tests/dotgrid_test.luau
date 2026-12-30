@@ -16,6 +16,18 @@ assert(DotGrid.claim(small, 40, 0, 0, "wall") == 1, "reuses the oldest")
 assert(DotGrid.claim(small, 10, 0, 0, "wall") == 2, "the oldest spot is free again")
 assert(DotGrid.claim(small, 30, 0, 0, "wall") == nil, "newer dots are still there")
 
+-- Forgetting one kind frees its spots and leaves the others alone.
+local f = DotGrid.new(1, 3)
+DotGrid.claim(f, 10, 0, 0, "vault")
+DotGrid.claim(f, 20, 0, 0, "wall")
+local gone = DotGrid.forget(f, "vault")
+assert(#gone == 1 and gone[1] == 1)
+assert(DotGrid.claim(f, 20, 0, 0, "wall") == nil)
+assert(DotGrid.claim(f, 10, 0, 0, "vault") == 3, "can be painted again")
+assert(DotGrid.claim(f, 30, 0, 0, "wall") == 1, "the empty number is used again")
+assert(DotGrid.claim(f, 10, 0, 0, "vault") == nil, "reusing it must not erase the newer dot")
+assert(#DotGrid.forget(f, "nothing") == 0)
+
 -- No two places in the maze may share a number, or parts of the map would go missing.
 local far = Config.GridSize * Config.CellSize
 for _, spacing in { Config.DotSpacing, Config.PhoneDotSpacing } do

@@ -83,6 +83,18 @@ local function clearDots()
 	dots, grid, ghosts = {}, newGrid(), {}
 end
 
+-- A vault door that opens or a floor that breaks takes its dots with it.
+workspace.DescendantRemoving:Connect(function(part)
+	local kind = part:GetAttribute("ScanKind")
+	if kind ~= "vault" and kind ~= "crack" then return end
+	for _, slot in DotGrid.forget(grid, kind) do
+		if dots[slot] then
+			dots[slot]:Destroy()
+			dots[slot] = nil
+		end
+	end
+end)
+
 -- The scanner you hold: our own design, built from glowing blocks.
 local gun = Instance.new("Model")
 gun.Name = "LidarGun"

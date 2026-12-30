@@ -36,4 +36,16 @@ function DotGrid.claim(grid, x, y, z, kind)
 	return slot
 end
 
+-- Forgets every dot of one kind, for when the thing it painted is gone.
+-- Returns their numbers, so the caller can remove them.
+function DotGrid.forget(grid, kind)
+	local out = {}
+	for _, slot in grid.cells[kind] or {} do
+		table.insert(out, slot)
+		grid.slots[slot] = { cells = {}, key = 0 }
+	end
+	grid.cells[kind] = nil
+	return out
+end
+
 return DotGrid
