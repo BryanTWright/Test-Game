@@ -41,6 +41,8 @@ return {
 		Footstep = { id = "rbxasset://sounds/action_footsteps_plastic.mp3", speed = 1 },
 		Breath = { id = "rbxasset://sounds/action_falling.ogg", speed = 0.6 },
 		StoneDrag = { id = "rbxasset://sounds/action_footsteps_plastic.mp3", speed = 0.35 },
+		-- A low moaning wind until the real music is uploaded: see README.md, "Music".
+		Music = { id = "rbxasset://sounds/action_falling.ogg", speed = 0.18 },
 	},
 	GrabRange = 4,
 	RescueHold = 3,        -- seconds a teammate holds the prompt

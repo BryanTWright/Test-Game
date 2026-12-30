@@ -166,4 +166,5 @@ def write(name, mesh):
 
 write("ShroudRest", sculpt("rest", 0.82))
 write("ShroudAwake", sculpt("awake", 0.82))
+write("ShroudStill", sculpt("rest", 0.65)) # light copies, shown when a scan lights one
 write("ShroudLobby", sculpt("awake", 0.65)) # fewer triangles: the lobby one is built from real parts

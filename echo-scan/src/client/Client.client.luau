@@ -11,9 +11,11 @@ local Palette = require(ReplicatedStorage.Shared.Palette)
 local Roles = require(ReplicatedStorage.Shared.Roles)
 local DotGrid = require(ReplicatedStorage.Shared.DotGrid)
 local SculptRay = require(ReplicatedStorage.Shared.SculptRay)
+local Reveal = require(ReplicatedStorage.Shared.Reveal)
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
+local reveal = Reveal.new(camera)
 local state = ReplicatedStorage:WaitForChild("State")
 local lookRemote = ReplicatedStorage:WaitForChild("Look")
 local struggleRemote = ReplicatedStorage:WaitForChild("Struggle")
@@ -95,11 +97,19 @@ local function place(position, kind, tone)
 	local skin = Palette.Skins[player:GetAttribute("DotSkin") or ""]
 	if skin and not moving and not Palette.Fixed[kind or "wall"] then colour = colour:Lerp(skin, 0.7) end
 	dot.Color = Palette.shade(colour, kind or "wall", position)
+	-- Depth: what is close is drawn brighter and finer, what is far is dim and grainy.
+	local away = (position - camera.CFrame.Position).Magnitude
+	if not moving then
+		dot.Color = Color3.new():Lerp(dot.Color, math.clamp(1.15 - away / 90, 0.4, 1))
+		local size = math.clamp(0.1 + away * 0.002, 0.1, 0.2)
+		if kind == "art" or Palette.Fixed[kind] then size += 0.03 end -- things worth finding
+		dot.Size = Vector3.new(size, size, size)
+	end
 	if tone then
 		local c = dot.Color
 		dot.Color = if tone == "eye" then Color3.fromRGB(255, 244, 180)
 			else Color3.new(math.min(c.R * tone, 1), math.min(c.G * tone, 1), math.min(c.B * tone, 1))
-		dot.Size = if tone == "eye" then Vector3.new(0.13, 0.13, 0.13) else Vector3.new(0.08, 0.08, 0.08)
+		dot.Size = if tone == "eye" then Vector3.new(0.13, 0.13, 0.13) else Vector3.new(0.11, 0.11, 0.11)
 	end
 	dot.Position = position
 end
@@ -272,6 +282,7 @@ ContextActionService:BindAction("Sweep", function(_, inputState)
 		if uses then battery -= Config.SweepCost end
 		scanRemote:FireServer("sweep")
 		for _ = 1, 450 do ray(math.rad(55)) end
+		reveal.flash()
 	end
 end, true, Enum.KeyCode.Q, Enum.KeyCode.ButtonL2)
 ContextActionService:SetTitle("Sweep", "Sweep")
@@ -408,6 +419,13 @@ player:GetAttributeChangedSignal("Role"):Connect(function()
 	shout(if role then `{role.name} chosen` else "No role", 2)
 end)
 
+-- Made here, above the code that turns it up and down.
+local music = Instance.new("Sound")
+music.Name, music.Looped, music.Volume = "Music", true, 0.2
+music.SoundId, music.PlaybackSpeed = Config.Sounds.Music.id, Config.Sounds.Music.speed
+music.Parent = game:GetService("SoundService") -- so it survives respawning
+music:Play()
+
 local function closestAwake(position)
 	local best = math.huge
 	local folder = workspace:FindFirstChild("Creatures")
@@ -444,6 +462,9 @@ local function suspense(mine)
 		thump:Play()
 	end
 	alert.Visible = os.clock() < alertUntil
+	-- The music swells and quickens as an awake monster closes in.
+	music.Volume = if mine == "lobby" then 0.2 else 0.45 + 0.45 * near
+	music.PlaybackSpeed = Config.Sounds.Music.speed * (1 + 0.12 * near)
 end
 
 -- Lobby: pick which version to play.
@@ -755,6 +776,9 @@ film.Saturation = Palette.Film.Saturation
 film.Contrast = Palette.Film.Contrast
 film.TintColor = Palette.Film.Tint
 film.Parent = game:GetService("Lighting")
+local glow = Instance.new("BloomEffect")
+glow.Intensity, glow.Size, glow.Threshold = 0.7, 18, 0.8
+glow.Parent = game:GetService("Lighting")
 
 -- Store items that change the scanner.
 player:GetAttributeChangedSignal("Refill"):Connect(function() battery = 1 end)
@@ -834,6 +858,7 @@ RunService.RenderStepped:Connect(function(dt)
 	holdGun(mine ~= "lobby" and mine ~= "hidden", scanning and mine == "free")
 	scanner(mine, dt)
 	local active = scanning and mine ~= "lobby" and mine ~= "hidden" and (battery > 0 or not Config.Modes[state:GetAttribute("Mode")].Battery)
+	reveal.step(dt, active, mine ~= "lobby" and mine ~= "hidden")
 	showNoise(mine, active)
 	if active then
 		for _ = 1, Config.Modes[state:GetAttribute("Mode")].Rays do ray(math.rad(14)) end

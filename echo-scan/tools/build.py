@@ -22,6 +22,9 @@ def script(parent, cls, name, path):
 place = ET.Element("roblox", version="4")
 workspace = item(place, "Workspace", "Workspace")
 ET.SubElement(workspace.find("Properties"), "bool", name="StreamingEnabled").text = "false"
+lighting = item(place, "Lighting", "Lighting")
+# Future lighting, so the scanner's lamp casts proper shadows and picks out stone.
+ET.SubElement(lighting.find("Properties"), "token", name="Technology").text = "4"
 shared = item(item(place, "ReplicatedStorage", "ReplicatedStorage"), "Folder", "Shared")
 for path in sorted((src / "shared").glob("*.luau")):
     script(shared, "ModuleScript", path.stem, path)

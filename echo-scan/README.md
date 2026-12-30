@@ -76,6 +76,18 @@ and then has to get off it again.
    the last beacon you have at least 60 seconds, or longer if you are far away. In
    Explorer the ship waits for you.
 
+While you scan, the lamp in your scanner lights the real stone, wood and metal around you,
+then it dies away and only the dots are left.
+
+Anything monster-shaped glows **red** when your scan finds it.
+
+## Music
+`assets/dark-maze.wav` is the game's own tune, made by `tools/make_music.py`. Roblox only
+plays sounds that have been uploaded to it, so until then you hear a low wind. To use the
+tune: in Studio open **Window > Asset Manager**, choose **Bulk Import**, pick the file,
+then right-click it, **Copy ID to Clipboard**, and put it in `src/shared/Config.luau`:
+`Music = { id = "rbxassetid://YOUR_NUMBER", speed = 1 },`
+
 An arrow at the top of the screen points toward the next thing to find. It points straight
 there, so you still have to work out the way round the walls. It also says about how many
 rooms away it is, and once everything is done the gate glows green.

@@ -7,7 +7,7 @@ local Palette = {
 		wall = rgb(105, 125, 135), floor = rgb(70, 78, 82), ceiling = rgb(58, 62, 72),
 		wall1 = rgb(110, 132, 145), wall2 = rgb(112, 128, 108), wall3 = rgb(92, 112, 140), wall4 = rgb(132, 120, 132),
 		hedge = rgb(84, 100, 82), crate = rgb(140, 122, 96), sludge = rgb(122, 124, 86), board = rgb(160, 142, 112),
-		stiller = rgb(225, 238, 245), statue = rgb(168, 158, 136),
+		stiller = rgb(255, 25, 15), statue = rgb(225, 30, 20), -- monsters glow red
 		power = rgb(238, 212, 150), exit = rgb(178, 222, 188), friend = rgb(214, 178, 130),
 		hide = rgb(176, 136, 206),
 		chime = rgb(120, 206, 196), vault = rgb(96, 150, 214), relic = rgb(250, 226, 140),
@@ -17,7 +17,7 @@ local Palette = {
 	-- Kinds that keep their own colour whatever dot colour you wear, so you can spot them.
 	Fixed = { power = true, exit = true, hide = true, chime = true, vault = true, relic = true, crack = true, art = true },
 	Film = {
-		Saturation = -0.7,
+		Saturation = -0.5, -- not lower, or the red monsters turn brown
 		Contrast = 0.22,
 		Tint = rgb(232, 224, 205),
 		Flicker = 0.025, -- keep small: strong flicker is uncomfortable
