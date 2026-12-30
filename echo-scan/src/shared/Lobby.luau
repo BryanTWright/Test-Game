@@ -16,7 +16,7 @@ Lobby.Camp = Vector3.new(34, 0, 0)   -- the training camp
 -- In the same order as StillerModel.Kinds.
 Lobby.MonsterTips = {
 	"HOLLOW\nKeep looking at it and it cannot move.",
-	"PROWLER\nCreaky boards wake it. Walk around them.",
+	"PROWLER\nWatch it too. Creaky boards wake it.",
 }
 
 function Lobby.build(folder, makePart, origin)
