@@ -83,7 +83,7 @@ Shift, C, B, T, F, H and J.
   show as "???". This play session only, no saving.
 - [ ] **B39** C: on phones, make the Run and Scan buttons larger and easy to reach
   with the right thumb. They must not cover each other or the jump button.
-- [ ] **B40** New `src/shared/Roles.luau`: names, one-line descriptions and numbers
+- [x] **B40** New `src/shared/Roles.luau`: names, one-line descriptions and numbers
   for three roles, with a test added to `tools/check.sh`. Data only, nothing uses it yet.
   - Medic: rescues a teammate in 2 seconds instead of 3.
   - Scout: scans 25% further.

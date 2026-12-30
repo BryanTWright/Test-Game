@@ -5,6 +5,7 @@ set -e
 luau tests/maze_test.luau
 luau tests/layout_test.luau
 luau tests/stamina_test.luau
+luau tests/roles_test.luau
 luau tests/stages_test.luau
 luau tests/shop_test.luau
 for f in src/*/*.luau; do luau-compile --null "$f" >/dev/null || { echo "FAILED: $f"; exit 1; }; done
