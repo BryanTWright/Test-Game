@@ -100,7 +100,7 @@ Keep the paths, the spawn and the ship's open side clear. L = `src/shared/Lobby.
   stall's path, with two lamps and a sign. Add `Lobby.Camp = Vector3.new(34, 0, 0)`.
 - [x] **B42** L: a short practice course beside the camp: hurdles, low walls and
   stepping blocks, all at most 3 tall. Looks and jumping only, no timer or prizes.
-- [ ] **B43** L: three role tables at the camp, one each for Medic, Scout and
+- [x] **B43** L: three role tables at the camp, one each for Medic, Scout and
   Engineer, with a sign reading its name and description from `Roles`. Needs B40.
   Nothing to press yet; H11 makes them work.
 - [x] **B44** L: a sign by each monster on show with its name (Hollow, Prowler) and

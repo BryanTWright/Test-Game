@@ -1,5 +1,7 @@
 -- The expedition camp: spawn in the middle, supply stall to the west, the
 -- training camp to the east, the Lantern Moth to the north, and our two monsters on display to the south.
+local Roles = require(script.Parent.Roles)
+
 local Lobby = {}
 
 local STONE = Color3.fromRGB(72, 74, 70)
@@ -108,6 +110,13 @@ function Lobby.build(folder, makePart, origin)
 	end
 	local canopy = add(Vector3.new(12, 0.4, 22), camp + Vector3.new(9, 9.7, 0), CLOTH, Enum.Material.Fabric)
 	sign(canopy, "TRAINING CAMP", 3)
+
+	-- One table for each crew role. Nothing to press yet.
+	for i, role in Roles.List do
+		local stand = add(Vector3.new(3, 2.6, 3), camp + Vector3.new(9, 1.8, (i - 2) * 7), WOOD, Enum.Material.WoodPlanks)
+		-- Sized in studs, so neighbouring signs never overlap.
+		sign(stand, `{role.name:upper()}\n{role.about}`, 3.4, UDim2.fromScale(6.4, 1.9))
+	end
 
 	-- Practice course north of the camp, in the shapes you meet in the maze.
 	-- Nothing is over 3 tall, so every piece can be jumped.
