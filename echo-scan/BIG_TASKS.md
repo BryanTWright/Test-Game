@@ -114,6 +114,12 @@ Keep the paths, the spawn and the ship's open side clear. L = `src/shared/Lobby.
   Discoveries and Controls, so phone players do not need N or H. Needs B18 and B38.
   No red badges, timers or offers.
 
+## Progress line
+- [ ] **B48** C: a thin line under the objective showing how far the crew has got: one
+  mark for each objective (`Cells` out of `Needed`), then a mark for the gate, or the
+  ship in Lift Off. Marks fill in as they are done. Show it only while playing. It
+  must not show where anything is. Fit it on a phone, clear of the zone name.
+
 ## Harder jobs: draft them, Claude cleans up
 
 These are big. A rough, working first draft is the goal.
@@ -135,7 +141,9 @@ write a short "what works, what doesn't" note in the commit message.
 - [ ] **H2 landing.** The Moth stands in a large start room on the planet, and in
   Lift Off the crew finishes by walking back aboard instead of through a gate.
 - [ ] **H3 escape.** After the last beacon, a 60 second countdown: more Stillers
-  wake and the crew must reach the ship in time.
+  wake and the crew must reach the ship in time. This is the big finale, so build
+  up to it: a rumble, a warning, then the chase. In Explorer there are no Stillers
+  and no way to fail: just a gentle countdown to lift off.
 - [ ] **H4 carry.** In stage 2, a freed explorer follows the rescuer to the gate and
   counts only when they arrive.
 - [ ] **H5 team-tasks.** Two-person jobs: two levers pulled within 3 seconds open a
@@ -157,6 +165,23 @@ write a short "what works, what doesn't" note in the commit message.
 - [ ] **H12 scan-practice.** A small, fully dark tent at the training camp where one
   player at a time can try the scanner on a harmless statue. The scanner is off in
   the lobby today, so turn it on only inside the tent. Nothing in it can grab.
+- [ ] **H13 distress-calls.** Once in a round, a lost explorer calls on the radio:
+  a short line of text with their name and rough direction ("north, past the
+  hedges"). Going to help is always optional, and ignoring it costs nothing. Free
+  them the same way as in stage 2 and the whole crew gets full scanner batteries.
+  In Explorer they tell a short story from the journal instead. Use stages 1 and 3
+  only. Original names, and nobody is hurt or scared for real. The server picks the
+  room and checks the rescue. It must not count towards `Needed`.
+- [ ] **H14 echo-chimes.** Five stone chimes hidden in the maze, with their own dot
+  colour. Ringing all five (hold E) opens a sealed vault room with something new to
+  discover (B37). Explorer: no danger. Hybrid: each chime wakes nearby Stillers, the
+  same way a beacon does. Not in Scary. The round can be won without it, and the
+  vault must never cut off part of the maze.
+- [ ] **H15 cracking-floor.** Scary only: a few floor patches with their own dot
+  colour that creak, then crack, if someone stands on them for 3 seconds. The player
+  drops into a shallow hole and climbs out slowly, and the noise wakes nearby
+  Stillers. Nobody is hurt. Never in the start room, the exit room, by a hiding place
+  or under an objective. Numbers in `Config`.
 
 ## For Claude: the scanner sled
 
@@ -187,6 +212,12 @@ dots for the whole crew, but they are loud.
   colour. Any crew member can carry one back. The round can be won without the sled.
 - [ ] **S6 playtest.** Try all three versions, alone and with 2 or more players.
   Write what felt too easy, too loud or too slow in `NOTES.md`.
+- [ ] **S7 crew-upgrades.** After S6. Spare parts lie around the maze and belong to the
+  whole crew. Anyone can add them at the sled to unlock an upgrade for that round:
+  a longer battery, a wider scan or a quieter engine. Everyone sees the total and who
+  chipped in. Explorer and Hybrid only. Parts are found, never sold.
 
 The store may sell sled colours. It must never sell scans, battery, parts or speed
 for the sled. No countdown offers and no offers on screen in the maze.
+
+**Rescues are always free.** Never sell a rescue, a revive or a way out of a grab.
