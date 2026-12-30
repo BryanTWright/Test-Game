@@ -9,6 +9,7 @@ local Palette = {
 		hedge = rgb(84, 100, 82), crate = rgb(140, 122, 96), sludge = rgb(122, 124, 86), board = rgb(160, 142, 112),
 		stiller = rgb(225, 238, 245), statue = rgb(168, 158, 136),
 		power = rgb(238, 212, 150), exit = rgb(178, 222, 188), friend = rgb(214, 178, 130),
+		hide = rgb(176, 136, 206),
 	},
 	Film = {
 		Saturation = -0.7,
