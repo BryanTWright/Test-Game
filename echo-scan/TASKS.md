@@ -20,7 +20,7 @@ task, `sh tools/check.sh` must pass. Mark it done here and play it in Studio.
   After playtesting, adjust the numbers and the one-line `about` text for Explorer,
   Hybrid and Scary. Keep Explorer with 0 Stillers.
 
-- [ ] **4. Zone warnings.** `src/shared/Messages.luau`, `src/client/Client.client.luau`
+- [x] **4. Zone warnings.** `src/shared/Messages.luau`, `src/client/Client.client.luau`
   Add `Messages.zoneTip(zoneName)` with one tip per zone (creaky boards, sludge,
   beams, pillars). Show it for 4 seconds when the player enters a new zone.
 

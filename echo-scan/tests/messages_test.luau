@@ -11,4 +11,9 @@ for name, lines in Messages.Lines do
 	end
 end
 assert(Messages.hint("grabbed", false, 0, 4) ~= "" and Messages.status("playing", 1, 4, "") == "Power cells 1/4")
+local Layout = require("../src/shared/Layout")
+for _, zone in Layout.Zones do
+	local tip = Messages.ZoneTips[zone]
+	assert(tip and utf8.len(tip) <= 45, zone)
+end
 print("messages tests passed")

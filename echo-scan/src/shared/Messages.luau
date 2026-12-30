@@ -10,6 +10,14 @@ Messages.Lines = {
 	exit = { "Find the green exit.", "All done! Head for the green glow.", "Run for the gate, and don't look back." },
 }
 
+-- What to watch for in each area (Layout.Zones). Keep these true to Main's decorate.
+Messages.ZoneTips = {
+	["The Gallery"] = "Rubble and low walls. Press Space to jump.",
+	["The Overgrowth"] = "Creaky boards are loud. Step around them.",
+	["The Flooded Vault"] = "Sludge slows you down. Go round the pools.",
+	["The Workshop"] = "Stepping blocks here. Try climbing them.",
+}
+
 -- Changes every 6 seconds. Not random: these are asked for every frame.
 local function pick(lines)
 	return lines[math.floor(os.clock() / 6) % #lines + 1]

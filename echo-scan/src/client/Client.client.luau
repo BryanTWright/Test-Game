@@ -29,6 +29,7 @@ local scanRemote = ReplicatedStorage:WaitForChild("Scanning")
 local outgoing, sendDots = {}, 0 -- dots waiting to be shared with the team
 local battery = 1
 local reported = {}
+local toured = {} -- areas whose tip you have seen this round
 local hidePrompts = {} -- hiding places you have scanned, and their prompts
 local justFoundHiding = false
 
@@ -343,6 +344,7 @@ crosshair.Text = "+"
 state:GetAttributeChangedSignal("Phase"):Connect(function()
 	if state:GetAttribute("Phase") == "playing" then
 		clearDots()
+		toured = {}
 		reported, hidePrompts, justFoundHiding = {}, {}, false
 	end
 end)
@@ -457,6 +459,12 @@ local function suspense(mine)
 		local x = math.clamp(math.floor(body.Position.X / Config.CellSize) + 1, 1, n)
 		local y = math.clamp(math.floor(body.Position.Z / Config.CellSize) + 1, 1, n)
 		zoneLabel.Text = Layout.Zones[Layout.zone(n, x, y)]
+		-- Once per area each round, and never over the top of a warning.
+		local area = zoneLabel.Text
+		if mine == "free" and state:GetAttribute("Phase") == "playing" and not toured[area] and os.clock() > alertUntil then
+			toured[area] = true
+			shout(Messages.ZoneTips[area], 4)
+		end
 		local role = Roles.find(player:GetAttribute("CrewRole"))
 		if role then zoneLabel.Text ..= " | " .. role.name end
 		local signal = player:GetAttribute("Signal") or ""
