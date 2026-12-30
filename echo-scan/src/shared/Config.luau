@@ -11,11 +11,11 @@ return {
 	DefaultMode = "Hybrid",
 	Modes = {
 		Explorer = { about = "No monsters. Explore and collect.", Stillers = 0, Decoys = 14,
-			StillerSpeed = 0, Blink = false, Battery = false, GrabTimeout = 60, Rays = 26 },
+			StillerSpeed = 0, Blink = false, Battery = false, GrabTimeout = 60, Rays = 26, Chimes = 5 },
 		Hybrid = { about = "A few Stillers. Spooky but fair.", Stillers = 7, Decoys = 9,
-			StillerSpeed = 9, Blink = { 16, 26 }, Battery = true, GrabTimeout = 60, Rays = 18 },
+			StillerSpeed = 9, Blink = { 16, 26 }, Battery = true, GrabTimeout = 60, Rays = 18, Chimes = 5 },
 		Scary = { about = "Many Stillers. Stay sharp!", Stillers = 14, Decoys = 8,
-			StillerSpeed = 11.5, Blink = { 10, 18 }, Battery = true, GrabTimeout = 45, Rays = 14 },
+			StillerSpeed = 11.5, Blink = { 10, 18 }, Battery = true, GrabTimeout = 45, Rays = 14, Chimes = 0 },
 	},
 
 	GiveUpSteps = 9,       -- a Stiller sleeps again if everyone is this many rooms away

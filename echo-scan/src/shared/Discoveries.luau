@@ -16,6 +16,9 @@ Discoveries.List = {
 	{ name = "Exit", about = "The way out, once the crew's work is done.", kinds = { "exit" } },
 	{ name = "Friend", about = "Someone else is down here with you.", kinds = { "friend" } },
 	{ name = "Hiding Place", about = "A dark alcove — a good place to wait.", kinds = { "hide" } },
+	{ name = "Echo Chime", about = "Ring all of them and something opens.", kinds = { "chime" } },
+	{ name = "Vault Door", about = "Sealed tight. It is listening for something.", kinds = { "vault" } },
+	{ name = "The First Lantern", about = "Left here by someone who came before you.", kinds = { "relic" } },
 }
 
 function Discoveries.find(kind)

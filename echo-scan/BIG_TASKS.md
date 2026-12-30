@@ -172,7 +172,7 @@ write a short "what works, what doesn't" note in the commit message.
   In Explorer they tell a short story from the journal instead. Use stages 1 and 3
   only. Original names, and nobody is hurt or scared for real. The server picks the
   room and checks the rescue. It must not count towards `Needed`.
-- [ ] **H14 echo-chimes.** Five stone chimes hidden in the maze, with their own dot
+- [x] **H14 echo-chimes.** Five stone chimes hidden in the maze, with their own dot
   colour. Ringing all five (hold E) opens a sealed vault room with something new to
   discover (B37). Explorer: no danger. Hybrid: each chime wakes nearby Stillers, the
   same way a beacon does. Not in Scary. The round can be won without it, and the

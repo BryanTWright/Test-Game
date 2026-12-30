@@ -77,6 +77,10 @@ and then has to get off it again.
 which area they are in, and the signal gets stronger as you get closer. Going is up to
 you. Free them and the whole crew gets full batteries, or a story in Explorer.
 
+**Echo chimes.** In Explorer and Hybrid, five chimes hang in the maze. Hold E to ring
+each one. Ring them all and a sealed vault opens. In Hybrid the noise wakes Stillers
+nearby. You can win without them.
+
 **The lobby.** Walk around the camp. Shop at the **supply stall** (press E at the
 counter), then walk onto the Lantern Moth. The first aboard is captain: they pick
 up to 6 seats and press **Ready**. It counts down 5 seconds, or starts by itself

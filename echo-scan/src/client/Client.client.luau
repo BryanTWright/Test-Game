@@ -65,7 +65,7 @@ local function place(position, kind)
 	end
 	local colour = COLORS[kind] or COLORS.wall
 	local skin = Palette.Skins[player:GetAttribute("DotSkin") or ""]
-	if skin and not moving and kind ~= "power" and kind ~= "exit" and kind ~= "hide" then colour = colour:Lerp(skin, 0.7) end
+	if skin and not moving and not Palette.Fixed[kind or "wall"] then colour = colour:Lerp(skin, 0.7) end
 	dot.Color = Palette.shade(colour, kind or "wall", position)
 	dot.Position = position
 end
@@ -425,7 +425,7 @@ readyButton.TextSize = 18
 readyButton.Parent = picker
 readyButton.Activated:Connect(function() crewRemote:FireServer("ready") end)
 
--- The radio: a lost explorer asking for help, and their thanks.
+-- The radio (a lost explorer asking for help) and news for the whole crew.
 local radioLabel = text(0.24, 18)
 radioLabel.TextColor3 = Color3.fromRGB(236, 200, 130)
 local radioUntil = 0
@@ -433,13 +433,17 @@ local radioBeep = Instance.new("Sound")
 radioBeep.SoundId = "rbxasset://sounds/electronicpingshort.wav"
 radioBeep.Volume = 0.4
 radioBeep.Parent = gui
-state:GetAttributeChangedSignal("Radio"):Connect(function()
-	local line = state:GetAttribute("Radio")
-	if line == "" or player:GetAttribute("Status") == "lobby" then return end
-	radioLabel.Text = "Radio | " .. line
-	radioUntil = os.clock() + Config.Distress.ShowSeconds
-	radioBeep:Play()
-end)
+local function announce(attribute, before)
+	state:GetAttributeChangedSignal(attribute):Connect(function()
+		local line = state:GetAttribute(attribute)
+		if line == "" or player:GetAttribute("Status") == "lobby" then return end
+		radioLabel.Text = before .. line
+		radioUntil = os.clock() + Config.Distress.ShowSeconds
+		if attribute == "Radio" then radioBeep:Play() end
+	end)
+end
+announce("Radio", "Radio | ")
+announce("Notice", "")
 local function showRadio(mine)
 	radioLabel.Visible = mine ~= "lobby" and os.clock() < radioUntil
 end
