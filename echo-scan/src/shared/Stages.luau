@@ -3,13 +3,12 @@
 -- home, then has to get off the planet again.
 local Stages = {}
 
+-- One clear goal: find the way out. A stage can also ask for things to be done first
+-- (kind "cells", "explorers" or "beacons" with needed above 0).
 Stages.List = {
-	{ name = "Landfall", kind = "cells", needed = 4,
-		objective = "Collect power cells, then reach the gate" },
-	{ name = "The Lost Survey Team", kind = "explorers", needed = 3,
-		objective = "Free the trapped explorers, then reach the gate" },
-	{ name = "Lift Off", kind = "beacons", needed = 3,
-		objective = "Light the beacons, then run for the ship" },
+	{ name = "Landfall", kind = "exit", needed = 0, objective = "Find the exit of the maze" },
+	{ name = "The Deep Maze", kind = "exit", needed = 0, objective = "Find the exit of the maze" },
+	{ name = "Lift Off", kind = "exit", needed = 0, objective = "Find the exit and reach the ship" },
 }
 
 -- Returns the stage to play next and whether the crew just escaped the planet.

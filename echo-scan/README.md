@@ -70,11 +70,8 @@ Colours live in `src/shared/Palette.luau`, shapes in `src/shared/StillerModel.lu
 Your crew flies the **Lantern Moth** to a dark planet to find a lost survey team,
 and then has to get off it again.
 
-1. **Landfall:** collect 4 power cells, then reach the gate.
-2. **The Lost Survey Team:** free 3 trapped explorers, then reach the gate.
-3. **Lift Off:** light 3 beacons (the noise wakes Stillers), then run for the ship. After
-   the last beacon you have at least 60 seconds, or longer if you are far away. In
-   Explorer the ship waits for you.
+In every stage the goal is the same: **find the exit**, the green door in the far corner
+of the maze. The stages are Landfall, The Deep Maze and Lift Off.
 
 **Scanning makes noise.** In Hybrid and Scary, a meter fills while you scan, and a wide
 sweep fills it a lot. If it gets full, the nearest sleeping Stiller wakes up and comes

@@ -51,6 +51,8 @@ return {
 	-- Scanner dots. A spot that already has one is skipped, so rooms stay painted.
 	MaxDots = 30000,       -- then the oldest dot moves
 	DotSpacing = 0.9,      -- studs between dots
+	TraceDots = 30000,     -- old dots left behind for good, about 1 in 4
+	PhoneTraceDots = 4000,
 	PhoneDots = 5000,      -- phones and tablets keep fewer, a little further apart
 	PhoneDotSpacing = 1.2,
 	ScanRange = 70,

@@ -28,6 +28,19 @@ assert(DotGrid.claim(f, 30, 0, 0, "wall") == 1, "the empty number is used again"
 assert(DotGrid.claim(f, 10, 0, 0, "vault") == nil, "reusing it must not erase the newer dot")
 assert(#DotGrid.forget(f, "nothing") == 0)
 
+-- Traces: some old dots stay behind, their spots stay painted, and only up to the limit.
+local t = DotGrid.new(1, 4, 2)
+local kept = 0
+for i = 1, 40 do
+	local _, keep = DotGrid.claim(t, i * 10, 0, 0, "wall")
+	if keep then kept += 1 end
+end
+assert(kept == 2, "traces stop at their limit")
+local painted = 0
+for _ in t.cells.wall do painted += 1 end
+assert(painted == 4 + 2)
+assert(#DotGrid.forget(t, "wall") == 4, "traces have no number to hand back")
+
 -- No two places in the maze may share a number, or parts of the map would go missing.
 local far = Config.GridSize * Config.CellSize
 for _, spacing in { Config.DotSpacing, Config.PhoneDotSpacing } do

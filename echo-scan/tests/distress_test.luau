@@ -14,9 +14,9 @@ for _, caller in Distress.Callers do
 	end
 end
 
--- Stages 1 and 3 have calls. Stage 2 does not.
-assert(Distress.allowed(Stages.List[1].kind) and Distress.allowed(Stages.List[3].kind))
-assert(not Distress.allowed(Stages.List[2].kind))
+-- Stages have calls, except one that is already about freeing explorers.
+for _, stage in Stages.List do assert(Distress.allowed(stage.kind), stage.name) end
+assert(not Distress.allowed("explorers"))
 
 -- Rooms: only open ones, and nil when there are none.
 local function pick(k) return math.random(1, k) end

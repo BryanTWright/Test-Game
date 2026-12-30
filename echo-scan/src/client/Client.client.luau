@@ -52,7 +52,8 @@ end
 
 local phone = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 local function newGrid()
-	return DotGrid.new(if phone then Config.PhoneDotSpacing else Config.DotSpacing, if phone then Config.PhoneDots else Config.MaxDots)
+	return DotGrid.new(if phone then Config.PhoneDotSpacing else Config.DotSpacing, if phone then Config.PhoneDots else Config.MaxDots,
+		if phone then Config.PhoneTraceDots else Config.TraceDots)
 end
 local dots, grid = {}, newGrid()
 local ghosts = {} -- dots on moving things fade after a while
@@ -81,8 +82,9 @@ local function place(position, kind, tone)
 	else
 		-- Floors and ceilings are painted more thinly, so walls stay much longer. Wall art is finer.
 		local fine = if kind == "floor" or kind == "ceiling" then 0.5 elseif kind == "art" then 2 else 1
-		local slot = DotGrid.claim(grid, position.X * fine, position.Y * fine, position.Z * fine, kind or "wall")
+		local slot, keep = DotGrid.claim(grid, position.X * fine, position.Y * fine, position.Z * fine, kind or "wall")
 		if not slot then return end -- already painted
+		if keep then dots[slot] = nil end
 		dot = dots[slot]
 		if not dot then
 			dot = newDot()
@@ -802,7 +804,7 @@ progressLine.Parent = gui
 local progressMarks = {}
 local MARK_OFF, MARK_DONE, MARK_EXIT = Color3.fromRGB(45, 50, 62), Color3.fromRGB(236, 200, 130), Color3.fromRGB(178, 222, 188)
 local function showProgress(mine)
-	progressLine.Visible = state:GetAttribute("Phase") == "playing" and mine ~= "lobby"
+	progressLine.Visible = state:GetAttribute("Phase") == "playing" and mine ~= "lobby" and (state:GetAttribute("Needed") or 0) > 0
 	if not progressLine.Visible then return end
 	local cells, needed = state:GetAttribute("Cells") or 0, state:GetAttribute("Needed") or 0
 	local total = needed + 1
@@ -881,7 +883,7 @@ RunService.RenderStepped:Connect(function(dt)
 	top.Text = Messages.status(state:GetAttribute("Phase"), cells, needed, state:GetAttribute("Result"))
 	hint.Text = Messages.hint(mine, player:GetAttribute("CanStruggle"), cells, needed)
 	if mine == "lobby" then
-		if state:GetAttribute("Result") == "" then top.Text = "Find the lost team. Then get off this planet." end
+		if state:GetAttribute("Result") == "" then top.Text = "Find the way out of the maze." end
 		local captain, launch = state:GetAttribute("Captain"), state:GetAttribute("Launch")
 		hint.Text = if captain == "" then "Shop at the stall, then board the Lantern Moth."
 			elseif captain == player.Name then "You are captain. Pick seats, then press Ready."
@@ -892,7 +894,8 @@ RunService.RenderStepped:Connect(function(dt)
 			hint.Text = `This crew has no room for another {wanted.name}. Swap at the camp, or go without a role.`
 		end
 	elseif state:GetAttribute("Phase") == "playing" then
-		top.Text = `{state:GetAttribute("Objective")} ({cells}/{needed})`
+		local count = if needed > 0 then ` ({cells}/{needed})` else ""
+		top.Text = state:GetAttribute("Objective") .. count
 		if mine == "hidden" then hint.Text = `Shh... {player:GetAttribute("HideLeft") or 0}s left. Press E to get out.` end
 	end
 	showEscape(mine)
