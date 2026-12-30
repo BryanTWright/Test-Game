@@ -340,6 +340,23 @@ readyButton.TextSize = 18
 readyButton.Parent = picker
 readyButton.Activated:Connect(function() crewRemote:FireServer("ready") end)
 
+-- Everyone in the lobby sees who is aboard, captain first.
+local rosterLabel = text(0.17, 16)
+rosterLabel.TextColor3 = Color3.fromRGB(236, 200, 130)
+local function showRoster(mine)
+	local names = {}
+	for _, other in Players:GetPlayers() do
+		if other:GetAttribute("Aboard") ~= true then continue end
+		if other.Name == state:GetAttribute("Captain") then
+			table.insert(names, 1, other.DisplayName .. " (captain)")
+		else
+			table.insert(names, other.DisplayName)
+		end
+	end
+	rosterLabel.Visible = mine == "lobby" and #names > 0
+	rosterLabel.Text = "Aboard: " .. table.concat(names, ", ")
+end
+
 local function showPicker(mine)
 	local isCaptain = state:GetAttribute("Captain") == player.Name
 	crewRow.Visible = isCaptain
@@ -556,6 +573,7 @@ RunService.RenderStepped:Connect(function(dt)
 	suspense(mine)
 	body(mine, os.clock())
 	showPicker(mine)
+	showRoster(mine)
 	if mine == "lobby" then
 		local launch = state:GetAttribute("Launch")
 		zoneLabel.Text = if launch > 0 then `Lift off in {launch}...`

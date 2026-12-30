@@ -105,7 +105,7 @@ Keep the paths, the spawn and the ship's open side clear. L = `src/shared/Lobby.
   Nothing to press yet; H11 makes them work.
 - [x] **B44** L: a sign by each monster on show with its name (Hollow, Prowler) and
   one tip on how to stay safe from it.
-- [ ] **B45** C: while a crew is boarding, list who is aboard, with the captain
+- [x] **B45** C: while a crew is boarding, list who is aboard, with the captain
   first. Use the players' `Aboard` attribute and `Captain`. Show it to everyone in
   the lobby.
 - [ ] **B46** C: show the number of votes on each version's button, from the
