@@ -103,7 +103,7 @@ Keep the paths, the spawn and the ship's open side clear. L = `src/shared/Lobby.
 - [ ] **B43** L: three role tables at the camp, one each for Medic, Scout and
   Engineer, with a sign reading its name and description from `Roles`. Needs B40.
   Nothing to press yet; H11 makes them work.
-- [ ] **B44** L: a sign by each monster on show with its name (Hollow, Prowler) and
+- [x] **B44** L: a sign by each monster on show with its name (Hollow, Prowler) and
   one tip on how to stay safe from it.
 - [ ] **B45** C: while a crew is boarding, list who is aboard, with the captain
   first. Use the players' `Aboard` attribute and `Captain`. Show it to everyone in

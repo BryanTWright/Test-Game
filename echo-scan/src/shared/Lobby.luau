@@ -90,6 +90,10 @@ function Lobby.build(folder, makePart, origin)
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = counter
+
+	-- Monster signs: name and tip for each monster on show to the south.
+	sign(counter, "HOLLOW: stay out of its sight or it sees you first", 0)
+	sign(counter, "PROWLER: listen for dragging steps and look behind you often", 0)
 end
 
 return Lobby
