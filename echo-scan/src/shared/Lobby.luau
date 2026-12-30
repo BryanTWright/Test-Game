@@ -19,6 +19,7 @@ Lobby.MonsterTips = {
 	"PROWLER\nWatch it too. Creaky boards wake it.",
 }
 
+-- Returns the prompts on the role tables, by role key. The server decides what they do.
 function Lobby.build(folder, makePart, origin)
 	local function add(size, offset, colour, material)
 		local p = makePart(folder, size, origin + offset)
@@ -111,11 +112,21 @@ function Lobby.build(folder, makePart, origin)
 	local canopy = add(Vector3.new(12, 0.4, 22), camp + Vector3.new(9, 9.7, 0), CLOTH, Enum.Material.Fabric)
 	sign(canopy, "TRAINING CAMP", 3)
 
-	-- One table for each crew role. Nothing to press yet.
+	-- One table for each crew role.
+	local rolePrompts = {}
 	for i, role in Roles.List do
 		local stand = add(Vector3.new(3, 2.6, 3), camp + Vector3.new(9, 1.8, (i - 2) * 7), WOOD, Enum.Material.WoodPlanks)
 		-- Sized in studs, so neighbouring signs never overlap.
 		sign(stand, `{role.name:upper()}\n{role.about}`, 3.4, UDim2.fromScale(6.4, 1.9))
+		local pick = Instance.new("ProximityPrompt")
+		pick.Name = "Role"
+		pick.ObjectText = role.name
+		pick.ActionText = "Take or give back"
+		pick.HoldDuration = 0
+		pick.MaxActivationDistance = 7
+		pick.RequiresLineOfSight = false
+		pick.Parent = stand
+		rolePrompts[role.key] = pick
 	end
 
 	-- Practice course north of the camp, in the shapes you meet in the maze.
@@ -136,6 +147,7 @@ function Lobby.build(folder, makePart, origin)
 		local post = add(Vector3.new(0.6, 4, 0.6), Vector3.new(side * 20, 2.5, -36), WOOD, Enum.Material.Wood)
 		sign(post, words, 4, UDim2.fromOffset(260, 72))
 	end
+	return rolePrompts
 end
 
 return Lobby

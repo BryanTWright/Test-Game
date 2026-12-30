@@ -78,6 +78,11 @@ counter), then walk onto the Lantern Moth. The first aboard is captain: they pic
 up to 6 seats and press **Ready**. It counts down 5 seconds, or starts by itself
 30 seconds after the captain boards. One expedition runs at a time per server.
 
+**Crew roles.** Press E at a table in the training camp to take a role, and again to
+give it back. Playing without one is fine. The Medic frees teammates faster, the Scout
+scans further and the Engineer's battery refills faster. A crew can have 2 of each role
+in Hybrid, 1 in Scary and any number in Explorer. First aboard gets first choice.
+
 For more avatars in a server, set **Game Settings > Places > Server Size** (try 20).
 
 ## The store
