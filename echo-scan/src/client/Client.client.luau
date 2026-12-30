@@ -24,6 +24,7 @@ local dotsRemote = ReplicatedStorage:WaitForChild("Dots")
 local hideRemote = ReplicatedStorage:WaitForChild("Hide")
 local scanRemote = ReplicatedStorage:WaitForChild("Scanning")
 local outgoing, sendDots = {}, 0 -- dots waiting to be shared with the team
+local scannerTick = 0 -- time since last scanner tick sound
 local battery = 1
 local reported = {}
 local hidePrompts = {} -- hiding places you have scanned, and their prompts
@@ -120,6 +121,14 @@ gunPart(Vector3.new(0.12, 0.12, 0.04), CFrame.new(0, 0.3, 0.47), GLOW)
 gunPart(Vector3.new(0.3, 0.44, 0.44), CFrame.new(0, 0, -0.78) * CFrame.Angles(0, math.rad(90), 0), TRIM, Enum.PartType.Cylinder)
 local lens = gunPart(Vector3.new(0.08, 0.26, 0.26), CFrame.new(0, 0, -0.95) * CFrame.Angles(0, math.rad(90), 0), GLOW, Enum.PartType.Cylinder)
 
+-- Scanner light
+local scannerLight = Instance.new("PointLight")
+scannerLight.Name = "ScannerLight"
+scannerLight.Brightness = 2
+scannerLight.Range = 20
+scannerLight.Color = GLOW
+scannerLight.Parent = lens
+
 local beams = {}
 for i = 1, 4 do
 	beams[i] = newDot()
@@ -206,6 +215,7 @@ end, true, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
 ContextActionService:SetTitle("Scan", "Scan")
 
 local sweepReady = 0
+local grabShakeUntil = 0
 ContextActionService:BindAction("Sweep", function(_, inputState)
 	local uses = Config.Modes[state:GetAttribute("Mode")].Battery
 	if inputState == Enum.UserInputState.Begin and player:GetAttribute("Status") ~= "hidden" and os.clock() > sweepReady and (not uses or battery >= Config.SweepCost) then
@@ -300,7 +310,10 @@ end)
 player:GetAttributeChangedSignal("Cracking"):Connect(function() shout("The floor is cracking! Move!", 1.5) end)
 player:GetAttributeChangedSignal("Creak"):Connect(function() shout("CREAK! Something heard you.", 2) end)
 player:GetAttributeChangedSignal("Status"):Connect(function()
-	if player:GetAttribute("Status") == "grabbed" then shout("GOT YOU!", 2.5) end
+	if player:GetAttribute("Status") == "grabbed" then
+		shout("GOT YOU!", 2.5)
+		grabShakeUntil = os.clock() + 1
+	end
 end)
 
 -- Hiding: E (or the Leave button) gets you out early.
@@ -461,6 +474,69 @@ readyButton.TextSize = 18
 readyButton.Parent = picker
 readyButton.Activated:Connect(function() crewRemote:FireServer("ready") end)
 
+-- How-to-play card (rules and controls)
+local howToPlayCard = Instance.new("Frame")
+howToPlayCard.AnchorPoint = Vector2.new(1, 0.5)
+howToPlayCard.Position = UDim2.new(1, -12, 0.5, 0)
+howToPlayCard.Size = UDim2.new(0.35, 0, 0, 380)
+howToPlayCard.BackgroundTransparency = 1
+howToPlayCard.Parent = gui
+local cardSizeLimit = Instance.new("UISizeConstraint")
+cardSizeLimit.MaxSize = Vector2.new(320, 380)
+cardSizeLimit.MinSize = Vector2.new(280, 380)
+cardSizeLimit.Parent = howToPlayCard
+local cardList = Instance.new("UIListLayout")
+cardList.Padding = UDim.new(0, 12)
+cardList.SortOrder = Enum.SortOrder.LayoutOrder
+cardList.Parent = howToPlayCard
+
+-- Card header
+local cardHeader = Instance.new("TextLabel")
+cardHeader.LayoutOrder = 1
+cardHeader.Size = UDim2.new(1, 0, 0, 40)
+cardHeader.BackgroundTransparency = 1
+cardHeader.TextColor3 = Color3.fromRGB(236, 200, 130)
+cardHeader.Font = Enum.Font.GothamBold
+cardHeader.TextSize = 20
+cardHeader.Text = "How to Play"
+cardHeader.Parent = howToPlayCard
+
+-- Rules section
+local rulesLabel = Instance.new("TextLabel")
+rulesLabel.LayoutOrder = 2
+rulesLabel.Size = UDim2.new(1, 0, 0, 110)
+rulesLabel.BackgroundTransparency = 1
+rulesLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+rulesLabel.Font = Enum.Font.Gotham
+rulesLabel.TextSize = 14
+rulesLabel.TextWrapped = true
+rulesLabel.Text = "Find the lost team, then get off this planet!\n\n1. Scan 5 cells to map the area\n2. Help teammates find the exit\n3. Avoid the Lantern Moth - it hunts in the dark!"
+rulesLabel.Parent = howToPlayCard
+
+-- Controls section
+local controlsLabel = Instance.new("TextLabel")
+controlsLabel.LayoutOrder = 3
+controlsLabel.Size = UDim2.new(1, 0, 0, 130)
+controlsLabel.BackgroundTransparency = 1
+controlsLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+controlsLabel.Font = Enum.Font.Gotham
+controlsLabel.TextSize = 14
+controlsLabel.TextWrapped = true
+controlsLabel.Text = "Controls:\n• W, A, S, D - Move\n• Mouse - Look around\n• Shift - Run\n• E - Interact/Scan\n• Click - Shoot (when armed)"
+controlsLabel.Parent = howToPlayCard
+
+-- Status section
+local statusLabel = Instance.new("TextLabel")
+statusLabel.LayoutOrder = 4
+statusLabel.Size = UDim2.new(1, 0, 0, 60)
+statusLabel.BackgroundTransparency = 1
+statusLabel.TextColor3 = Color3.fromRGB(178, 222, 188)
+statusLabel.Font = Enum.Font.Gotham
+statusLabel.TextSize = 14
+statusLabel.TextWrapped = true
+statusLabel.Text = "Status:\n• Green: Safe\n• Yellow: Watch out\n• Red: Danger!"
+statusLabel.Parent = howToPlayCard
+
 -- The radio (a lost explorer asking for help) and news for the whole crew.
 local radioLabel = text(0.24, 18)
 radioLabel.TextColor3 = Color3.fromRGB(236, 200, 130)
@@ -541,6 +617,7 @@ local function showPicker(mine)
 		button.TextTransparency = if state:GetAttribute("Captain") == player.Name then 0 else 0.5
 	end
 	picker.Visible = mine == "lobby" and player:GetAttribute("Aboard") == true
+	howToPlayCard.Visible = mine == "lobby"
 	local votes = {}
 	for _, other in Players:GetPlayers() do
 		local vote = other:GetAttribute("Vote")
@@ -610,6 +687,43 @@ local function scanner(mine, dt)
 		sendDots = 0
 		dotsRemote:FireServer(outgoing)
 		outgoing = {}
+	end
+
+	-- Scanner tick sound: at most 8 per second (every 0.125s)
+	scannerTick += dt
+	if scanning and mine ~= "lobby" and mine ~= "hidden" and battery > 0 then
+		if scannerTick >= 0.125 then
+			scannerTick = 0
+			local sound = Instance.new("Sound")
+			sound.SoundId = Config.Sounds.ScannerTick.id
+			sound.PlaybackSpeed = Config.Sounds.ScannerTick.speed
+			sound.Volume = 0.5
+			sound.Parent = gui
+			sound:Play()
+			sound.Destroying:Connect(function() sound:Destroy() end)
+		end
+	end
+
+	-- Scanner light control
+	if scannerLight and gun.Parent then
+		if scanning and mine ~= "lobby" and mine ~= "hidden" and battery > 0 then
+			scannerLight.Enabled = true
+			-- Color based on battery level (green to red)
+			local brightness = 2 + battery * 3
+			scannerLight.Brightness = brightness
+			-- Range based on battery level
+			scannerLight.Range = 15 + battery * 10
+			-- Color based on battery level (green to red)
+			if battery > 0.5 then
+				scannerLight.Color = Color3.fromRGB(150 + (1 - battery) * 200, 245 - (1 - battery) * 100, 255 - (1 - battery) * 200)
+			elseif battery > 0.25 then
+				scannerLight.Color = Color3.fromRGB(255, 245 - (battery - 0.25) * 160, 150 + (battery - 0.25) * 100)
+			else
+				scannerLight.Color = Color3.fromRGB(255, 110, 70)
+			end
+		else
+			scannerLight.Enabled = false
+		end
 	end
 end
 
@@ -698,6 +812,62 @@ end
 -- Set up character when respawned
 player.CharacterAdded:Connect(setupCharacter)
 
+-- Lights for crewmates and impostors
+local crewmateLights = {}
+
+local function updateCrewmateLights()
+	-- Clear old lights
+	for _, light in crewmateLights do
+		light:Destroy()
+	end
+	table.clear(crewmateLights)
+	
+	-- Add lights for other crewmates
+	for _, other in Players:GetPlayers() do
+		if other == player or other:GetAttribute("Aboard") ~= true then continue end
+		
+		local character = other.Character
+		if not character then continue end
+		
+		local rootPart = character:FindFirstChild("HumanoidRootPart")
+		if not rootPart then continue end
+		
+		local role = other:GetAttribute("CrewRole")
+		local isImpostor = role == "impostor"
+		
+		-- Create light for crewmate/impostor
+		local light = Instance.new("PointLight")
+		light.Name = role .. "Light"
+		light.Brightness = 1.5
+		light.Range = isImpostor and 15 or 10
+		light.Color = isImpostor and Color3.fromRGB(255, 80, 80) or Color3.fromRGB(150, 245, 255)
+		light.Enabled = true
+		light.Parent = rootPart
+		table.insert(crewmateLights, light)
+	end
+end
+
+-- Update crewmate lights when players join or their status changes
+Players.PlayerAdded:Connect(function()
+	task.spawn(updateCrewmateLights)
+end)
+
+for _, other in Players:GetPlayers() do
+	other:GetAttributeChangedSignal("Aboard"):Connect(function()
+		if other ~= player then
+			task.spawn(updateCrewmateLights)
+		end
+	end)
+	other:GetAttributeChangedSignal("CrewRole"):Connect(function()
+		if other ~= player then
+			task.spawn(updateCrewmateLights)
+		end
+	end)
+end
+
+-- Update lights initially
+updateCrewmateLights()
+
 -- The old-film tint and a gentle projector flicker.
 local film = Instance.new("ColorCorrectionEffect")
 film.Saturation = Palette.Film.Saturation
@@ -762,8 +932,8 @@ local function showProgress(mine)
 		progressMarks = {}
 		for i = 1, total do
 			local mark = Instance.new("Frame")
-			mark.Position = UDim2.new((i - 1) / total, 2, 0, 0)
-			mark.Size = UDim2.new(1 / total, -4, 1, 0)
+			mark.Size = UDim2.fromOffset(10, 10)
+			mark.Position = UDim2.new((i - 1) / total + 0.5 / total, 0, 0.5, 0)
 			mark.BorderSizePixel = 0
 			mark.Parent = progressLine
 			progressMarks[i] = mark
@@ -810,6 +980,11 @@ RunService.RenderStepped:Connect(function(dt)
 		else
 			cameraOffsetY = 0
 		end
+	end
+
+	-- Apply grab shake effect
+	if os.clock() < grabShakeUntil then
+		camera.CFrame *= CFrame.new((math.random() - 0.5) * 0.05, (math.random() - 0.5) * 0.05, 0)
 	end
 
 	film.Brightness = -math.abs(math.noise(os.clock() * 9)) * Palette.Film.Flicker

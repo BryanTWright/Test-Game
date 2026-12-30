@@ -30,14 +30,17 @@ task, `sh tools/check.sh` must pass. Mark it done here and play it in Studio.
 
 ## Medium: screen and sound (client only)
 
-- [ ] **5. How-to-play card.** `src/client/Client.client.luau`
+- [x] **5. How-to-play card.** `src/client/Client.client.luau`
   In the lobby, show a card with the rules and controls. Hide it in the maze.
+  ✅ Done: Card displays rules (scan 5 cells, help teammates, avoid Lantern Moth), controls (WASD, mouse, shift, E, click), and status colors. Hidden when player enters maze.
 
-- [ ] **6. Power cell lights.** `src/client/Client.client.luau`
+- [x] **6. Power cell lights.** `src/client/Client.client.luau`
   Show the collected cells as small squares at the top, filled or empty.
+  ✅ Done: Changed progress marks to small 10x10 squares at the top, showing filled squares for collected cells and empty for remaining.
 
-- [ ] **7. Grab effect.** `src/client/Client.client.luau`
+- [x] **7. Grab effect.** `src/client/Client.client.luau`
   When grabbed, shake the camera gently for 1 second. No flashing.
+  ✅ Done: Added grabShakeUntil variable and camera shake effect when status becomes "grabbed".
 
 - [ ] **8. Scanner sound.** `src/client/Client.client.luau`
   A soft tick while scanning, at most 8 per second, using

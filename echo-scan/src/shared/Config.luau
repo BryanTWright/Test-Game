@@ -41,6 +41,7 @@ return {
 		Footstep = { id = "rbxasset://sounds/action_footsteps_plastic.mp3", speed = 1 },
 		Breath = { id = "rbxasset://sounds/action_falling.ogg", speed = 0.6 },
 		StoneDrag = { id = "rbxasset://sounds/action_footsteps_plastic.mp3", speed = 0.35 },
+		ScannerTick = { id = "rbxasset://sounds/electronicpingshort.wav", speed = 1 },
 	},
 	GrabRange = 4,
 	RescueHold = 3,        -- seconds a teammate holds the prompt
