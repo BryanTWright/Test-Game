@@ -69,6 +69,51 @@ Files: C = `src/client/Client.client.luau`, M = `src/server/Main.server.luau`
 - [ ] **B35** Add tests for `Palette.shade`: colours stay between 0 and 1.
 - [ ] **B36** Read `NOTES.md` playtest notes and fix the small word and number ones.
 
+## Discoveries and crew roles
+Do these after the hiding places are merged. Keys already taken: Q, E, Space,
+Shift, C, B, T, F, H and J.
+
+- [ ] **B37** New `src/shared/Discoveries.luau`: a list of things to discover, each
+  with a name, a one-line description and the scan kinds that count for it. Use the
+  kinds in `Palette.Colors`, and count `wall1` to `wall4` as one per zone. Add
+  `Discoveries.find(kind)`. New `tests/discoveries_test.luau`: no kind is listed
+  twice, every description is under 80 characters. Add the test to `tools/check.sh`.
+- [ ] **B38** C: a discoveries card, opened and closed with the N key. The first time
+  you scan something, show "Discovered: <name>" for 3 seconds. Things not found yet
+  show as "???". This play session only, no saving.
+- [ ] **B39** C: on phones, make the Run and Scan buttons larger and easy to reach
+  with the right thumb. They must not cover each other or the jump button.
+- [ ] **B40** New `src/shared/Roles.luau`: names, one-line descriptions and numbers
+  for three roles, with a test added to `tools/check.sh`. Data only, nothing uses it yet.
+  - Medic: rescues a teammate in 2 seconds instead of 3.
+  - Scout: scans 25% further.
+  - Engineer: scanner battery refills 25% faster.
+  - `Roles.limit(mode)`: how many of each role a crew can have. No limit in
+    Explorer, 2 in Hybrid, 1 in Scary.
+
+## More for the lobby
+The lobby is 110 studs square. Spawn is in the middle, the stall is west, the ship
+north and the monsters south. **The east side is empty**, so new places go there.
+Keep the paths, the spawn and the ship's open side clear. L = `src/shared/Lobby.luau`
+
+- [ ] **B41** L: a path from the middle to a training camp in the east, matching the
+  stall's path, with two lamps and a sign. Add `Lobby.Camp = Vector3.new(34, 0, 0)`.
+- [ ] **B42** L: a short practice course beside the camp: hurdles, low walls and
+  stepping blocks, all at most 3 tall. Looks and jumping only, no timer or prizes.
+- [ ] **B43** L: three role tables at the camp, one each for Medic, Scout and
+  Engineer, with a sign reading its name and description from `Roles`. Needs B40.
+  Nothing to press yet; H11 makes them work.
+- [ ] **B44** L: a sign by each monster on show with its name (Hollow, Prowler) and
+  one tip on how to stay safe from it.
+- [ ] **B45** C: while a crew is boarding, list who is aboard, with the captain
+  first. Use the players' `Aboard` attribute and `Captain`. Show it to everyone in
+  the lobby.
+- [ ] **B46** C: show the number of votes on each version's button, from the
+  players' `Vote` attribute.
+- [ ] **B47** C: a small menu at the left edge, in the lobby only, with buttons for
+  Discoveries and Controls, so phone players do not need N or H. Needs B18 and B38.
+  No red badges, timers or offers.
+
 ## Harder jobs: draft them, Claude cleans up
 
 These are big. A rough, working first draft is the goal.
@@ -105,3 +150,43 @@ write a short "what works, what doesn't" note in the commit message.
   in the lobby to reread them (this session only, no saving).
 - [ ] **H10 spectate.** Players waiting in the lobby can watch the crew's progress
   on a map board, showing rooms visited but never the monsters.
+- [ ] **H11 crew-roles.** Needs B40. Players pick a role in the lobby, and the crew
+  can see who has which. The server keeps the choice, enforces `Roles.limit` and
+  applies the Medic's rescue time. Playing without a role is always allowed. Free
+  the role if the player leaves. Roles are never sold.
+- [ ] **H12 scan-practice.** A small, fully dark tent at the training camp where one
+  player at a time can try the scanner on a harmless statue. The scanner is off in
+  the lobby today, so turn it on only inside the tent. Nothing in it can grab.
+
+## For Claude: the scanner sled
+
+**Local model: do not start these.** They change driving, multiplayer and Stiller
+behaviour together. Do them in order, after the hiding places and H11 are merged.
+
+A narrow sled that hovers over hurdles and carries one giant scanner. One player
+drives, one aims, and the rest walk beside it. Big scans light up a large area in
+dots for the whole crew, but they are loud.
+
+| | Explorer | Hybrid | Scary |
+|---|---|---|---|
+| At the start | Ready to use | Ready to use | Broken: find 3 parts |
+| Giant scans | No limit | Uses the sled's battery | 2 in a round |
+| Noise | None | Wakes Stillers nearby | Wakes Stillers further away |
+
+- [ ] **S1 sled.** Our own design, at most 5 studs wide so it fits the walkways. It
+  floats over hurdles, cannot leave the maze or push players through walls, and
+  can always be reversed out of a dead end. No lights or Neon: it shows only as dots.
+  Park one on show at the training camp in the lobby.
+- [ ] **S2 seats.** One driver and one scanner seat, with the server deciding who
+  has them. Solo players can do both. Free a seat when a player leaves, is grabbed
+  or the round ends. A grabbed player can still be rescued next to the sled.
+- [ ] **S3 giant-scan.** A wide, long scan shared with the crew, with a cooldown.
+  Respect `Config.MaxDots`, and check it runs smoothly on a phone.
+- [ ] **S4 modes.** The table above, with every number in `Config.Modes`.
+- [ ] **S5 repair.** Scary only: 3 parts hidden in the maze, each with its own dot
+  colour. Any crew member can carry one back. The round can be won without the sled.
+- [ ] **S6 playtest.** Try all three versions, alone and with 2 or more players.
+  Write what felt too easy, too loud or too slow in `NOTES.md`.
+
+The store may sell sled colours. It must never sell scans, battery, parts or speed
+for the sled. No countdown offers and no offers on screen in the maze.
