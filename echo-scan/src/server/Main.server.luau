@@ -14,6 +14,7 @@ local Ship = require(ReplicatedStorage.Shared.Ship)
 local Lobby = require(ReplicatedStorage.Shared.Lobby)
 local Hiding = require(ReplicatedStorage.Shared.Hiding)
 local Roles = require(ReplicatedStorage.Shared.Roles)
+local Distress = require(ReplicatedStorage.Shared.Distress)
 
 local N, CELL, HEIGHT = Config.GridSize, Config.CellSize, Config.WallHeight
 local BLACK = Color3.new(0, 0, 0)
@@ -64,6 +65,7 @@ state:SetAttribute("Aboard", 0)
 state:SetAttribute("CrewSize", 1)
 state:SetAttribute("Launch", 0)
 state:SetAttribute("Captain", "")
+state:SetAttribute("Radio", "") -- the latest line on the radio
 state.Parent = ReplicatedStorage
 
 local function part(parent, size, position, kind)
@@ -127,6 +129,8 @@ local mapFolder, creatureFolder
 local maze, stillers, pickups, exitPosition
 local pools, boards = {}, {}
 local hidingPlaces = {} -- { model, room, inside, use }
+local spareRooms = {} -- far from the start, with nothing standing in the middle
+local distress, nextCall -- the explorer calling for help, and when the next call comes
 local buildObjective
 local mode = Config.Modes[Config.DefaultMode] -- the version being played
 
@@ -328,7 +332,8 @@ local function addPrompt(target, action, seconds, onDone)
 	end)
 end
 
-function buildObjective(kind, centre) -- declared near the top
+-- onFreed is for an explorer who is not one of the crew's objectives.
+function buildObjective(kind, centre, onFreed) -- declared near the top
 	local model = Instance.new("Model")
 	model.Name = "Objective"
 	model.Parent = mapFolder
@@ -349,8 +354,13 @@ function buildObjective(kind, centre) -- declared near the top
 		piece(Vector3.new(0.7, 1.8, 0.7), Vector3.new(-0.5, 0.9, 0), suit)
 		piece(Vector3.new(0.7, 1.8, 0.7), Vector3.new(0.5, 0.9, 0), suit)
 		piece(Vector3.new(1.4, 1.6, 0.6), Vector3.new(0, 2.9, 0.9), suit, Enum.Material.Metal)
-		addPrompt(objective.main, "Free explorer", 3, function()
-			if done(objective) then model:Destroy() end
+		addPrompt(objective.main, "Free explorer", 3, function(player)
+			if onFreed then
+				model:Destroy()
+				onFreed(player)
+			elseif done(objective) then
+				model:Destroy()
+			end
 		end)
 	else
 		objective.main = piece(Vector3.new(1.2, 5, 1.2), Vector3.new(0, 2.5, 0), suit, Enum.Material.Metal)
@@ -452,6 +462,7 @@ local function buildMap()
 	for _ = 1, mode.Stillers do
 		table.insert(stillers, buildStiller(takeFar()))
 	end
+	spareRooms = far
 end
 
 local function root(player)
@@ -806,7 +817,52 @@ local function checkFloor(player, position, now, dt)
 	end
 end
 
+local function endDistress()
+	if distress then distress.objective.model:Destroy() end
+	distress, nextCall = nil, nil
+	for _, player in Players:GetPlayers() do player:SetAttribute("Signal", "") end
+end
+
+-- Helping never counts towards the crew's objectives, and ignoring a call costs nothing.
+local function startDistress(now)
+	local function blocked(room)
+		for player in data do
+			local r = root(player)
+			if r and status(player) ~= "lobby" and Maze.distances(maze, cellAt(r.Position))[room] < Config.Distress.MinSteps then return true end
+		end
+		for _, stiller in stillers do
+			if cellAt(stiller.model.PrimaryPart.Position) == room then return true end
+		end
+		return false
+	end
+	local room = Distress.choose(spareRooms, blocked, function(k) return math.random(k) end)
+	if not room then
+		nextCall = now + 10
+		return
+	end
+	nextCall = nil
+	local caller = Distress.Callers[math.random(#Distress.Callers)]
+	local objective = buildObjective("explorers", cellPosition(room), function()
+		endDistress()
+		if mode.Battery then
+			-- The same signal the store's Spare Battery uses.
+			for _, player in Players:GetPlayers() do
+				if status(player) ~= "lobby" then
+					player:SetAttribute("Refill", (player:GetAttribute("Refill") or 0) + 1)
+				end
+			end
+			state:SetAttribute("Radio", `{caller.name}: Thank you! Here, full batteries for everyone.`)
+		else
+			state:SetAttribute("Radio", `{caller.name}: Thank you! {caller.story}`)
+		end
+	end)
+	distress = { room = room, objective = objective }
+	local x, y = Maze.coords(N, room)
+	state:SetAttribute("Radio", `{caller.name}: {Distress.line(caller, Layout.Zones[Layout.zone(N, x, y)])}`)
+end
+
 local function finish(won)
+	endDistress()
 	local nextIndex, escapedPlanet = Stages.after(stageIndex, won)
 	local result = if not won then "The Stillers got everyone. Try that stage again."
 		elseif escapedPlanet then "You made it off the planet!"
@@ -875,7 +931,12 @@ local function startRound(crew)
 	mode = Config.Modes[name]
 	state:SetAttribute("Mode", name)
 	state:SetAttribute("NextMode", name)
+	endDistress()
 	buildMap()
+	state:SetAttribute("Radio", "")
+	if Distress.allowed(Stages.List[stageIndex].kind) then
+		nextCall = os.clock() + math.random(Config.Distress.After[1], Config.Distress.After[2])
+	end
 	state:SetAttribute("Cells", 0)
 	state:SetAttribute("Result", "")
 	for _, player in crew do
@@ -914,12 +975,16 @@ RunService.Heartbeat:Connect(function(dt)
 	if state:GetAttribute("Phase") ~= "playing" then return end
 	local now = os.clock()
 	local free, grabbed, escaped, canStruggle = 0, 0, false, false
+	if nextCall and now >= nextCall then startDistress(now) end
 
 	for player, d in data do
 		local r = root(player)
 		if status(player) == "free" and r then
 			free += 1
 			checkFloor(player, r.Position, now, dt)
+			if distress then
+				player:SetAttribute("Signal", Distress.signal(Maze.distances(maze, distress.room)[cellAt(r.Position)]))
+			end
 			for i = #pickups, 1, -1 do
 				local objective = pickups[i]
 				if objective.kind == "cells" and (objective.main.Position - r.Position).Magnitude < 5 then

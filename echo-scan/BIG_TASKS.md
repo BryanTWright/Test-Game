@@ -165,9 +165,9 @@ write a short "what works, what doesn't" note in the commit message.
 - [ ] **H12 scan-practice.** A small, fully dark tent at the training camp where one
   player at a time can try the scanner on a harmless statue. The scanner is off in
   the lobby today, so turn it on only inside the tent. Nothing in it can grab.
-- [ ] **H13 distress-calls.** Once in a round, a lost explorer calls on the radio:
-  a short line of text with their name and rough direction ("north, past the
-  hedges"). Going to help is always optional, and ignoring it costs nothing. Free
+- [x] **H13 distress-calls.** Once in a round, a lost explorer calls on the radio:
+  a short line of text with their name and the area they are in. The radio signal
+  gets stronger as you get closer. Going to help is always optional, and ignoring it costs nothing. Free
   them the same way as in stage 2 and the whole crew gets full scanner batteries.
   In Explorer they tell a short story from the journal instead. Use stages 1 and 3
   only. Original names, and nobody is hurt or scared for real. The server picks the
