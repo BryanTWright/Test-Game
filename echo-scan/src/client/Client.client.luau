@@ -280,6 +280,10 @@ local alert = text(0.35, 48)
 alert.TextColor3 = Color3.fromRGB(235, 225, 195)
 local alertUntil = 0
 
+-- Zone tip tracking
+local currentZone = ""
+local zoneTipUntil = 0
+
 local thump = Instance.new("Sound")
 thump.SoundId = "rbxasset://sounds/electronicpingshort.wav"
 thump.PlaybackSpeed = 0.25
@@ -364,13 +368,23 @@ local function suspense(mine)
 		local n = Config.GridSize
 		local x = math.clamp(math.floor(body.Position.X / Config.CellSize) + 1, 1, n)
 		local y = math.clamp(math.floor(body.Position.Z / Config.CellSize) + 1, 1, n)
-		zoneLabel.Text = Layout.Zones[Layout.zone(n, x, y)]
+		local newZone = Layout.Zones[Layout.zone(n, x, y)]
+		
+		-- Check if zone changed and show tip
+		if newZone ~= currentZone then
+			currentZone = newZone
+			local tip = Messages.zoneTip(newZone)
+			shout(tip, 4)
+		end
+		
+		zoneLabel.Text = newZone
 		local role = Roles.find(player:GetAttribute("CrewRole"))
 		if role then zoneLabel.Text ..= " | " .. role.name end
 		local signal = player:GetAttribute("Signal") or ""
 		if signal ~= "" then zoneLabel.Text ..= " | Radio signal: " .. signal end
 	else
 		zoneLabel.Text = ""
+		currentZone = ""
 	end
 	edge.Transparency = 1 - near * 0.7
 	if near > 0 and os.clock() > nextThump then

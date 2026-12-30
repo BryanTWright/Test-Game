@@ -54,6 +54,23 @@ local lobbyMessages = {
 	"Safe in the lobby."
 }
 
+-- Zone tip messages
+local zoneTips = {
+	["The Gallery"] = "Watch your step on the creaky boards.",
+	["The Overgrowth"] = "Beware of sludge in this area.",
+	["The Flooded Vault"] = "Watch out for beams overhead.",
+	["The Workshop"] = "Careful around the pillars."
+}
+
+function Messages.zoneTip(zoneName)
+	local index = pickIndex()
+	local tip = zoneTips[zoneName]
+	if tip then
+		return tip
+	end
+	return "Explore carefully."
+end
+
 function Messages.status(phase, cells, needed, result)
 	local index = pickIndex()
 	if phase == "playing" then
