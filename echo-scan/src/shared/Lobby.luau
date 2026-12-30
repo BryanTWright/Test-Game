@@ -109,6 +109,18 @@ function Lobby.build(folder, makePart, origin)
 	local canopy = add(Vector3.new(12, 0.4, 22), camp + Vector3.new(9, 9.7, 0), CLOTH, Enum.Material.Fabric)
 	sign(canopy, "TRAINING CAMP", 3)
 
+	-- Practice course north of the camp, in the shapes you meet in the maze.
+	-- Nothing is over 3 tall, so every piece can be jumped.
+	local course = camp + Vector3.new(9, 0.5, 0)
+	local function block(size, z)
+		return add(size, course + Vector3.new(0, size.Y / 2, z), STONE, Enum.Material.Slate)
+	end
+	sign(block(Vector3.new(9, 1.8, 1.2), 17), "PRACTICE COURSE", 5)
+	block(Vector3.new(9, 2.6, 1.2), 24)
+	block(Vector3.new(5, 1.5, 3), 31)
+	block(Vector3.new(5, 3, 3), 36)
+	block(Vector3.new(5, 1.5, 3), 41)
+
 	-- A sign beside each monster on show, on the side nearest the middle.
 	for index, words in Lobby.MonsterTips do
 		local side = if index == 1 then -1 else 1
