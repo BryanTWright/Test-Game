@@ -138,7 +138,8 @@ local function cellAt(position)
 end
 
 local mapFolder, creatureFolder
-local maze, stillers, pickups, exitPosition
+local GOAL_NAMES = { cells = "power cell", explorers = "explorer", beacons = "beacon" }
+local maze, stillers, pickups, exitPosition, exitDoor
 local pools, boards = {}, {}
 local hidingPlaces = {} -- { model, room, inside, use }
 local spareRooms = {} -- far from the start, with nothing standing in the middle
@@ -200,7 +201,9 @@ local function buildHidingPlace(room, cornerIndex)
 	piece(Vector3.new(0.3, tall, wide), Vector3.new(-wide / 2 + 0.15, tall / 2, 0))
 	piece(Vector3.new(0.3, tall, wide), Vector3.new(wide / 2 - 0.15, tall / 2, 0))
 	piece(Vector3.new(wide, 0.4, wide), Vector3.new(0, tall + 0.2, 0))
-	piece(Vector3.new(wide - 0.6, tall - 0.4, 0.2), Vector3.new(0, tall / 2, front * (wide / 2 - 0.1)))
+	-- The curtain is only cloth: you can always walk out through it.
+	local curtain = piece(Vector3.new(wide - 0.6, tall - 0.4, 0.2), Vector3.new(0, tall / 2, front * (wide / 2 - 0.1)))
+	curtain.CanCollide = false
 	model.Parent = mapFolder
 	table.insert(hidingPlaces, { model = model, room = room, inside = base + Vector3.new(0, 3, 0), use = Hiding.new() })
 end
@@ -585,6 +588,7 @@ local function buildMap()
 
 	exitPosition = cellPosition(N * N) + Vector3.new(0, 4, 0)
 	local door = part(mapFolder, Vector3.new(6, 8, 1), exitPosition, "exit")
+	exitDoor = door
 	door.CanCollide = false
 
 	-- Build landmarks in each zone
@@ -659,9 +663,10 @@ local function leaveHiding(player, back)
 	d.hidingPlace = nil
 	player:SetAttribute("HideLeft", 0)
 	local r = root(player)
+	-- Move first and let go after, or the player's own device can put them back inside.
+	if back then teleport(player, d.hidFrom) end
 	if r then r.Anchored = false end
 	if back then
-		teleport(player, d.hidFrom)
 		player:SetAttribute("Status", "free")
 		setSpeed(player, Config.PlayerSpeed)
 		d.safeUntil = math.max(d.safeUntil, now + Config.Hiding.LeaveGrace)
@@ -1250,6 +1255,23 @@ RunService.Heartbeat:Connect(function(dt)
 				end
 			end
 			if #pickups == 0 and (exitPosition - r.Position).Magnitude < 6 then escaped = true end
+			-- Once everything is done the gate lights up, so it can be seen in the dark.
+			if #pickups == 0 and exitDoor.Material ~= Enum.Material.Neon then
+				exitDoor.Material, exitDoor.Color = Enum.Material.Neon, Color3.fromRGB(70, 255, 140)
+				local glow = Instance.new("PointLight")
+				glow.Color, glow.Range, glow.Brightness = exitDoor.Color, 30, 3
+				glow.Parent = exitDoor
+			end
+			-- Where the arrow on this player's screen points: the nearest thing left, or the gate.
+			local goal, name, nearest = exitPosition, "gate", math.huge
+			for _, objective in pickups do
+				local distance = (objective.main.Position - r.Position).Magnitude
+				if distance < nearest then
+					goal, name, nearest = objective.main.Position, GOAL_NAMES[objective.kind], distance
+				end
+			end
+			player:SetAttribute("GoalAt", goal)
+			player:SetAttribute("GoalName", name)
 			if mode.Blink and now >= d.nextBlink then
 				d.nextBlink = now + math.random(mode.Blink[1], mode.Blink[2])
 				player:SetAttribute("Blinking", true)

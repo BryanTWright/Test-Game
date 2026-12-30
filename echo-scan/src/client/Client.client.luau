@@ -883,7 +883,7 @@ RunService.RenderStepped:Connect(function(dt)
 	top.Text = Messages.status(state:GetAttribute("Phase"), cells, needed, state:GetAttribute("Result"))
 	hint.Text = Messages.hint(mine, player:GetAttribute("CanStruggle"), cells, needed)
 	if mine == "lobby" then
-		if state:GetAttribute("Result") == "" then top.Text = "Find the way out of the maze." end
+		if state:GetAttribute("Result") == "" then top.Text = "Find the lost team. Then get off this planet." end
 		local captain, launch = state:GetAttribute("Captain"), state:GetAttribute("Launch")
 		hint.Text = if captain == "" then "Shop at the stall, then board the Lantern Moth."
 			elseif captain == player.Name then "You are captain. Pick seats, then press Ready."
@@ -896,6 +896,17 @@ RunService.RenderStepped:Connect(function(dt)
 	elseif state:GetAttribute("Phase") == "playing" then
 		local count = if needed > 0 then ` ({cells}/{needed})` else ""
 		top.Text = state:GetAttribute("Objective") .. count
+		local goal = player:GetAttribute("GoalAt")
+		local body = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if mine == "free" and goal and body then
+			local to = (goal - body.Position) * Vector3.new(1, 0, 1)
+			local look, side = camera.CFrame.LookVector * Vector3.new(1, 0, 1), camera.CFrame.RightVector
+			if look.Magnitude > 0.01 then
+				local rooms = math.floor(to.Magnitude / Config.CellSize + 0.5)
+				local far = if rooms < 1 then "close" elseif rooms == 1 then "1 room" else `{rooms} rooms`
+				top.Text ..= `   {Messages.arrow(to:Dot(look.Unit), to:Dot(side))} {player:GetAttribute("GoalName")}, {far}`
+			end
+		end
 		if mine == "hidden" then hint.Text = `Shh... {player:GetAttribute("HideLeft") or 0}s left. Press E to get out.` end
 	end
 	showEscape(mine)

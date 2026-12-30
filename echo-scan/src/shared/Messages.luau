@@ -18,4 +18,13 @@ function Messages.hint(status, canStruggle, cells, needed)
 	return "Waiting in the lobby."
 end
 
+local ARROWS = { "↑", "↗", "→", "↘", "↓", "↙", "←", "↖" }
+
+-- Which way the goal is from where you are looking. ahead and right say how far it is
+-- in front of you and to your right (negative means behind, or to your left).
+function Messages.arrow(ahead, right)
+	local eighth = math.floor(math.atan2(right, ahead) / (math.pi / 4) + 0.5)
+	return ARROWS[eighth % 8 + 1]
+end
+
 return Messages
