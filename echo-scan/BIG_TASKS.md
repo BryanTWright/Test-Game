@@ -83,7 +83,7 @@ Shift, C, B, T, F, H and J.
   show as "???". This play session only, no saving.
 - [ ] **B39** C: on phones, make the Run and Scan buttons larger and easy to reach
   with the right thumb. They must not cover each other or the jump button.
-- [ ] **B40** New `src/shared/Roles.luau`: names, one-line descriptions and numbers
+- [x] **B40** New `src/shared/Roles.luau`: names, one-line descriptions and numbers
   for three roles, with a test added to `tools/check.sh`. Data only, nothing uses it yet.
   - Medic: rescues a teammate in 2 seconds instead of 3.
   - Scout: scans 25% further.
@@ -96,19 +96,19 @@ The lobby is 110 studs square. Spawn is in the middle, the stall is west, the sh
 north and the monsters south. **The east side is empty**, so new places go there.
 Keep the paths, the spawn and the ship's open side clear. L = `src/shared/Lobby.luau`
 
-- [ ] **B41** L: a path from the middle to a training camp in the east, matching the
+- [x] **B41** L: a path from the middle to a training camp in the east, matching the
   stall's path, with two lamps and a sign. Add `Lobby.Camp = Vector3.new(34, 0, 0)`.
-- [ ] **B42** L: a short practice course beside the camp: hurdles, low walls and
+- [x] **B42** L: a short practice course beside the camp: hurdles, low walls and
   stepping blocks, all at most 3 tall. Looks and jumping only, no timer or prizes.
-- [ ] **B43** L: three role tables at the camp, one each for Medic, Scout and
+- [x] **B43** L: three role tables at the camp, one each for Medic, Scout and
   Engineer, with a sign reading its name and description from `Roles`. Needs B40.
   Nothing to press yet; H11 makes them work.
-- [ ] **B44** L: a sign by each monster on show with its name (Hollow, Prowler) and
+- [x] **B44** L: a sign by each monster on show with its name (Hollow, Prowler) and
   one tip on how to stay safe from it.
-- [ ] **B45** C: while a crew is boarding, list who is aboard, with the captain
+- [x] **B45** C: while a crew is boarding, list who is aboard, with the captain
   first. Use the players' `Aboard` attribute and `Captain`. Show it to everyone in
   the lobby.
-- [ ] **B46** C: show the number of votes on each version's button, from the
+- [x] **B46** C: show the number of votes on each version's button, from the
   players' `Vote` attribute.
 - [ ] **B47** C: a small menu at the left edge, in the lobby only, with buttons for
   Discoveries and Controls, so phone players do not need N or H. Needs B18 and B38.

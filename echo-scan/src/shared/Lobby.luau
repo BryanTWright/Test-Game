@@ -1,5 +1,7 @@
 -- The expedition camp: spawn in the middle, supply stall to the west, the
--- Lantern Moth to the north, and our two monsters on display to the south.
+-- training camp to the east, the Lantern Moth to the north, and our two monsters on display to the south.
+local Roles = require(script.Parent.Roles)
+
 local Lobby = {}
 
 local STONE = Color3.fromRGB(72, 74, 70)
@@ -10,6 +12,12 @@ local AMBER = Color3.fromRGB(236, 200, 130)
 Lobby.Size = 110
 Lobby.Deck = Vector3.new(0, 0, 38)   -- the ship, from the lobby centre
 Lobby.Stall = Vector3.new(-34, 0, 0) -- the store
+Lobby.Camp = Vector3.new(34, 0, 0)   -- the training camp
+-- In the same order as StillerModel.Kinds.
+Lobby.MonsterTips = {
+	"HOLLOW\nKeep looking at it and it cannot move.",
+	"PROWLER\nCreaky boards wake it. Walk around them.",
+}
 
 function Lobby.build(folder, makePart, origin)
 	local function add(size, offset, colour, material)
@@ -25,9 +33,9 @@ function Lobby.build(folder, makePart, origin)
 		light.Color, light.Range, light.Brightness = AMBER, 26, 1.1
 		light.Parent = bulb
 	end
-	local function sign(target, words, height)
+	local function sign(target, words, height, size)
 		local board = Instance.new("BillboardGui")
-		board.Size = UDim2.fromOffset(220, 36)
+		board.Size = size or UDim2.fromOffset(220, 36)
 		board.StudsOffset = Vector3.new(0, height, 0)
 		board.LightInfluence = 0
 		board.MaxDistance = 120
@@ -48,11 +56,13 @@ function Lobby.build(folder, makePart, origin)
 		add(Vector3.new(1, 9, Lobby.Size), Vector3.new(side * half, 4.5, 0), STONE, Enum.Material.Brick)
 		add(Vector3.new(Lobby.Size, 9, 1), Vector3.new(0, 4.5, side * half), STONE, Enum.Material.Brick)
 	end
-	-- Paths from the middle to the stall and the ship.
+	-- Paths from the middle to the ship, the stall and the camp.
 	add(Vector3.new(6, 0.1, 26), Vector3.new(0, 0.56, 17), WOOD, Enum.Material.WoodPlanks).CanCollide = false
 	add(Vector3.new(26, 0.1, 6), Vector3.new(-15, 0.56, 0), WOOD, Enum.Material.WoodPlanks).CanCollide = false
+	add(Vector3.new(26, 0.1, 6), Vector3.new(15, 0.56, 0), WOOD, Enum.Material.WoodPlanks).CanCollide = false
 	for _, spot in { Vector3.new(-8, 0, 8), Vector3.new(8, 0, 8), Vector3.new(8, 0, 26), Vector3.new(-8, 0, 26),
-		Vector3.new(-22, 0, -9), Vector3.new(-22, 0, 9), Vector3.new(20, 0, -14), Vector3.new(-14, 0, -24) } do
+		Vector3.new(-22, 0, -9), Vector3.new(-22, 0, 9), Vector3.new(26, 0, -7), Vector3.new(26, 0, 7),
+		Vector3.new(20, 0, -14), Vector3.new(-14, 0, -24) } do
 		lamp(spot)
 	end
 
@@ -90,6 +100,42 @@ function Lobby.build(folder, makePart, origin)
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = counter
+
+	-- Training camp: a cloth shelter on four posts, open on every side.
+	local camp = Lobby.Camp
+	for _, x in { 4, 14 } do
+		for _, z in { -10, 10 } do
+			add(Vector3.new(0.7, 9, 0.7), camp + Vector3.new(x, 5, z), WOOD, Enum.Material.Wood)
+		end
+	end
+	local canopy = add(Vector3.new(12, 0.4, 22), camp + Vector3.new(9, 9.7, 0), CLOTH, Enum.Material.Fabric)
+	sign(canopy, "TRAINING CAMP", 3)
+
+	-- One table for each crew role. Nothing to press yet.
+	for i, role in Roles.List do
+		local stand = add(Vector3.new(3, 2.6, 3), camp + Vector3.new(9, 1.8, (i - 2) * 7), WOOD, Enum.Material.WoodPlanks)
+		-- Sized in studs, so neighbouring signs never overlap.
+		sign(stand, `{role.name:upper()}\n{role.about}`, 3.4, UDim2.fromScale(6.4, 1.9))
+	end
+
+	-- Practice course north of the camp, in the shapes you meet in the maze.
+	-- Nothing is over 3 tall, so every piece can be jumped.
+	local course = camp + Vector3.new(9, 0.5, 0)
+	local function block(size, z)
+		return add(size, course + Vector3.new(0, size.Y / 2, z), STONE, Enum.Material.Slate)
+	end
+	sign(block(Vector3.new(9, 1.8, 1.2), 17), "PRACTICE COURSE", 5)
+	block(Vector3.new(9, 2.6, 1.2), 24)
+	block(Vector3.new(5, 1.5, 3), 31)
+	block(Vector3.new(5, 3, 3), 36)
+	block(Vector3.new(5, 1.5, 3), 41)
+
+	-- A sign beside each monster on show, on the side nearest the middle.
+	for index, words in Lobby.MonsterTips do
+		local side = if index == 1 then -1 else 1
+		local post = add(Vector3.new(0.6, 4, 0.6), Vector3.new(side * 20, 2.5, -36), WOOD, Enum.Material.Wood)
+		sign(post, words, 4, UDim2.fromOffset(260, 72))
+	end
 end
 
 return Lobby

@@ -396,6 +396,23 @@ readyButton.TextSize = 18
 readyButton.Parent = picker
 readyButton.Activated:Connect(function() crewRemote:FireServer("ready") end)
 
+-- Everyone in the lobby sees who is aboard, captain first.
+local rosterLabel = text(0.17, 16)
+rosterLabel.TextColor3 = Color3.fromRGB(236, 200, 130)
+local function showRoster(mine)
+	local names = {}
+	for _, other in Players:GetPlayers() do
+		if other:GetAttribute("Aboard") ~= true then continue end
+		if other.Name == state:GetAttribute("Captain") then
+			table.insert(names, 1, other.DisplayName .. " (captain)")
+		else
+			table.insert(names, other.DisplayName)
+		end
+	end
+	rosterLabel.Visible = mine == "lobby" and #names > 0
+	rosterLabel.Text = "Aboard: " .. table.concat(names, ", ")
+end
+
 local function showPicker(mine)
 	local isCaptain = state:GetAttribute("Captain") == player.Name
 	crewRow.Visible = isCaptain
@@ -408,7 +425,15 @@ local function showPicker(mine)
 		button.TextTransparency = if state:GetAttribute("Captain") == player.Name then 0 else 0.5
 	end
 	picker.Visible = mine == "lobby" and player:GetAttribute("Aboard") == true
+	local votes = {}
+	for _, other in Players:GetPlayers() do
+		local vote = other:GetAttribute("Vote")
+		if vote then votes[vote] = (votes[vote] or 0) + 1 end
+	end
 	for name, button in buttons do
+		local count = votes[name] or 0
+		local tally = if count == 0 then "" elseif count == 1 then " (1 vote)" else ` ({count} votes)`
+		button.Text = `{name}{tally}\n{Config.Modes[name].about}`
 		button.BackgroundColor3 = if player:GetAttribute("Vote") == name
 			then Color3.fromRGB(0, 120, 170)
 			else Color3.fromRGB(30, 35, 55)
@@ -613,6 +638,7 @@ RunService.RenderStepped:Connect(function(dt)
 	hiding(mine)
 	body(mine, os.clock())
 	showPicker(mine)
+	showRoster(mine)
 	if mine == "lobby" then
 		local launch = state:GetAttribute("Launch")
 		zoneLabel.Text = if launch > 0 then `Lift off in {launch}...`
