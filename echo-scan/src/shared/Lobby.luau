@@ -10,6 +10,11 @@ local AMBER = Color3.fromRGB(236, 200, 130)
 Lobby.Size = 110
 Lobby.Deck = Vector3.new(0, 0, 38)   -- the ship, from the lobby centre
 Lobby.Stall = Vector3.new(-34, 0, 0) -- the store
+-- In the same order as StillerModel.Kinds.
+Lobby.MonsterTips = {
+	"HOLLOW\nKeep looking at it and it cannot move.",
+	"PROWLER\nCreaky boards wake it. Walk around them.",
+}
 
 function Lobby.build(folder, makePart, origin)
 	local function add(size, offset, colour, material)
@@ -25,9 +30,9 @@ function Lobby.build(folder, makePart, origin)
 		light.Color, light.Range, light.Brightness = AMBER, 26, 1.1
 		light.Parent = bulb
 	end
-	local function sign(target, words, height)
+	local function sign(target, words, height, size)
 		local board = Instance.new("BillboardGui")
-		board.Size = UDim2.fromOffset(220, 36)
+		board.Size = size or UDim2.fromOffset(220, 36)
 		board.StudsOffset = Vector3.new(0, height, 0)
 		board.LightInfluence = 0
 		board.MaxDistance = 120
@@ -91,9 +96,12 @@ function Lobby.build(folder, makePart, origin)
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = counter
 
-	-- Monster signs: name and tip for each monster on show to the south.
-	sign(counter, "HOLLOW: stay out of its sight or it sees you first", 0)
-	sign(counter, "PROWLER: listen for dragging steps and look behind you often", 0)
+	-- A sign beside each monster on show, on the side nearest the middle.
+	for index, words in Lobby.MonsterTips do
+		local side = if index == 1 then -1 else 1
+		local post = add(Vector3.new(0.6, 4, 0.6), Vector3.new(side * 20, 2.5, -36), WOOD, Enum.Material.Wood)
+		sign(post, words, 4, UDim2.fromOffset(260, 72))
+	end
 end
 
 return Lobby
