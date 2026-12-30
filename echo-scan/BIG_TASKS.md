@@ -96,7 +96,7 @@ The lobby is 110 studs square. Spawn is in the middle, the stall is west, the sh
 north and the monsters south. **The east side is empty**, so new places go there.
 Keep the paths, the spawn and the ship's open side clear. L = `src/shared/Lobby.luau`
 
-- [ ] **B41** L: a path from the middle to a training camp in the east, matching the
+- [x] **B41** L: a path from the middle to a training camp in the east, matching the
   stall's path, with two lamps and a sign. Add `Lobby.Camp = Vector3.new(34, 0, 0)`.
 - [ ] **B42** L: a short practice course beside the camp: hurdles, low walls and
   stepping blocks, all at most 3 tall. Looks and jumping only, no timer or prizes.
