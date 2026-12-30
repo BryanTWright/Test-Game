@@ -1,5 +1,5 @@
--- Our two original monsters: the Hollow (tall, crowned with broken branches)
--- and the Prowler (a hunched stone beast). Each has a resting and a reaching pose.
+-- Our three original monsters: the Hollow (tall, crowned with broken branches),
+-- the Prowler (a hunched stone beast) and the Shroud (hooded, with long fingers). Each has a resting and a reaching pose.
 local StillerModel = {}
 
 local STONE = Color3.fromRGB(128, 130, 124)
@@ -92,9 +92,18 @@ local SHAPES = {
 		{ "Tail", Vector3.new(0.45, 0.45, 1.3), STONE, at(0, -0.6, 4, 22) },
 		{ "Tail", Vector3.new(0.3, 0.3, 1.3), STONE, at(0, -0.1, 4.8, 34) },
 	},
+	-- The Shroud is sculpted (tools/make_shroud.py). These unseen boxes are all the world
+	-- needs: they say roughly where it is, and the scanner works out the true shape.
+	Shroud = {
+		{ "Torso", Vector3.new(2, 2, 1.8), STONE, at(0, 0, 0) },
+		{ "Body", Vector3.new(4.2, 3, 3.8), STONE, at(0, -2, 0) },
+		{ "Head", Vector3.new(3, 2.8, 2.8), DARK, at(0, 2.4, -0.2) },
+		{ "Arms", Vector3.new(4, 3, 4), BONE, at(0, 0.6, -2.4) },
+	},
 }
 
-StillerModel.Kinds = { "Hollow", "Prowler" }
+StillerModel.Kinds = { "Hollow", "Prowler", "Shroud" }
+local SCULPTED = { Shroud = true }
 
 function StillerModel.pose(model, awake)
 	local torso = model.PrimaryPart
@@ -118,6 +127,7 @@ function StillerModel.build(kind, parent, base, makePart)
 		p.Material = if name == "Eye" then Enum.Material.Neon else Enum.Material.Slate
 		p.CanCollide = false
 		p.CFrame = centre * rest
+		if SCULPTED[kind] then p.Transparency = 1 end
 		-- Uneven stone, so no two look quite the same.
 		if colour == STONE or colour == DARK then
 			p.Color = colour:Lerp(Color3.new(0, 0, 0), math.random() * 0.25)
@@ -131,9 +141,53 @@ function StillerModel.build(kind, parent, base, makePart)
 			p:SetAttribute("Reach", reach or rest)
 		end
 	end
+	if SCULPTED[kind] then model:SetAttribute("Sculpt", kind) end
 	StillerModel.pose(model, false)
 	model.Parent = parent
 	return model
+end
+
+-- A sculpted monster you can see, for the lobby: two wedges make each triangle.
+local SHADES = { STONE, BONE, DARK, Color3.fromRGB(232, 226, 204), Color3.fromRGB(255, 244, 180), Color3.fromRGB(8, 7, 7) }
+local THICK = 0.05
+
+local function wedge(model, colour, shade, size, place)
+	local p = Instance.new("WedgePart")
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+	p.Material = if shade == 5 then Enum.Material.Neon elseif shade == 6 then Enum.Material.SmoothPlastic else Enum.Material.Slate
+	p.Color = colour
+	p.Size = size
+	p.CFrame = place
+	p.Parent = model
+end
+
+local function triangle(model, centre, shade, a, b, c)
+	local ab, ac, bc = b - a, c - a, c - b
+	local abd, acd, bcd = ab:Dot(ab), ac:Dot(ac), bc:Dot(bc)
+	-- Put the longest side opposite a.
+	if abd > acd and abd > bcd then
+		a, c = c, a
+	elseif acd > bcd and acd > abd then
+		a, b = b, a
+	end
+	ab, ac, bc = b - a, c - a, c - b
+	local right = ac:Cross(ab).Unit
+	local up = bc:Cross(right).Unit
+	local back = bc.Unit
+	local height = math.abs(ab:Dot(up))
+	local colour = SHADES[shade]
+	wedge(model, colour, shade, Vector3.new(THICK, height, math.abs(ab:Dot(back))),
+		centre * CFrame.fromMatrix((a + b) / 2, right, up, back))
+	wedge(model, colour, shade, Vector3.new(THICK, height, math.abs(ac:Dot(back))),
+		centre * CFrame.fromMatrix((a + c) / 2, -right, up, -back))
+end
+
+-- Call on a model made by build. triangles comes from SculptRay.decode.
+function StillerModel.solid(model, triangles)
+	local centre = model.PrimaryPart.CFrame
+	for _, t in triangles do
+		triangle(model, centre, t.shade, Vector3.new(t[1], t[2], t[3]), Vector3.new(t[4], t[5], t[6]), Vector3.new(t[7], t[8], t[9]))
+	end
 end
 
 return StillerModel

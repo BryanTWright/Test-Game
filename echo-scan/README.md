@@ -61,8 +61,9 @@ three files, copy each asset id into `Config.Sounds` as `rbxassetid://NUMBER`,
 set its `speed` to 1, then rebuild.
 
 ## Monsters
-Both are our own designs: **the Hollow**, tall with a cracked bone mask and a crown
-of broken branches, and **the Prowler**, a hunched stone beast with back spines.
+All are our own designs: **the Hollow**, tall with a cracked bone mask and a crown
+of broken branches, and **the Prowler**, a hunched stone beast with back spines. **The Shroud**
+is a hooded, robed figure with a broken mask and long fingers.
 Colours live in `src/shared/Palette.luau`, shapes in `src/shared/StillerModel.luau`.
 
 ## The story

@@ -17,6 +17,7 @@ Lobby.Camp = Vector3.new(34, 0, 0)   -- the training camp
 Lobby.MonsterTips = {
 	"HOLLOW\nKeep looking at it and it cannot move.",
 	"PROWLER\nWatch it too. Creaky boards wake it.",
+	"SHROUD\nWho is under the hood? Do not look away.",
 }
 
 -- Returns the prompts on the role tables, by role key. The server decides what they do.
@@ -143,8 +144,7 @@ function Lobby.build(folder, makePart, origin)
 
 	-- A sign beside each monster on show, on the side nearest the middle.
 	for index, words in Lobby.MonsterTips do
-		local side = if index == 1 then -1 else 1
-		local post = add(Vector3.new(0.6, 4, 0.6), Vector3.new(side * 20, 2.5, -36), WOOD, Enum.Material.Wood)
+		local post = add(Vector3.new(0.6, 4, 0.6), Vector3.new(({ -20, 20, 7 })[index], 2.5, -36), WOOD, Enum.Material.Wood)
 		sign(post, words, 4, UDim2.fromOffset(260, 72))
 	end
 	return rolePrompts

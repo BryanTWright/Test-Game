@@ -10,6 +10,7 @@ local Layout = require(ReplicatedStorage.Shared.Layout)
 local Palette = require(ReplicatedStorage.Shared.Palette)
 local Roles = require(ReplicatedStorage.Shared.Roles)
 local DotGrid = require(ReplicatedStorage.Shared.DotGrid)
+local SculptRay = require(ReplicatedStorage.Shared.SculptRay)
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -54,16 +55,33 @@ local function newGrid()
 	return DotGrid.new(if phone then Config.PhoneDotSpacing else Config.DotSpacing, if phone then Config.PhoneDots else Config.MaxDots)
 end
 local dots, grid = {}, newGrid()
-local ghosts = {} -- dots on moving things fade quickly
+local ghosts = {} -- dots on moving things fade after a while
+local ghostAt = {} -- the fading dot already on each spot, so staring does not pile them up
 
-local function place(position, kind)
+-- tone is set for points on a sculpted monster, which get much finer dots.
+local function place(position, kind, tone)
 	local moving = kind == "stiller" or kind == "statue" or kind == "friend"
 	local dot
 	if moving then
+		local fine = if tone then 10 else 3
+		local key = `{kind}:{math.floor(position.X * fine)}:{math.floor(position.Y * fine)}:{math.floor(position.Z * fine)}`
+		local expires = os.clock() + (if kind == "friend" then 1.2 else Config.MonsterDotSeconds)
+		if ghostAt[key] then
+			ghostAt[key].expires = expires
+			return
+		end
 		dot = newDot()
-		table.insert(ghosts, { dot = dot, expires = os.clock() + (if kind == "statue" then 4 else 1.2) })
+		ghostAt[key] = { dot = dot, expires = expires, key = key }
+		table.insert(ghosts, ghostAt[key])
+		if #ghosts > 9000 then
+			local oldest = table.remove(ghosts, 1)
+			ghostAt[oldest.key] = nil
+			oldest.dot:Destroy()
+		end
 	else
-		local slot = DotGrid.claim(grid, position.X, position.Y, position.Z, kind or "wall")
+		-- Floors and ceilings are painted more thinly, so walls stay much longer. Wall art is finer.
+		local fine = if kind == "floor" or kind == "ceiling" then 0.5 elseif kind == "art" then 2 else 1
+		local slot = DotGrid.claim(grid, position.X * fine, position.Y * fine, position.Z * fine, kind or "wall")
 		if not slot then return end -- already painted
 		dot = dots[slot]
 		if not dot then
@@ -75,12 +93,18 @@ local function place(position, kind)
 	local skin = Palette.Skins[player:GetAttribute("DotSkin") or ""]
 	if skin and not moving and not Palette.Fixed[kind or "wall"] then colour = colour:Lerp(skin, 0.7) end
 	dot.Color = Palette.shade(colour, kind or "wall", position)
+	if tone then
+		local c = dot.Color
+		dot.Color = if tone == "eye" then Color3.fromRGB(255, 244, 180)
+			else Color3.new(math.min(c.R * tone, 1), math.min(c.G * tone, 1), math.min(c.B * tone, 1))
+		dot.Size = if tone == "eye" then Vector3.new(0.13, 0.13, 0.13) else Vector3.new(0.08, 0.08, 0.08)
+	end
 	dot.Position = position
 end
 
 local function clearDots()
 	dotFolder:ClearAllChildren()
-	dots, grid, ghosts = {}, newGrid(), {}
+	dots, grid, ghosts, ghostAt = {}, newGrid(), {}, {}
 end
 
 -- A vault door that opens or a floor that breaks takes its dots with it.
@@ -168,22 +192,58 @@ end
 local params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Exclude
 
+-- Sculpted monsters are only invisible boxes in the world. Their true shape is worked out here.
+local shroud = {
+	statue = SculptRay.build(require(ReplicatedStorage.Shared.ShroudRest)),
+	stiller = SculptRay.build(require(ReplicatedStorage.Shared.ShroudAwake)),
+}
+-- Brightness of stone, mask, cloth, fangs and eyes. The last shade, a hole, paints nothing.
+local TONES = { 0.8, 1.2, 0.45, 1.5, "eye" }
+
+-- Returns where the scan lands, what is there, and the shade on a sculpted monster.
+local function look(direction)
+	local from = camera.CFrame.Position
+	local range = Config.ScanRange * roleValue("ScanRange", 1)
+	local skip = { player.Character, dotFolder }
+	for _ = 1, 4 do
+		params.FilterDescendantsInstances = skip
+		local hit = workspace:Raycast(from, direction * range, params)
+		if not hit then return nil end
+		local model = hit.Instance:FindFirstAncestorOfClass("Model")
+		local kind = hit.Instance:GetAttribute("ScanKind")
+		if not model or model:GetAttribute("Sculpt") == nil then return hit.Position, kind, hit.Instance, model end
+		local torso = model.PrimaryPart
+		if torso then
+			local o = torso.CFrame:PointToObjectSpace(from)
+			local d = torso.CFrame:VectorToObjectSpace(direction)
+			local distance, shade, light = SculptRay.cast(shroud[kind] or shroud.statue, o.X, o.Y, o.Z, d.X, d.Y, d.Z)
+			if distance and distance <= range then
+				return from + direction * distance, kind, hit.Instance, model, shade, light
+			end
+		end
+		table.insert(skip, model) -- the ray slipped past it
+	end
+	return nil
+end
+
 local function ray(spread)
 	local direction = (camera.CFrame
 		* CFrame.Angles(0, 0, math.random() * math.pi * 2)
 		* CFrame.Angles(math.sqrt(math.random()) * spread, 0, 0)).LookVector
-	params.FilterDescendantsInstances = { player.Character, dotFolder }
-	local hit = workspace:Raycast(camera.CFrame.Position, direction * Config.ScanRange * roleValue("ScanRange", 1), params)
-	if not hit then return end
-	local kind = hit.Instance:GetAttribute("ScanKind")
-	local model = hit.Instance:FindFirstAncestorOfClass("Model")
+	local position, kind, _, model, shade, light = look(direction)
+	if not position then return end
 	if model and Players:GetPlayerFromCharacter(model) then kind = "friend" end
-	place(hit.Position, kind)
-	beam(hit.Position)
+	if not shade then
+		place(position, kind)
+	elseif TONES[shade] then
+		local tone = TONES[shade]
+		place(position, kind, if tone == "eye" then tone else tone * light)
+	end
+	beam(position)
 	-- Share a sample of what stays put. Moving things are never shared.
 	local shared = kind or "wall"
 	if shared ~= "friend" and shared ~= "stiller" and shared ~= "statue" and #outgoing < 40 and math.random() < 0.35 then
-		table.insert(outgoing, { hit.Position, shared })
+		table.insert(outgoing, { position, shared })
 	end
 	if kind == "hide" and model and os.clock() > (reported[model] or 0) then
 		reported[model] = os.clock() + 1
@@ -779,6 +839,7 @@ RunService.RenderStepped:Connect(function(dt)
 
 	for i = #ghosts, 1, -1 do
 		if os.clock() > ghosts[i].expires then
+			ghostAt[ghosts[i].key] = nil
 			ghosts[i].dot:Destroy()
 			table.remove(ghosts, i)
 		end

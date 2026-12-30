@@ -49,11 +49,12 @@ return {
 	BlinkLength = 0.4,
 	Intermission = 15,     -- time to pick a version
 	-- Scanner dots. A spot that already has one is skipped, so rooms stay painted.
-	MaxDots = 12000,       -- then the oldest dot moves
-	DotSpacing = 0.7,      -- studs between dots
+	MaxDots = 30000,       -- then the oldest dot moves
+	DotSpacing = 0.9,      -- studs between dots
 	PhoneDots = 5000,      -- phones and tablets keep fewer, a little further apart
-	PhoneDotSpacing = 0.9,
+	PhoneDotSpacing = 1.2,
 	ScanRange = 70,
+	MonsterDotSeconds = 10, -- how long monsters and statues stay lit
 
 	-- Scanning makes noise. Noise, above, is how loud each version is (0 is silent).
 	Noise = {

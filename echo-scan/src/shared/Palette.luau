@@ -12,9 +12,10 @@ local Palette = {
 		hide = rgb(176, 136, 206),
 		chime = rgb(120, 206, 196), vault = rgb(96, 150, 214), relic = rgb(250, 226, 140),
 		crack = rgb(206, 128, 96),
+		art = rgb(255, 238, 190),
 	},
 	-- Kinds that keep their own colour whatever dot colour you wear, so you can spot them.
-	Fixed = { power = true, exit = true, hide = true, chime = true, vault = true, relic = true, crack = true },
+	Fixed = { power = true, exit = true, hide = true, chime = true, vault = true, relic = true, crack = true, art = true },
 	Film = {
 		Saturation = -0.7,
 		Contrast = 0.22,

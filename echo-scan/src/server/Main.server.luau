@@ -18,6 +18,9 @@ local Distress = require(ReplicatedStorage.Shared.Distress)
 local Vault = require(ReplicatedStorage.Shared.Vault)
 local Crack = require(ReplicatedStorage.Shared.Crack)
 local Noise = require(ReplicatedStorage.Shared.Noise)
+local WallArt = require(ReplicatedStorage.Shared.WallArt)
+local Props = require(ReplicatedStorage.Shared.Props)
+local SculptRay = require(ReplicatedStorage.Shared.SculptRay)
 
 local N, CELL, HEIGHT = Config.GridSize, Config.CellSize, Config.WallHeight
 local BLACK = Color3.new(0, 0, 0)
@@ -104,12 +107,15 @@ spawnPad.Parent = workspace
 local rolePrompts = Lobby.build(workspace, plainPart, LOBBY)
 Ship.build(workspace, plainPart, DECK)
 
--- Both monsters on show in the lobby, so you can study them safely.
+-- All the monsters on show in the lobby, so you can study them safely.
 for index, kind in StillerModel.Kinds do
-	local spot = LOBBY + Vector3.new(if index == 1 then -26 else 26, 0, -40)
+	local spot = LOBBY + Vector3.new(({ -26, 26, 0 })[index], 0, -40)
 	part(workspace, Vector3.new(6, 1.4, 6), spot + Vector3.new(0, 1, 0)).Color = Color3.fromRGB(80, 82, 78)
 	local model = StillerModel.build(kind, workspace, spot + Vector3.new(0, 2.8, 0), plainPart)
 	StillerModel.pose(model, true)
+	if model:GetAttribute("Sculpt") then
+		StillerModel.solid(model, SculptRay.decode(require(ReplicatedStorage.Shared.ShroudLobby)))
+	end
 	-- Turn to face the middle of the lobby.
 	local pivot = model.PrimaryPart.Position
 	model:PivotTo(CFrame.lookAt(pivot, Vector3.new(LOBBY.X, pivot.Y, LOBBY.Z)))
@@ -199,6 +205,19 @@ local function buildHidingPlace(room, cornerIndex)
 	table.insert(hidingPlaces, { model = model, room = room, inside = base + Vector3.new(0, 3, 0), use = Hiding.new() })
 end
 
+-- One obstacle from Props, turned by a quarter turn or three.
+local function buildProp(prop, base, rng)
+	local turn = CFrame.new(base) * CFrame.Angles(0, math.rad(90 * rng:NextInteger(0, 3)), 0)
+	for _, piece in prop.pieces do
+		local shape, x, y, z, w, h, d, lean = table.unpack(piece)
+		local pillar = shape == "pillar" -- a cylinder lies along X, so stand it up
+		local p = part(mapFolder, if pillar then Vector3.new(h, w, d) else Vector3.new(w, h, d), base, prop.kind)
+		if pillar then p.Shape = Enum.PartType.Cylinder end
+		if shape == "ball" then p.Shape = Enum.PartType.Ball end
+		p.CFrame = turn * CFrame.new(x, y, z) * CFrame.Angles(0, 0, math.rad((lean or 0) + (if pillar then 90 else 0)))
+	end
+end
+
 -- keep is the corner number to leave empty for a hiding place, or nil.
 -- bare means nothing goes in the middle of the room.
 local function decorate(i, rng, keep, bare)
@@ -206,23 +225,15 @@ local function decorate(i, rng, keep, bare)
 	local zone = Layout.zone(N, x, y)
 	local centre = cellPosition(i)
 	local size = Layout.MaxObstacle
+	local used = {} -- corners that already hold something
 	for c, corner in Layout.corners() do
-		if c == keep or rng:NextNumber() > 0.3 then continue end
-		local base = centre + Vector3.new(corner[1], 0, corner[2])
-		if zone == 1 then
-			part(mapFolder, Vector3.new(2, HEIGHT, 2), base + Vector3.new(0, HEIGHT / 2, 0), "wall1")
-		elseif zone == 2 then
-			part(mapFolder, Vector3.new(size, rng:NextNumber(3, 7), size), base + Vector3.new(0, 2, 0), "hedge")
-		elseif zone == 3 then
-			part(mapFolder, Vector3.new(size, 5, 1.2), base + Vector3.new(0, 2.5, 0), "wall3")
-		else
-			part(mapFolder, Vector3.new(size, 3, size), base + Vector3.new(0, 1.5, 0), "crate")
-			part(mapFolder, Vector3.new(2, 2, 2), base + Vector3.new(0, 4, 0), "crate")
-		end
+		if c == keep or rng:NextNumber() > 0.35 then continue end
+		used[c] = true
+		buildProp(Props.Zones[zone][rng:NextInteger(1, #Props.Zones[zone])], centre + Vector3.new(corner[1], 0, corner[2]), rng)
 	end
 	-- Low walls and broken columns in corners
 	for c, corner in Layout.corners() do
-		if c == keep or rng:NextNumber() > 0.4 then continue end
+		if c == keep or used[c] or rng:NextNumber() > 0.4 then continue end
 		local base = centre + Vector3.new(corner[1], 0, corner[2])
 		local height = rng:NextNumber(1.5, 3)
 		if zone == 1 or zone == 2 then
@@ -241,7 +252,7 @@ local function decorate(i, rng, keep, bare)
 	-- Stepping blocks in The Workshop (zone 4)
 	if zone == 4 then
 		for c, corner in Layout.corners() do
-			if c == keep or rng:NextNumber() > 0.3 then continue end
+			if c == keep or used[c] or rng:NextNumber() > 0.3 then continue end
 			local base = centre + Vector3.new(corner[1], 0, corner[2])
 			-- One block 2.5 tall beside one 5 tall
 			part(mapFolder, Vector3.new(1.7, 2.5, 2), base + Vector3.new(-0.85, 1.25, 0), "crate")
@@ -532,6 +543,17 @@ local function buildMap()
 	local function wall(x, z, alongX, zone)
 		local size = if alongX then Vector3.new(CELL + 1, HEIGHT, 1) else Vector3.new(1, HEIGHT, CELL + 1)
 		part(mapFolder, size, Vector3.new(x, HEIGHT / 2, z), "wall" .. zone)
+		if rng:NextInteger(1, WallArt.OneIn) ~= 1 then return end
+		-- On one face of the wall. Outer walls always face into the maze.
+		local across = if alongX then z else x
+		local face = if across <= 0 then 1 elseif across >= N * CELL then -1 else rng:NextInteger(0, 1) * 2 - 1
+		local out = face * (0.5 + WallArt.Thick / 2)
+		for _, box in WallArt.Pieces[rng:NextInteger(1, #WallArt.Pieces)].boxes do
+			local art = part(mapFolder,
+				if alongX then Vector3.new(box[3], box[4], WallArt.Thick) else Vector3.new(WallArt.Thick, box[4], box[3]),
+				if alongX then Vector3.new(x + box[1], box[2], z + out) else Vector3.new(x + out, box[2], z + box[1]), "art")
+			art.CanCollide = false
+		end
 	end
 	for i = 1, N * N do
 		local x, y = Maze.coords(N, i)
@@ -1121,7 +1143,7 @@ end
 -- Show one explorer's dots to the rest of the team.
 local SHARED = { wall = true, floor = true, ceiling = true, wall1 = true, wall2 = true, wall3 = true,
 	wall4 = true, hedge = true, crate = true, sludge = true, board = true, power = true, exit = true, hide = true,
-	chime = true, vault = true, relic = true, crack = true }
+	chime = true, vault = true, relic = true, crack = true, art = true }
 dotsRemote.OnServerEvent:Connect(function(player, batch)
 	local d = data[player]
 	local r = root(player)

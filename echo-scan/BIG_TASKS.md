@@ -256,3 +256,17 @@ The store may sell sled colours. It must never sell scans, battery, parts or spe
 for the sled. No countdown offers and no offers on screen in the maze.
 
 **Rescues are always free.** Never sell a rescue, a revive or a way out of a grab.
+
+## Next version: clues and stun items (for Claude)
+
+**Local model: do not start these.** Found by playing, never sold.
+
+- [ ] **C1 stun-item.** The Tuning Fork: hidden in one room each round (Hybrid and
+  Scary). Striking it freezes every Stiller within 30 studs for 8 seconds. One use.
+  The server decides where it is, who holds it and what it freezes.
+- [ ] **C2 clues.** Three carvings to scan that lead to the fork, each with its own
+  dot colour: the first names the area, the second points an arrow, the third marks
+  the room. Never needed to win the round.
+- [ ] **C3 clue-card.** Clues found so far stay on screen for the whole crew.
+- [ ] **C4 more-items.** After playtesting C1: a lamp that stuns one monster you aim
+  at, and a wind-up toy that lures them away. All numbers in `Config`.

@@ -19,6 +19,7 @@ Discoveries.List = {
 	{ name = "Echo Chime", about = "Ring all of them and something opens.", kinds = { "chime" } },
 	{ name = "Vault Door", about = "Sealed tight. It is listening for something.", kinds = { "vault" } },
 	{ name = "The First Lantern", about = "Left here by someone who came before you.", kinds = { "relic" } },
+	{ name = "Wall Carving", about = "Someone was here, and left a picture.", kinds = { "art" } },
 	{ name = "Cracked Floor", about = "Fine to cross. Just do not stop on it.", kinds = { "crack" } },
 }
 
