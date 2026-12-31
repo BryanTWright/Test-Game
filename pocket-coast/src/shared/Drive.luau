@@ -82,7 +82,7 @@ function Drive.step(car, input, dt, onSand)
 
 	-- The travel direction chases the nose: quickly with grip, lazily in a drift.
 	local slip = (car.heading - move + math.pi) % (2 * math.pi) - math.pi
-	move += slip * (1 - math.exp(-(if drifting then f.DriftGrip else f.Grip) * dt))
+	move += slip * (1 - math.exp(-(if drifting then f.DriftGrip else f.Grip) * (f.GripScale or 1) * dt))
 	local mx, mz = Drive.axes(move)
 	car.vx, car.vz = mx * forward, mz * forward
 	car.x += car.vx * dt

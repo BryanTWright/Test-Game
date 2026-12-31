@@ -1,4 +1,22 @@
-<roblox version="4"><Item class="Workspace" referent="R1"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool></Properties></Item><Item class="Players" referent="R2"><Properties><string name="Name">Players</string><bool name="CharacterAutoLoads">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="R3"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="R4"><Properties><string name="Name">Shared</string></Properties><Item class="ModuleScript" referent="R5"><Properties><string name="Name">CarBody</string><ProtectedString name="Source">-- The toy car's looks. Used for your own car and for everyone else's. Forward is -Z.
+<roblox version="4"><Item class="Workspace" referent="R1"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool></Properties></Item><Item class="Players" referent="R2"><Properties><string name="Name">Players</string><bool name="CharacterAutoLoads">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="R3"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="R4"><Properties><string name="Name">Shared</string></Properties><Item class="ModuleScript" referent="R5"><Properties><string name="Name">Arctic</string><ProtectedString name="Source">-- The three Arctic stretches, as pieces for Road.build. No Roblox objects.
+local function weave(angle, straight, radius, cycles)
+	local pieces = { { "straight", 180 } }
+	for _ = 1, cycles do
+		table.insert(pieces, { "turn", angle, radius })
+		table.insert(pieces, { "straight", straight })
+		table.insert(pieces, { "turn", -angle, radius })
+		table.insert(pieces, { "straight", straight })
+	end
+	table.insert(pieces, { "straight", 180 })
+	return pieces
+end
+
+return {
+	{ name = "Husky Trail", pieces = weave(30, 130, 140, 3) },
+	{ name = "Frozen Fjord", pieces = weave(-45, 200, 120, 4) },
+	{ name = "North Pole Run", pieces = weave(40, 170, 110, 4) },
+}
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R6"><Properties><string name="Name">CarBody</string><ProtectedString name="Source">-- The toy car's looks. Used for your own car and for everyone else's. Forward is -Z.
 local CarBody = {}
 local rgb = Color3.fromRGB
 
@@ -120,7 +138,7 @@ function CarBody.new(colour, name)
 end
 
 return CarBody
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R6"><Properties><string name="Name">Cars</string><ProtectedString name="Source">-- The ten vehicles of stage 3, in lobby order. Each has its own top speed,
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R7"><Properties><string name="Name">Cars</string><ProtectedString name="Source">-- The ten vehicles of stage 3, in lobby order. Each has its own top speed,
 -- acceleration, braking, turning, grip, off-road share of top speed, weight,
 -- boost charge time (seconds to fill, so lower fills faster) and boost
 -- strength. No Roblox objects, so it can be tested by itself.
@@ -147,7 +165,7 @@ function Cars.get(id)
 end
 
 return Cars
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R7"><Properties><string name="Name">Checkpoints</string><ProtectedString name="Source">-- The countdown for a stretch: reach each checkpoint in order, in time,
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R8"><Properties><string name="Name">Checkpoints</string><ProtectedString name="Source">-- The countdown for a stretch: reach each checkpoint in order, in time,
 -- before the clock runs out. No Roblox objects, so it can be tested by itself.
 local Checkpoints = {}
 
@@ -176,7 +194,7 @@ function Checkpoints.reach(c, number, bonus)
 end
 
 return Checkpoints
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R8"><Properties><string name="Name">CityNewYork</string><ProtectedString name="Source">-- New York: 1 stud = 2 metres. Made by tools/make_cities.py; change it there.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R9"><Properties><string name="Name">CityNewYork</string><ProtectedString name="Source">-- New York: 1 stud = 2 metres. Made by tools/make_cities.py; change it there.
 -- No Roblox objects, so it can be tested by itself.
 return {
 	id = "new-york", name = "New York",
@@ -264,7 +282,7 @@ return {
 		{ x = -69, z = 92, tiers = { { shape = "block", w = 23, h = 16, d = 16, rgb = { 188, 170, 146 } } } },
 	},
 }
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R9"><Properties><string name="Name">CitySanFrancisco</string><ProtectedString name="Source">-- San Francisco: 1 stud = 2 metres. Made by tools/make_cities.py; change it there.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R10"><Properties><string name="Name">CitySanFrancisco</string><ProtectedString name="Source">-- San Francisco: 1 stud = 2 metres. Made by tools/make_cities.py; change it there.
 -- No Roblox objects, so it can be tested by itself.
 return {
 	id = "san-francisco", name = "San Francisco",
@@ -356,7 +374,7 @@ return {
 		{ x = -77, z = 14, tiers = { { shape = "block", w = 21, h = 18, d = 13, rgb = { 232, 222, 204 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 150, 92, 74 } } } },
 	},
 }
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R10"><Properties><string name="Name">Conditions</string><ProtectedString name="Source">-- Times of day and weather: the numbers that set the look, and how slippery the road gets.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R11"><Properties><string name="Name">Conditions</string><ProtectedString name="Source">-- Times of day and weather: the numbers that set the look, and how slippery the road gets.
 -- No Roblox objects, so it can be tested by itself.
 local Conditions = {}
 
@@ -403,10 +421,11 @@ function Conditions.pick(random)
 end
 
 return Conditions
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R11"><Properties><string name="Name">Course</string><ProtectedString name="Source">-- Where each of the ten stretches sits in the world, and how far along one you are.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R12"><Properties><string name="Name">Course</string><ProtectedString name="Source">-- Where each of the ten stretches sits in the world, and how far along one you are.
 -- No Roblox objects, so it can be tested by itself.
 local Road = require("./Road")
 local Stretches = require("./Stretches")
+local Arctic = require("./Arctic") -- stretches 11 to 13
 
 local Course = {}
 
@@ -423,7 +442,8 @@ local built = {}
 
 function Course.get(n)
 	if built[n] then return built[n] end
-	local pieces = table.clone(Stretches.List[n].pieces)
+	local stretch = Stretches.List[n] or Arctic[n - 10]
+	local pieces = table.clone(stretch.pieces)
 	table.insert(pieces, 1, { "straight", Course.LeadIn })
 	table.insert(pieces, { "straight", Course.LeadOut })
 	local points = Road.build(pieces, (n - 1) * Course.Spacing, Course.LeadIn, 0)
@@ -433,7 +453,7 @@ function Course.get(n)
 		along[i] = along[i - 1] + math.sqrt(dx * dx + dz * dz)
 	end
 	local course = {
-		number = n, name = Stretches.List[n].name, points = points, along = along,
+		number = n, name = stretch.name, points = points, along = along,
 		startAt = Course.LeadIn, endAt = along[#points] - Course.LeadOut,
 	}
 	built[n] = course
@@ -469,7 +489,7 @@ end
 Course.Total = Course.Rows * Course.PerStretch
 
 return Course
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R12"><Properties><string name="Name">Courses</string><ProtectedString name="Source">-- The four stage 3 courses, each a list of road and boat legs. A leg's
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R13"><Properties><string name="Name">Courses</string><ProtectedString name="Source">-- The four stage 3 courses, each a list of road and boat legs. A leg's
 -- seconds is the rough time for that leg. No Roblox objects, so it can be
 -- tested by itself.
 local Courses = {}
@@ -523,7 +543,7 @@ function Courses.get(id)
 end
 
 return Courses
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R13"><Properties><string name="Name">Drive</string><ProtectedString name="Source">-- How the car moves. No Roblox objects, so it can be tested by itself.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R14"><Properties><string name="Name">Drive</string><ProtectedString name="Source">-- How the car moves. No Roblox objects, so it can be tested by itself.
 -- heading is a turn about the up axis in radians, matching CFrame.Angles(0, heading, 0).
 local Drive = {}
 
@@ -607,7 +627,7 @@ function Drive.step(car, input, dt, onSand)
 
 	-- The travel direction chases the nose: quickly with grip, lazily in a drift.
 	local slip = (car.heading - move + math.pi) % (2 * math.pi) - math.pi
-	move += slip * (1 - math.exp(-(if drifting then f.DriftGrip else f.Grip) * dt))
+	move += slip * (1 - math.exp(-(if drifting then f.DriftGrip else f.Grip) * (f.GripScale or 1) * dt))
 	local mx, mz = Drive.axes(move)
 	car.vx, car.vz = mx * forward, mz * forward
 	car.x += car.vx * dt
@@ -619,7 +639,7 @@ function Drive.speed(car)
 end
 
 return Drive
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R14"><Properties><string name="Name">Format</string><ProtectedString name="Source">-- Times on screen: clocks, countdowns and gaps between racers.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R15"><Properties><string name="Name">Format</string><ProtectedString name="Source">-- Times on screen: clocks, countdowns and gaps between racers.
 -- No Roblox objects, so it can be tested by itself.
 local Format = {}
 
@@ -644,7 +664,7 @@ function Format.gap(seconds)
 end
 
 return Format
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R15"><Properties><string name="Name">Garage</string><ProtectedString name="Source">-- Coins won by racing, and what they buy: paints and trails. Never Robux.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R16"><Properties><string name="Name">Garage</string><ProtectedString name="Source">-- Coins won by racing, and what they buy: paints and trails. Never Robux.
 -- No Roblox objects, so it can be tested by itself.
 local Garage = {}
 
@@ -678,7 +698,7 @@ function Garage.equip(g, item)
 end
 
 return Garage
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R16"><Properties><string name="Name">Ghost</string><ProtectedString name="Source">-- A recording of a best run, played back as a ghost car. No Roblox objects,
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R17"><Properties><string name="Name">Ghost</string><ProtectedString name="Source">-- A recording of a best run, played back as a ghost car. No Roblox objects,
 -- so it can be tested by itself.
 local Ghost = {}
 
@@ -713,7 +733,7 @@ function Ghost.at(g, t)
 end
 
 return Ghost
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R17"><Properties><string name="Name">Grid</string><ProtectedString name="Source">-- The start grid: two cars a row, 12 studs apart side to side, rows 14 studs
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R18"><Properties><string name="Name">Grid</string><ProtectedString name="Source">-- The start grid: two cars a row, 12 studs apart side to side, rows 14 studs
 -- apart, behind the start line. No Roblox objects, so it can be tested by itself.
 local Grid = {}
 
@@ -728,7 +748,7 @@ function Grid.slot(i, x, z, heading)
 end
 
 return Grid
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R18"><Properties><string name="Name">Paints</string><ProtectedString name="Source">-- Looks for your car: 12 paints and 6 trails. One of each is free. Prices are
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R19"><Properties><string name="Name">Paints</string><ProtectedString name="Source">-- Looks for your car: 12 paints and 6 trails. One of each is free. Prices are
 -- coins won by racing, never Robux. No Roblox objects, so it can be tested
 -- by itself.
 local Paints = {}
@@ -758,7 +778,7 @@ Paints.Trails = {
 }
 
 return Paints
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R19"><Properties><string name="Name">Road</string><ProtectedString name="Source">-- Builds a road from pieces: { "straight", length } or { "turn", degrees, radius }.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R20"><Properties><string name="Name">Road</string><ProtectedString name="Source">-- Builds a road from pieces: { "straight", length } or { "turn", degrees, radius }.
 -- Positive degrees turns right, which makes the heading smaller. Forward is
 -- (-sin h, -cos h) for (x, z). No Roblox objects, so it can be tested by itself.
 local Road = {}
@@ -809,7 +829,7 @@ function Road.build(pieces, x, z, heading)
 end
 
 return Road
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R20"><Properties><string name="Name">Routes</string><ProtectedString name="Source">-- The fork pyramid: four rows of stretches, numbered 1, then 2-3, 4-6 and
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R21"><Properties><string name="Name">Routes</string><ProtectedString name="Source">-- The fork pyramid: four rows of stretches, numbered 1, then 2-3, 4-6 and
 -- 7-10. Left keeps your place in the row, right moves along one. No Roblox
 -- objects, so it can be tested by itself.
 local Routes = {}
@@ -850,7 +870,7 @@ function Routes.ending(r)
 end
 
 return Routes
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R21"><Properties><string name="Name">Safety</string><ProtectedString name="Source">-- A safety net for drivers: remember good spots, and rescue to the one
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R22"><Properties><string name="Name">Safety</string><ProtectedString name="Source">-- A safety net for drivers: remember good spots, and rescue to the one
 -- before the newest, so anything impossible sends you back to somewhere
 -- safe. No Roblox objects, so it can be tested by itself.
 local Safety = {}
@@ -875,7 +895,7 @@ function Safety.rescue(s)
 end
 
 return Safety
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R22"><Properties><string name="Name">Skyline</string><ProtectedString name="Source">-- Turns a city's layout (CityNewYork and friends) into parts beside a road.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R23"><Properties><string name="Name">Skyline</string><ProtectedString name="Source">-- Turns a city's layout (CityNewYork and friends) into parts beside a road.
 local CollectionService = game:GetService("CollectionService")
 
 local Skyline = {}
@@ -1001,7 +1021,117 @@ function Skyline.build(city, base, parent)
 end
 
 return Skyline
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R23"><Properties><string name="Name">Standings</string><ProtectedString name="Source">-- Race places. No Roblox objects, so it can be tested by itself.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R24"><Properties><string name="Name">SledBody</string><ProtectedString name="Source">-- The Arctic vehicles that are not cars: a dog sled and a snowmobile. Forward is -Z.
+-- Both work the same way as CarBody.
+local SledBody = {}
+local rgb = Color3.fromRGB
+
+local WOOD, DARK, FUR = rgb(150, 100, 60), rgb(40, 40, 48), rgb(235, 235, 240)
+
+local function maker(model, pieces)
+	return function(size, x, y, z, colour, material, shape, kind)
+		local p = Instance.new(kind or "Part")
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+		if shape then p.Shape = shape end
+		p.Size, p.Color = size, colour
+		p.Material = material or Enum.Material.SmoothPlastic
+		p.Parent = model
+		local piece = { part = p, offset = CFrame.new(x, y, z), dog = nil }
+		table.insert(pieces, piece)
+		return piece
+	end
+end
+
+local function sled(piece, colour)
+	for side = -1, 1, 2 do
+		piece(Vector3.new(0.3, 0.3, 7.5), side * 1.4, 0.2, 1, WOOD, Enum.Material.Wood) -- runners
+		piece(Vector3.new(0.25, 1.4, 0.25), side * 1.4, 1, 3.4, WOOD, Enum.Material.Wood)
+		piece(Vector3.new(0.25, 1.4, 0.25), side * 1.4, 1, -0.4, WOOD, Enum.Material.Wood)
+	end
+	piece(Vector3.new(3, 0.3, 4.6), 0, 1.2, 1.3, WOOD, Enum.Material.WoodPlanks)
+	piece(Vector3.new(2.4, 1.2, 2.4), 0, 2, 0.6, colour, Enum.Material.Fabric) -- the load
+	piece(Vector3.new(3.1, 0.3, 0.3), 0, 2.6, 3.5, WOOD, Enum.Material.Wood) -- handle
+	-- The driver, standing at the back in a warm coat.
+	piece(Vector3.new(1.4, 1.8, 1), 0, 2.6, 4, colour, Enum.Material.Fabric)
+	piece(Vector3.new(1.2, 1.2, 1.2), 0, 4.1, 4, FUR, Enum.Material.Fabric, Enum.PartType.Ball)
+	piece(Vector3.new(0.7, 0.7, 0.3), 0, 4.1, 3.45, rgb(230, 185, 150))
+	-- Six huskies, two by two, on a line.
+	piece(Vector3.new(0.12, 0.12, 9), 0, 1.3, -5.6, DARK)
+	for row = 0, 2 do
+		for side = -1, 1, 2 do
+			local x, z = side * 1.25, -3.6 - row * 3
+			local coat = if (row + side) % 2 == 0 then rgb(120, 125, 140) else rgb(70, 70, 80)
+			local dog = {
+				piece(Vector3.new(0.9, 0.9, 1.9), x, 1.25, z, coat),
+				piece(Vector3.new(0.75, 0.75, 0.8), x, 1.9, z - 1.15, coat),
+				piece(Vector3.new(0.45, 0.4, 0.5), x, 1.75, z - 1.7, FUR),
+				piece(Vector3.new(0.2, 0.9, 0.2), x, 2, z + 1.05, FUR),
+			}
+			for _, leg in { { -0.3, -0.7 }, { 0.3, -0.7 }, { -0.3, 0.7 }, { 0.3, 0.7 } } do
+				table.insert(dog, piece(Vector3.new(0.22, 0.9, 0.22), x + leg[1], 0.45, z + leg[2], FUR))
+			end
+			for _, part in dog do part.dog = row * 2 + side end
+		end
+	end
+end
+
+local function snowmobile(piece, colour)
+	piece(Vector3.new(2.2, 0.9, 4.6), 0, 1.3, 0.6, colour)
+	piece(Vector3.new(2.2, 0.9, 1.6), 0, 1.3, -2.5, colour, nil, nil, "WedgePart")
+	piece(Vector3.new(1.4, 0.4, 2.6), 0, 1.95, 1.4, DARK, Enum.Material.Fabric) -- seat
+	piece(Vector3.new(1.8, 0.7, 4.2), 0, 0.55, 1.1, DARK, Enum.Material.Rubber) -- track
+	for side = -1, 1, 2 do
+		piece(Vector3.new(0.45, 0.2, 2.8), side * 1.5, 0.15, -2.2, rgb(200, 205, 215), Enum.Material.Metal) -- skis
+		piece(Vector3.new(0.2, 0.9, 0.2), side * 1.3, 0.6, -2.2, DARK)
+	end
+	piece(Vector3.new(2.6, 0.2, 0.2), 0, 2.5, -0.9, DARK)
+	piece(Vector3.new(1.3, 1.6, 0.9), 0, 3, 0.6, rgb(230, 70, 60), Enum.Material.Fabric)
+	piece(Vector3.new(1.2, 1.2, 1.2), 0, 4.3, 0.4, rgb(245, 245, 250), nil, Enum.PartType.Ball)
+	piece(Vector3.new(0.9, 0.4, 0.3), 0, 4.3, -0.15, DARK, Enum.Material.Glass)
+	piece(Vector3.new(0.9, 0.4, 0.2), 0, 1.5, -3.2, rgb(255, 245, 190), Enum.Material.Neon)
+end
+
+-- kind is "sled" or "snowmobile".
+function SledBody.new(kind, colour, name)
+	local model = Instance.new("Model")
+	model.Name = name
+	local pieces = {}
+	if kind == "sled" then sled(maker(model, pieces), colour) else snowmobile(maker(model, pieces), colour) end
+
+	-- A puff of snow behind.
+	local back = pieces[1].part
+	local powder = Instance.new("ParticleEmitter")
+	powder.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	powder.Color = ColorSequence.new(Color3.new(1, 1, 1))
+	powder.Size = NumberSequence.new(0.8, 3.5)
+	powder.Transparency = NumberSequence.new(0.4, 1)
+	powder.Lifetime = NumberRange.new(0.4, 0.8)
+	powder.Speed = NumberRange.new(1, 4)
+	powder.SpreadAngle = Vector2.new(50, 50)
+	powder.Rate, powder.Enabled = 30, false
+	powder.Parent = back
+
+	local run, lastAt = 0, nil
+	local car = { model = model }
+	function car.place(x, z, heading, _steer, _boosting, _drifting)
+		local base = CFrame.new(x, 0.2, z) * CFrame.Angles(0, heading, 0)
+		local moved = 0
+		if lastAt then moved = math.sqrt((x - lastAt.X) ^ 2 + (z - lastAt.Y) ^ 2) end
+		lastAt = Vector2.new(x, z)
+		if moved &lt; 20 then run = (run + moved * 0.55) % (2 * math.pi) end
+		powder.Enabled = moved &gt; 0.2
+		for _, piece in pieces do
+			-- Running dogs bob up and down.
+			local bob = if piece.dog then math.max(0, math.sin(run * 2 + piece.dog * 1.7)) * 0.45 else 0
+			piece.part.CFrame = base * CFrame.new(0, bob, 0) * piece.offset
+		end
+	end
+	return car
+end
+
+return SledBody
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R25"><Properties><string name="Name">Standings</string><ProtectedString name="Source">-- Race places. No Roblox objects, so it can be tested by itself.
 local Standings = {}
 
 -- A new list in race order: finished first, fastest first; then the most
@@ -1026,7 +1156,7 @@ function Standings.place(n)
 end
 
 return Standings
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R24"><Properties><string name="Name">Stretches</string><ProtectedString name="Source">-- The ten stretches of the fork pyramid, in order: 1, then 2-3, 4-6, 7-10.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R26"><Properties><string name="Name">Stretches</string><ProtectedString name="Source">-- The ten stretches of the fork pyramid, in order: 1, then 2-3, 4-6, 7-10.
 -- Each is a list of pieces for Road.build. Later rows twist more, and the
 -- right side of each row twists more than the left. No Roblox objects, so it
 -- can be tested by itself.
@@ -1061,7 +1191,7 @@ Stretches.List = {
 }
 
 return Stretches
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R25"><Properties><string name="Name">Surfaces</string><ProtectedString name="Source">-- How fast a car goes on each surface, from its top speed and off-road
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R27"><Properties><string name="Name">Surfaces</string><ProtectedString name="Source">-- How fast a car goes on each surface, from its top speed and off-road
 -- share. No Roblox objects, so it can be tested by itself.
 local Surfaces = {}
 
@@ -1085,7 +1215,53 @@ function Surfaces.speed(car, surface)
 end
 
 return Surfaces
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R26"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R28"><Properties><string name="Name">Tour</string><ProtectedString name="Source">-- The two races: the beach pyramid with its forks, and the Arctic Dash, where you change
+-- from dog sled to snowmobile to snow truck. No Roblox objects, so it can be tested by itself.
+local Routes = require("./Routes")
+
+local Tour = {}
+
+Tour.Arctic = { 11, 12, 13 } -- the Arctic stretches, in order
+
+local VEHICLES = { [11] = "sled", [12] = "snowmobile", [13] = "snowtruck" }
+
+-- What changes in Drive.Feel for each vehicle. Anything not listed stays as it is.
+local FEEL = {
+	sled = { TopSpeed = 62, BoostSpeed = 88, Accel = 30, Brake = 70, Turn = 2.3, Grip = 11, SandSpeed = 40 },
+	snowmobile = { TopSpeed = 100, BoostSpeed = 135, Accel = 62, Turn = 2.4, DriftTurn = 3.1, Grip = 12, SandSpeed = 70 },
+	snowtruck = { TopSpeed = 80, BoostSpeed = 105, Accel = 40, Turn = 1.9, Grip = 15, SandSpeed = 55 },
+}
+
+function Tour.kind(name)
+	return if name == "arctic" then "arctic" else "beach"
+end
+
+function Tour.total(kind)
+	return if kind == "arctic" then 9 else 12
+end
+
+-- The stretch you are on. route is only used on the beach.
+function Tour.stretch(kind, route, passed)
+	if kind == "arctic" then return Tour.Arctic[math.min(3, passed // 3 + 1)] end
+	return Routes.stretch(route)
+end
+
+function Tour.done(kind, route, passed)
+	if kind == "arctic" then return passed &gt;= Tour.total(kind) end
+	return Routes.done(route)
+end
+
+-- nil means the ordinary car.
+function Tour.vehicle(stretch)
+	return VEHICLES[stretch]
+end
+
+function Tour.feel(vehicle)
+	return FEEL[vehicle] or {}
+end
+
+return Tour
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R29"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
 -- No Roblox objects, so it can be tested by itself.
 local Track = {}
 
@@ -1157,8 +1333,9 @@ function Track.keepIn(points, car, open)
 end
 
 return Track
-</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R27"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R28"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast and runs the races. Each car is driven on its owner's device;
+</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R30"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R31"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast and runs the races. Each car is driven on its owner's device;
 -- the server keeps the clock, the checkpoints and the places.
+local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -1171,6 +1348,7 @@ local Drive = require(Shared.Drive)
 local Format = require(Shared.Format)
 local Routes = require(Shared.Routes)
 local Skyline = require(Shared.Skyline)
+local Tour = require(Shared.Tour)
 local Standings = require(Shared.Standings)
 local Track = require(Shared.Track)
 
@@ -1201,6 +1379,7 @@ state:SetAttribute("Count", 0)
 state:SetAttribute("Board", "")
 state:SetAttribute("Sky", "day")
 state:SetAttribute("Weather", "clear")
+state:SetAttribute("Course", "beach")
 state.Parent = ReplicatedStorage
 
 local function remote(name, class)
@@ -1296,9 +1475,45 @@ local THEMES = {
 			end
 		end,
 	},
+	{ -- 5: the Arctic
+		ground = rgb(238, 244, 252), material = Enum.Material.Snow,
+		road = { rgb(178, 210, 232), rgb(196, 222, 240) }, roadMaterial = Enum.Material.Ice,
+		prop = function(at, rng)
+			local choice = rng:NextNumber()
+			if choice &lt; 0.45 then -- snowy pine
+				tube(8, 4, at, rgb(110, 80, 55), Enum.Material.Wood)
+				for i = 0, 3 do
+					tube(5, 22 - i * 5, at + Vector3.new(0, 7 + i * 5, 0), rgb(50, 100, 80))
+					tube(0.8, 18 - i * 5, at + Vector3.new(0, 12 + i * 5, 0), rgb(245, 250, 255))
+				end
+			elseif choice &lt; 0.75 then -- iceberg
+				for i = 0, 2 do
+					local w = rng:NextNumber(14, 24) - i * 5
+					part(Vector3.new(w, 12, w), CFrame.new(at + Vector3.new(i * 2, 5 + i * 10, 0))
+						* CFrame.Angles(0, rng:NextNumber(0, 6.3), rng:NextNumber(-0.2, 0.2)), rgb(190, 228, 245),
+						Enum.Material.Ice)
+				end
+			elseif choice &lt; 0.9 then -- igloo
+				ball(18, at + Vector3.new(0, 1, 0), rgb(232, 240, 250), Enum.Material.Snow)
+				part(Vector3.new(6, 5, 6), CFrame.new(at + Vector3.new(0, 2.5, 9)), rgb(232, 240, 250), Enum.Material.Snow)
+				part(Vector3.new(3.5, 3.5, 0.5), CFrame.new(at + Vector3.new(0, 1.8, 12)), rgb(70, 90, 120))
+			else -- a polar bear, minding its own business
+				local fur = rgb(250, 248, 238)
+				part(Vector3.new(6, 6, 11), CFrame.new(at + Vector3.new(0, 6, 0)), fur)
+				ball(5.5, at + Vector3.new(0, 9, -6.5), fur)
+				ball(1.4, at + Vector3.new(0, 8.6, -9.2), rgb(40, 40, 45))
+				for x = -1, 1, 2 do
+					ball(1.6, at + Vector3.new(x * 2, 11.8, -6), fur)
+					for z = -1, 1, 2 do
+						part(Vector3.new(2, 4, 2.4), CFrame.new(at + Vector3.new(x * 2, 2, z * 3.8)), fur)
+					end
+				end
+			end
+		end,
+	},
 }
 
-local ROW = { 1, 2, 2, 3, 3, 3, 4, 4, 4, 4 } -- which row each stretch is in
+local ROW = { 1, 2, 2, 3, 3, 3, 4, 4, 4, 4, [11] = 5, [12] = 5, [13] = 5 } -- which row each stretch is in
 
 -- Where each city stands: beside which stretches, and on which side of the road (1 is right).
 local New_York, San_Francisco = require(Shared.CityNewYork), require(Shared.CitySanFrancisco)
@@ -1352,7 +1567,7 @@ local function sign(at, text, colour)
 	label.Parent = gui
 end
 
-for n = 1, 10 do
+for n = 1, 13 do
 	local course = Course.get(n)
 	local theme = THEMES[ROW[n]]
 	local points = course.points
@@ -1406,8 +1621,30 @@ for n = 1, 10 do
 	end
 	line(course, course.endAt, rgb(90, 210, 120), rgb(250, 250, 250))
 	local fork = facing(course, course.endAt)
-	sign(fork * CFrame.new(-11, 0, 0), "← GENTLE", rgb(40, 130, 90))
-	sign(fork * CFrame.new(11, 0, 0), "HARD →", rgb(190, 70, 60))
+	if n &lt;= 10 then
+		sign(fork * CFrame.new(-11, 0, 0), "← GENTLE", rgb(40, 130, 90))
+		sign(fork * CFrame.new(11, 0, 0), "HARD →", rgb(190, 70, 60))
+	elseif n &lt; 13 then
+		sign(fork * CFrame.new(Track.WallHalf + 12, 0, 0), if n == 11 then "SNOWMOBILES AHEAD" else "SNOW TRUCKS AHEAD",
+			rgb(50, 90, 160))
+	else -- the North Pole: a striped pole with a gold ball, just past the finish
+		local at = (fork * CFrame.new(Track.WallHalf + 8, 0, -10)).Position
+		for i = 0, 7 do
+			tube(5, 5, at + Vector3.new(0, i * 5, 0), if i % 2 == 0 then rgb(210, 50, 55) else rgb(250, 250, 250))
+		end
+		ball(8, at + Vector3.new(0, 43, 0), rgb(245, 200, 60), Enum.Material.Neon)
+		sign(fork * CFrame.new(-(Track.WallHalf + 12), 0, 0), "NORTH POLE", rgb(190, 60, 60))
+	end
+	if n &gt; 10 then -- curtains of northern lights, shown after dark
+		for i = 1, 14 do
+			local s = course.startAt + (course.endAt - course.startAt) * i / 14
+			local curtainAt = facing(course, s) * CFrame.new(math.sin(i * 1.3) * 130, 150 + math.sin(i * 0.9) * 25, -200)
+			local curtain = part(Vector3.new(190, 70, 1), curtainAt, if i % 3 == 0 then rgb(170, 90, 230) else rgb(80, 240, 170),
+				Enum.Material.Neon)
+			curtain.Transparency, curtain.CastShadow = 1, false
+			CollectionService:AddTag(curtain, "Aurora")
+		end
+	end
 
 	local taken = if CITIES[n] then cityBeside(course, CITIES[n]) else nil
 
@@ -1435,6 +1672,9 @@ local phaseEnds = 0
 local changeAt = os.clock() + 40 -- in the lobby the sky moves on by itself
 local function newSky()
 	local sky, weather = Conditions.pick(function(n) return math.random(n) end)
+	if state:GetAttribute("Course") == "arctic" and state:GetAttribute("Phase") ~= "lobby" then
+		weather = if math.random() &lt; 0.6 then "snow" else "clear" -- no rain up there
+	end
 	state:SetAttribute("Sky", sky)
 	state:SetAttribute("Weather", weather)
 	changeAt = os.clock() + 40
@@ -1445,12 +1685,15 @@ local function setPhase(phase, seconds)
 	phaseEnds = os.clock() + (seconds or 0)
 end
 
-joinRemote.OnServerEvent:Connect(function(player)
+joinRemote.OnServerEvent:Connect(function(player, wanted)
 	local phase = state:GetAttribute("Phase")
 	if (phase ~= "lobby" and phase ~= "countdown") or table.find(waiting, player) or #waiting &gt;= MAX_RACERS then return end
 	table.insert(waiting, player)
 	player:SetAttribute("Joined", true)
-	if phase == "lobby" then setPhase("countdown", JOIN_SECONDS) end
+	if phase == "lobby" then -- the first to press picks the race
+		state:SetAttribute("Course", Tour.kind(wanted))
+		setPhase("countdown", JOIN_SECONDS)
+	end
 end)
 
 -- The shortest a third of a stretch could honestly take.
@@ -1462,18 +1705,18 @@ checkpointRemote.OnServerEvent:Connect(function(player, number, side)
 	local run = racers[player]
 	if not run or state:GetAttribute("Phase") ~= "racing" or type(number) ~= "number" then return end
 	if number ~= run.clock.passed + 1 then return end
-	if os.clock() - run.last &lt; quickest(Course.get(Routes.stretch(run.route))) then return end
-	local isFork = number % Course.PerStretch == 0
+	local kind = state:GetAttribute("Course")
+	if os.clock() - run.last &lt; quickest(Course.get(Tour.stretch(kind, run.route, run.clock.passed))) then return end
+	local isFork = kind == "beach" and number % Course.PerStretch == 0
 	if isFork and side ~= "left" and side ~= "right" then return end
-	local stretch = if isFork then Routes.stretch(run.route) else nil
 	if not Checkpoints.reach(run.clock, number, Course.BonusSeconds) then return end
 	run.last = os.clock()
-	if stretch then Routes.choose(run.route, side) end
+	if isFork then Routes.choose(run.route, side) end
 end)
 
 poseRemote.OnServerEvent:Connect(function(player, stretch, x, z, heading)
 	if type(stretch) ~= "number" or type(x) ~= "number" or type(z) ~= "number" or type(heading) ~= "number" then return end
-	if stretch % 1 ~= 0 or stretch &lt; 1 or stretch &gt; 10 or x ~= x or z ~= z or heading ~= heading then return end
+	if stretch % 1 ~= 0 or stretch &lt; 1 or stretch &gt; 13 or x ~= x or z ~= z or heading ~= heading then return end
 	local run = racers[player]
 	if run then run.x, run.z = x, z end
 	for _, other in Players:GetPlayers() do
@@ -1492,8 +1735,9 @@ local function standings()
 	local list = {}
 	for player, run in racers do
 		local toNext = math.huge
-		if run.x and not Routes.done(run.route) then
-			local course = Course.get(Routes.stretch(run.route))
+		local kind = state:GetAttribute("Course")
+		if run.x and not Tour.done(kind, run.route, run.clock.passed) then
+			local course = Course.get(Tour.stretch(kind, run.route, run.clock.passed))
 			local _, _, _, index, bx, bz = Track.nearest(course.points, run.x, run.z, true)
 			local k = run.clock.passed % Course.PerStretch + 1
 			toNext = Course.checkpoint(course, k) - Course.distance(course, index, bx, bz)
@@ -1507,7 +1751,7 @@ end
 local function start()
 	table.clear(racers)
 	for slot, player in waiting do
-		racers[player] = { clock = Checkpoints.new(Course.StartSeconds, Course.Total), route = Routes.new(), last = 0 }
+		racers[player] = { clock = Checkpoints.new(Course.StartSeconds, Tour.total(state:GetAttribute("Course"))), route = Routes.new(), last = 0 }
 		player:SetAttribute("Slot", slot)
 		player:SetAttribute("Joined", false)
 		player:SetAttribute("Left", Course.StartSeconds)
@@ -1515,16 +1759,21 @@ local function start()
 		player:SetAttribute("Place", "")
 	end
 	table.clear(waiting)
-	newSky() -- each race has its own
 	setPhase("grid", GRID_SECONDS)
+	newSky() -- each race has its own
+end
+
+local function ending(run)
+	if state:GetAttribute("Course") == "arctic" then return "The North Pole" end
+	return Routes.Endings[Routes.ending(run.route)].name
 end
 
 local function results()
 	local lines = {}
 	for place, entry in standings() do
 		local detail = if entry.finished
-			then `{Format.clock(entry.time)}   {Routes.Endings[Routes.ending(entry.run.route)].name}`
-			else `out of time at checkpoint {entry.passed} of {Course.Total}`
+			then `{Format.clock(entry.time)}   {ending(entry.run)}`
+			else `out of time at checkpoint {entry.passed} of {Tour.total(state:GetAttribute("Course"))}`
 		table.insert(lines, `{Standings.place(place)}  {entry.player.DisplayName}   {detail}`)
 	end
 	state:SetAttribute("Board", table.concat(lines, "\n"))
@@ -1571,7 +1820,7 @@ RunService.Heartbeat:Connect(function(dt)
 		setPhase("lobby")
 	end
 end)
-</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R29"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R30"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R31"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera, the race on screen and everyone else's cars.
+</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R32"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R33"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R34"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera, the race on screen and everyone else's cars.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -1584,6 +1833,8 @@ local Format = require(Shared.Format)
 local Grid = require(Shared.Grid)
 local Paints = require(Shared.Paints)
 local Routes = require(Shared.Routes)
+local SledBody = require(Shared.SledBody)
+local Tour = require(Shared.Tour)
 local Track = require(Shared.Track)
 
 local state = ReplicatedStorage:WaitForChild("Race")
@@ -1601,8 +1852,16 @@ local function paint(userId)
 	return rgb(c[1], c[2], c[3])
 end
 
-local mine = CarBody.new(paint(player.UserId), "MyCar")
+-- The body that goes with a stretch: your car, or in the Arctic a sled or snowmobile.
+local function body(stretch, userId, name)
+	local vehicle = Tour.vehicle(stretch)
+	if vehicle == "sled" or vehicle == "snowmobile" then return SledBody.new(vehicle, paint(userId), name) end
+	return CarBody.new(paint(userId), name)
+end
+
+local mine = body(1, player.UserId, "MyCar")
 mine.model.Parent = workspace
+local baseFeel = table.clone(Drive.Feel)
 
 -- On screen.
 local gui = Instance.new("ScreenGui")
@@ -1699,13 +1958,20 @@ join.Text = if touch then "RACE" else "RACE  (Enter)"
 join.Parent = gui
 local corner = Instance.new("UICorner")
 corner.Parent = join
-join.Activated:Connect(function() joinRemote:FireServer() end)
+join.Activated:Connect(function() joinRemote:FireServer("beach") end)
+local arctic = join:Clone()
+arctic.Position = UDim2.new(0.5, 0, 0.74, 66)
+arctic.BackgroundColor3 = rgb(60, 130, 200)
+arctic.Text = if touch then "ARCTIC DASH" else "ARCTIC DASH  (B)"
+arctic.Parent = gui
+arctic.Activated:Connect(function() joinRemote:FireServer("arctic") end)
 
 -- Your run. racing is true from the grid until the results are over.
 local car, course, look
 local route = Routes.new()
 local racing = false
 local passed = 0
+local kind = "beach"
 local message, messageUntil = "", 0
 
 local function say(text, seconds)
@@ -1714,6 +1980,16 @@ end
 
 -- Puts the car s studs along a stretch.
 local function setDown(number, s, speed)
+	-- Change vehicle if this stretch calls for another one.
+	if not course or Tour.vehicle(course.number) ~= Tour.vehicle(number) then
+		mine.model:Destroy()
+		mine = body(number, player.UserId, "MyCar")
+		mine.model.Parent = workspace
+		local feel = Tour.feel(Tour.vehicle(number))
+		for key, value in baseFeel do
+			if key ~= "GripScale" then Drive.Feel[key] = feel[key] or value end
+		end
+	end
 	course = Course.get(number)
 	local x, z, heading = Course.sample(course, s)
 	car = Drive.new(x, z, heading)
@@ -1723,7 +1999,7 @@ local function setDown(number, s, speed)
 end
 
 local function practise()
-	racing, passed = false, 0
+	racing, passed, kind = false, 0, "beach"
 	route = Routes.new()
 	setDown(1, Course.get(1).startAt, 0)
 end
@@ -1731,9 +2007,10 @@ end
 local function takeGrid()
 	local slot = player:GetAttribute("Slot") or 0
 	if slot &lt; 1 then return practise() end
-	racing, passed = true, 0
+	racing, passed, kind = true, 0, Tour.kind(state:GetAttribute("Course"))
 	route = Routes.new()
-	setDown(1, Course.get(1).startAt, 0)
+	local first = Tour.stretch(kind, route, 0)
+	setDown(first, Course.get(first).startAt, 0)
 	local x, z, heading = Course.sample(course, course.startAt)
 	car.x, car.z = Grid.slot(slot, x, z, heading)
 end
@@ -1742,7 +2019,7 @@ end
 local function restart()
 	if not racing then return practise() end
 	local k = passed % Course.PerStretch
-	setDown(Routes.stretch(route), if k == 0 then course.startAt else Course.checkpoint(course, k), 0)
+	setDown(Tour.stretch(kind, route, passed), if k == 0 then course.startAt else Course.checkpoint(course, k), 0)
 end
 
 practise()
@@ -1762,19 +2039,32 @@ UserInputService.InputBegan:Connect(function(input, typing)
 	if input.KeyCode == Enum.KeyCode.R or input.KeyCode == Enum.KeyCode.ButtonY then
 		restart()
 	elseif input.KeyCode == Enum.KeyCode.Return or input.KeyCode == Enum.KeyCode.ButtonX then
-		joinRemote:FireServer()
+		joinRemote:FireServer("beach")
+	elseif input.KeyCode == Enum.KeyCode.B then
+		joinRemote:FireServer("arctic")
 	end
 end)
 
 -- Passing checkpoints, and taking a fork at the end of a stretch.
 local function progress(distance)
-	if not racing or state:GetAttribute("Phase") ~= "racing" or Routes.done(route) then return end
+	if not racing or state:GetAttribute("Phase") ~= "racing" or Tour.done(kind, route, passed) then return end
 	local k = passed % Course.PerStretch + 1
 	if distance &lt; Course.checkpoint(course, k) then return end
 	passed += 1
 	if k &lt; Course.PerStretch then
 		checkpointRemote:FireServer(passed)
 		say(`Checkpoint! +{Course.BonusSeconds}`, 1.5)
+		return
+	end
+	if kind == "arctic" then
+		checkpointRemote:FireServer(passed, "left")
+		if Tour.done(kind, route, passed) then
+			say("FINISH! You reached the North Pole!", 6)
+		else
+			local onward = Tour.stretch(kind, route, passed)
+			setDown(onward, Course.get(onward).startAt, 0)
+			say(if Tour.vehicle(onward) == "snowmobile" then "Hop on the snowmobile!" else "Into the snow truck!", 2.5)
+		end
 		return
 	end
 	-- Which side of the road you are on picks the way.
@@ -1798,10 +2088,16 @@ local others = {}
 poseRemote.OnClientEvent:Connect(function(who, stretch, x, z, heading)
 	local other = others[who]
 	if not other then
-		other = { body = CarBody.new(paint(who.UserId), who.Name), x = x, z = z, heading = heading }
+		other = { body = body(stretch, who.UserId, who.Name), x = x, z = z, heading = heading }
 		others[who] = other
 	end
-	if other.stretch ~= stretch then other.x, other.z = x, z end
+	if other.stretch ~= stretch then
+		other.x, other.z = x, z
+		if other.stretch and Tour.vehicle(other.stretch) ~= Tour.vehicle(stretch) then
+			other.body.model:Destroy()
+			other.body = body(stretch, who.UserId, who.Name)
+		end
+	end
 	other.stretch, other.tx, other.tz, other.theading = stretch, x, z, heading
 end)
 Players.PlayerRemoving:Connect(function(who)
@@ -1828,15 +2124,18 @@ end
 local function screen(distance)
 	local phase = state:GetAttribute("Phase")
 	local count = state:GetAttribute("Count")
-	join.Visible = (phase == "lobby" or phase == "countdown") and not player:GetAttribute("Joined")
+	local open = (phase == "lobby" or phase == "countdown") and not player:GetAttribute("Joined")
+	local chosen = Tour.kind(state:GetAttribute("Course"))
+	join.Visible = open and (phase == "lobby" or chosen == "beach")
+	arctic.Visible = open and (phase == "lobby" or chosen == "arctic")
 	board.Text = if phase == "results" then state:GetAttribute("Board") else ""
 	detail.Text = ""
 	if racing and phase ~= "results" then
 		local left = player:GetAttribute("Left") or 0
 		top.Text = Format.countdown(left)
 		top.TextColor3 = if left &lt; 6 then rgb(255, 120, 90) else rgb(255, 255, 255)
-		detail.Text = `{course.name}   checkpoint {passed} of {Course.Total}   {player:GetAttribute("Place") or ""}`
-		if not Routes.done(route) and passed % Course.PerStretch == Course.PerStretch - 1
+		detail.Text = `{course.name}   checkpoint {passed} of {Tour.total(kind)}   {player:GetAttribute("Place") or ""}`
+		if kind == "beach" and not Routes.done(route) and passed % Course.PerStretch == Course.PerStretch - 1
 			and course.endAt - distance &lt; Course.ForkWarning then
 			detail.Text = "← keep left: gentle          keep right: hard →"
 		end
@@ -1849,7 +2148,7 @@ local function screen(distance)
 	end
 	if phase == "grid" and racing then
 		big.Text = tostring(count)
-	elseif phase == "racing" and racing and (player:GetAttribute("Left") or 1) &lt;= 0 and not Routes.done(route) then
+	elseif phase == "racing" and racing and (player:GetAttribute("Left") or 1) &lt;= 0 and not Tour.done(kind, route, passed) then
 		big.Text = "Out of time!"
 	else
 		big.Text = if os.clock() &lt; messageUntil then message else ""
@@ -1863,7 +2162,7 @@ RunService:BindToRenderStep("Drive", Enum.RenderPriority.Camera.Value + 1, funct
 	local input = controls()
 	local frozen = racing and phase == "grid"
 	-- After the finish, or out of time, the car rolls to a stop.
-	if racing and (Routes.done(route) or (phase == "racing" and (player:GetAttribute("Left") or 1) &lt;= 0)) then
+	if racing and (Tour.done(kind, route, passed) or (phase == "racing" and (player:GetAttribute("Left") or 1) &lt;= 0)) then
 		input = { throttle = if Drive.speed(car) &gt; 3 then -0.4 else 0, steer = input.steer, drift = false }
 	end
 	local onSand = false
@@ -1907,7 +2206,7 @@ RunService:BindToRenderStep("Drive", Enum.RenderPriority.Camera.Value + 1, funct
 		poseRemote:FireServer(course.number, car.x, car.z, car.heading)
 	end
 end)
-</ProtectedString></Properties></Item><Item class="LocalScript" referent="R32"><Properties><string name="Name">Weather</string><ProtectedString name="Source">-- The sky and weather: sun or moon, stars, fog, clouds, rain and snow, headlights,
+</ProtectedString></Properties></Item><Item class="LocalScript" referent="R35"><Properties><string name="Name">Weather</string><ProtectedString name="Source">-- The sky and weather: sun or moon, stars, fog, clouds, rain and snow, headlights,
 -- and a slippery road when it is wet. The server says which; this draws it.
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
@@ -2003,7 +2302,6 @@ local falls = {
 
 local preview = {} -- your own choice while practising: press N for the sky, M for the weather
 local current, look, weather = "", nil, nil
-local grip, driftGrip = Drive.Feel.Grip, Drive.Feel.DriftGrip
 
 local function apply()
 	local skyId = preview.sky or state:GetAttribute("Sky") or "day"
@@ -2031,7 +2329,7 @@ local function apply()
 	for _, crater in craters do crater.Visible = look.body.moon end
 	gui.Enabled = weather.shows
 	for name, e in falls do e.Enabled = weather.fall == name end
-	Drive.Feel.Grip, Drive.Feel.DriftGrip = grip * weather.grip, driftGrip * weather.grip
+	Drive.Feel.GripScale = weather.grip -- kept apart from the vehicle, which sets Grip
 end
 
 UserInputService.InputBegan:Connect(function(input, typing)
@@ -2070,6 +2368,13 @@ local function windows(on)
 	end
 end
 
+-- The northern lights show over the Arctic after dark.
+local function aurora(on)
+	for _, curtain in CollectionService:GetTagged("Aurora") do
+		curtain.Transparency = if on then 0.72 else 1
+	end
+end
+
 local checked = 0
 RunService.RenderStepped:Connect(function()
 	if state:GetAttribute("Phase") ~= "lobby" then table.clear(preview) end
@@ -2083,6 +2388,7 @@ RunService.RenderStepped:Connect(function()
 		checked = os.clock() + 0.5
 		headlights(look.headlights or weather.id == "fog")
 		windows(look.headlights)
+		aurora(look.headlights)
 	end
 end)
 </ProtectedString></Properties></Item></Item></Item></roblox>

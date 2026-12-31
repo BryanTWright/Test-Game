@@ -2,6 +2,7 @@
 -- No Roblox objects, so it can be tested by itself.
 local Road = require("./Road")
 local Stretches = require("./Stretches")
+local Arctic = require("./Arctic") -- stretches 11 to 13
 
 local Course = {}
 
@@ -18,7 +19,8 @@ local built = {}
 
 function Course.get(n)
 	if built[n] then return built[n] end
-	local pieces = table.clone(Stretches.List[n].pieces)
+	local stretch = Stretches.List[n] or Arctic[n - 10]
+	local pieces = table.clone(stretch.pieces)
 	table.insert(pieces, 1, { "straight", Course.LeadIn })
 	table.insert(pieces, { "straight", Course.LeadOut })
 	local points = Road.build(pieces, (n - 1) * Course.Spacing, Course.LeadIn, 0)
@@ -28,7 +30,7 @@ function Course.get(n)
 		along[i] = along[i - 1] + math.sqrt(dx * dx + dz * dz)
 	end
 	local course = {
-		number = n, name = Stretches.List[n].name, points = points, along = along,
+		number = n, name = stretch.name, points = points, along = along,
 		startAt = Course.LeadIn, endAt = along[#points] - Course.LeadOut,
 	}
 	built[n] = course

@@ -94,7 +94,6 @@ local falls = {
 
 local preview = {} -- your own choice while practising: press N for the sky, M for the weather
 local current, look, weather = "", nil, nil
-local grip, driftGrip = Drive.Feel.Grip, Drive.Feel.DriftGrip
 
 local function apply()
 	local skyId = preview.sky or state:GetAttribute("Sky") or "day"
@@ -122,7 +121,7 @@ local function apply()
 	for _, crater in craters do crater.Visible = look.body.moon end
 	gui.Enabled = weather.shows
 	for name, e in falls do e.Enabled = weather.fall == name end
-	Drive.Feel.Grip, Drive.Feel.DriftGrip = grip * weather.grip, driftGrip * weather.grip
+	Drive.Feel.GripScale = weather.grip -- kept apart from the vehicle, which sets Grip
 end
 
 UserInputService.InputBegan:Connect(function(input, typing)
@@ -161,6 +160,13 @@ local function windows(on)
 	end
 end
 
+-- The northern lights show over the Arctic after dark.
+local function aurora(on)
+	for _, curtain in CollectionService:GetTagged("Aurora") do
+		curtain.Transparency = if on then 0.72 else 1
+	end
+end
+
 local checked = 0
 RunService.RenderStepped:Connect(function()
 	if state:GetAttribute("Phase") ~= "lobby" then table.clear(preview) end
@@ -174,5 +180,6 @@ RunService.RenderStepped:Connect(function()
 		checked = os.clock() + 0.5
 		headlights(look.headlights or weather.id == "fog")
 		windows(look.headlights)
+		aurora(look.headlights)
 	end
 end)

@@ -1,5 +1,6 @@
 -- Builds the coast and runs the races. Each car is driven on its owner's device;
 -- the server keeps the clock, the checkpoints and the places.
+local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,6 +13,7 @@ local Drive = require(Shared.Drive)
 local Format = require(Shared.Format)
 local Routes = require(Shared.Routes)
 local Skyline = require(Shared.Skyline)
+local Tour = require(Shared.Tour)
 local Standings = require(Shared.Standings)
 local Track = require(Shared.Track)
 
@@ -42,6 +44,7 @@ state:SetAttribute("Count", 0)
 state:SetAttribute("Board", "")
 state:SetAttribute("Sky", "day")
 state:SetAttribute("Weather", "clear")
+state:SetAttribute("Course", "beach")
 state.Parent = ReplicatedStorage
 
 local function remote(name, class)
@@ -137,9 +140,45 @@ local THEMES = {
 			end
 		end,
 	},
+	{ -- 5: the Arctic
+		ground = rgb(238, 244, 252), material = Enum.Material.Snow,
+		road = { rgb(178, 210, 232), rgb(196, 222, 240) }, roadMaterial = Enum.Material.Ice,
+		prop = function(at, rng)
+			local choice = rng:NextNumber()
+			if choice < 0.45 then -- snowy pine
+				tube(8, 4, at, rgb(110, 80, 55), Enum.Material.Wood)
+				for i = 0, 3 do
+					tube(5, 22 - i * 5, at + Vector3.new(0, 7 + i * 5, 0), rgb(50, 100, 80))
+					tube(0.8, 18 - i * 5, at + Vector3.new(0, 12 + i * 5, 0), rgb(245, 250, 255))
+				end
+			elseif choice < 0.75 then -- iceberg
+				for i = 0, 2 do
+					local w = rng:NextNumber(14, 24) - i * 5
+					part(Vector3.new(w, 12, w), CFrame.new(at + Vector3.new(i * 2, 5 + i * 10, 0))
+						* CFrame.Angles(0, rng:NextNumber(0, 6.3), rng:NextNumber(-0.2, 0.2)), rgb(190, 228, 245),
+						Enum.Material.Ice)
+				end
+			elseif choice < 0.9 then -- igloo
+				ball(18, at + Vector3.new(0, 1, 0), rgb(232, 240, 250), Enum.Material.Snow)
+				part(Vector3.new(6, 5, 6), CFrame.new(at + Vector3.new(0, 2.5, 9)), rgb(232, 240, 250), Enum.Material.Snow)
+				part(Vector3.new(3.5, 3.5, 0.5), CFrame.new(at + Vector3.new(0, 1.8, 12)), rgb(70, 90, 120))
+			else -- a polar bear, minding its own business
+				local fur = rgb(250, 248, 238)
+				part(Vector3.new(6, 6, 11), CFrame.new(at + Vector3.new(0, 6, 0)), fur)
+				ball(5.5, at + Vector3.new(0, 9, -6.5), fur)
+				ball(1.4, at + Vector3.new(0, 8.6, -9.2), rgb(40, 40, 45))
+				for x = -1, 1, 2 do
+					ball(1.6, at + Vector3.new(x * 2, 11.8, -6), fur)
+					for z = -1, 1, 2 do
+						part(Vector3.new(2, 4, 2.4), CFrame.new(at + Vector3.new(x * 2, 2, z * 3.8)), fur)
+					end
+				end
+			end
+		end,
+	},
 }
 
-local ROW = { 1, 2, 2, 3, 3, 3, 4, 4, 4, 4 } -- which row each stretch is in
+local ROW = { 1, 2, 2, 3, 3, 3, 4, 4, 4, 4, [11] = 5, [12] = 5, [13] = 5 } -- which row each stretch is in
 
 -- Where each city stands: beside which stretches, and on which side of the road (1 is right).
 local New_York, San_Francisco = require(Shared.CityNewYork), require(Shared.CitySanFrancisco)
@@ -193,7 +232,7 @@ local function sign(at, text, colour)
 	label.Parent = gui
 end
 
-for n = 1, 10 do
+for n = 1, 13 do
 	local course = Course.get(n)
 	local theme = THEMES[ROW[n]]
 	local points = course.points
@@ -247,8 +286,30 @@ for n = 1, 10 do
 	end
 	line(course, course.endAt, rgb(90, 210, 120), rgb(250, 250, 250))
 	local fork = facing(course, course.endAt)
-	sign(fork * CFrame.new(-11, 0, 0), "← GENTLE", rgb(40, 130, 90))
-	sign(fork * CFrame.new(11, 0, 0), "HARD →", rgb(190, 70, 60))
+	if n <= 10 then
+		sign(fork * CFrame.new(-11, 0, 0), "← GENTLE", rgb(40, 130, 90))
+		sign(fork * CFrame.new(11, 0, 0), "HARD →", rgb(190, 70, 60))
+	elseif n < 13 then
+		sign(fork * CFrame.new(Track.WallHalf + 12, 0, 0), if n == 11 then "SNOWMOBILES AHEAD" else "SNOW TRUCKS AHEAD",
+			rgb(50, 90, 160))
+	else -- the North Pole: a striped pole with a gold ball, just past the finish
+		local at = (fork * CFrame.new(Track.WallHalf + 8, 0, -10)).Position
+		for i = 0, 7 do
+			tube(5, 5, at + Vector3.new(0, i * 5, 0), if i % 2 == 0 then rgb(210, 50, 55) else rgb(250, 250, 250))
+		end
+		ball(8, at + Vector3.new(0, 43, 0), rgb(245, 200, 60), Enum.Material.Neon)
+		sign(fork * CFrame.new(-(Track.WallHalf + 12), 0, 0), "NORTH POLE", rgb(190, 60, 60))
+	end
+	if n > 10 then -- curtains of northern lights, shown after dark
+		for i = 1, 14 do
+			local s = course.startAt + (course.endAt - course.startAt) * i / 14
+			local curtainAt = facing(course, s) * CFrame.new(math.sin(i * 1.3) * 130, 150 + math.sin(i * 0.9) * 25, -200)
+			local curtain = part(Vector3.new(190, 70, 1), curtainAt, if i % 3 == 0 then rgb(170, 90, 230) else rgb(80, 240, 170),
+				Enum.Material.Neon)
+			curtain.Transparency, curtain.CastShadow = 1, false
+			CollectionService:AddTag(curtain, "Aurora")
+		end
+	end
 
 	local taken = if CITIES[n] then cityBeside(course, CITIES[n]) else nil
 
@@ -276,6 +337,9 @@ local phaseEnds = 0
 local changeAt = os.clock() + 40 -- in the lobby the sky moves on by itself
 local function newSky()
 	local sky, weather = Conditions.pick(function(n) return math.random(n) end)
+	if state:GetAttribute("Course") == "arctic" and state:GetAttribute("Phase") ~= "lobby" then
+		weather = if math.random() < 0.6 then "snow" else "clear" -- no rain up there
+	end
 	state:SetAttribute("Sky", sky)
 	state:SetAttribute("Weather", weather)
 	changeAt = os.clock() + 40
@@ -286,12 +350,15 @@ local function setPhase(phase, seconds)
 	phaseEnds = os.clock() + (seconds or 0)
 end
 
-joinRemote.OnServerEvent:Connect(function(player)
+joinRemote.OnServerEvent:Connect(function(player, wanted)
 	local phase = state:GetAttribute("Phase")
 	if (phase ~= "lobby" and phase ~= "countdown") or table.find(waiting, player) or #waiting >= MAX_RACERS then return end
 	table.insert(waiting, player)
 	player:SetAttribute("Joined", true)
-	if phase == "lobby" then setPhase("countdown", JOIN_SECONDS) end
+	if phase == "lobby" then -- the first to press picks the race
+		state:SetAttribute("Course", Tour.kind(wanted))
+		setPhase("countdown", JOIN_SECONDS)
+	end
 end)
 
 -- The shortest a third of a stretch could honestly take.
@@ -303,18 +370,18 @@ checkpointRemote.OnServerEvent:Connect(function(player, number, side)
 	local run = racers[player]
 	if not run or state:GetAttribute("Phase") ~= "racing" or type(number) ~= "number" then return end
 	if number ~= run.clock.passed + 1 then return end
-	if os.clock() - run.last < quickest(Course.get(Routes.stretch(run.route))) then return end
-	local isFork = number % Course.PerStretch == 0
+	local kind = state:GetAttribute("Course")
+	if os.clock() - run.last < quickest(Course.get(Tour.stretch(kind, run.route, run.clock.passed))) then return end
+	local isFork = kind == "beach" and number % Course.PerStretch == 0
 	if isFork and side ~= "left" and side ~= "right" then return end
-	local stretch = if isFork then Routes.stretch(run.route) else nil
 	if not Checkpoints.reach(run.clock, number, Course.BonusSeconds) then return end
 	run.last = os.clock()
-	if stretch then Routes.choose(run.route, side) end
+	if isFork then Routes.choose(run.route, side) end
 end)
 
 poseRemote.OnServerEvent:Connect(function(player, stretch, x, z, heading)
 	if type(stretch) ~= "number" or type(x) ~= "number" or type(z) ~= "number" or type(heading) ~= "number" then return end
-	if stretch % 1 ~= 0 or stretch < 1 or stretch > 10 or x ~= x or z ~= z or heading ~= heading then return end
+	if stretch % 1 ~= 0 or stretch < 1 or stretch > 13 or x ~= x or z ~= z or heading ~= heading then return end
 	local run = racers[player]
 	if run then run.x, run.z = x, z end
 	for _, other in Players:GetPlayers() do
@@ -333,8 +400,9 @@ local function standings()
 	local list = {}
 	for player, run in racers do
 		local toNext = math.huge
-		if run.x and not Routes.done(run.route) then
-			local course = Course.get(Routes.stretch(run.route))
+		local kind = state:GetAttribute("Course")
+		if run.x and not Tour.done(kind, run.route, run.clock.passed) then
+			local course = Course.get(Tour.stretch(kind, run.route, run.clock.passed))
 			local _, _, _, index, bx, bz = Track.nearest(course.points, run.x, run.z, true)
 			local k = run.clock.passed % Course.PerStretch + 1
 			toNext = Course.checkpoint(course, k) - Course.distance(course, index, bx, bz)
@@ -348,7 +416,7 @@ end
 local function start()
 	table.clear(racers)
 	for slot, player in waiting do
-		racers[player] = { clock = Checkpoints.new(Course.StartSeconds, Course.Total), route = Routes.new(), last = 0 }
+		racers[player] = { clock = Checkpoints.new(Course.StartSeconds, Tour.total(state:GetAttribute("Course"))), route = Routes.new(), last = 0 }
 		player:SetAttribute("Slot", slot)
 		player:SetAttribute("Joined", false)
 		player:SetAttribute("Left", Course.StartSeconds)
@@ -356,16 +424,21 @@ local function start()
 		player:SetAttribute("Place", "")
 	end
 	table.clear(waiting)
-	newSky() -- each race has its own
 	setPhase("grid", GRID_SECONDS)
+	newSky() -- each race has its own
+end
+
+local function ending(run)
+	if state:GetAttribute("Course") == "arctic" then return "The North Pole" end
+	return Routes.Endings[Routes.ending(run.route)].name
 end
 
 local function results()
 	local lines = {}
 	for place, entry in standings() do
 		local detail = if entry.finished
-			then `{Format.clock(entry.time)}   {Routes.Endings[Routes.ending(entry.run.route)].name}`
-			else `out of time at checkpoint {entry.passed} of {Course.Total}`
+			then `{Format.clock(entry.time)}   {ending(entry.run)}`
+			else `out of time at checkpoint {entry.passed} of {Tour.total(state:GetAttribute("Course"))}`
 		table.insert(lines, `{Standings.place(place)}  {entry.player.DisplayName}   {detail}`)
 	end
 	state:SetAttribute("Board", table.concat(lines, "\n"))

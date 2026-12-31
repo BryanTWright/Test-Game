@@ -11,6 +11,8 @@ local Format = require(Shared.Format)
 local Grid = require(Shared.Grid)
 local Paints = require(Shared.Paints)
 local Routes = require(Shared.Routes)
+local SledBody = require(Shared.SledBody)
+local Tour = require(Shared.Tour)
 local Track = require(Shared.Track)
 
 local state = ReplicatedStorage:WaitForChild("Race")
@@ -28,8 +30,16 @@ local function paint(userId)
 	return rgb(c[1], c[2], c[3])
 end
 
-local mine = CarBody.new(paint(player.UserId), "MyCar")
+-- The body that goes with a stretch: your car, or in the Arctic a sled or snowmobile.
+local function body(stretch, userId, name)
+	local vehicle = Tour.vehicle(stretch)
+	if vehicle == "sled" or vehicle == "snowmobile" then return SledBody.new(vehicle, paint(userId), name) end
+	return CarBody.new(paint(userId), name)
+end
+
+local mine = body(1, player.UserId, "MyCar")
 mine.model.Parent = workspace
+local baseFeel = table.clone(Drive.Feel)
 
 -- On screen.
 local gui = Instance.new("ScreenGui")
@@ -126,13 +136,20 @@ join.Text = if touch then "RACE" else "RACE  (Enter)"
 join.Parent = gui
 local corner = Instance.new("UICorner")
 corner.Parent = join
-join.Activated:Connect(function() joinRemote:FireServer() end)
+join.Activated:Connect(function() joinRemote:FireServer("beach") end)
+local arctic = join:Clone()
+arctic.Position = UDim2.new(0.5, 0, 0.74, 66)
+arctic.BackgroundColor3 = rgb(60, 130, 200)
+arctic.Text = if touch then "ARCTIC DASH" else "ARCTIC DASH  (B)"
+arctic.Parent = gui
+arctic.Activated:Connect(function() joinRemote:FireServer("arctic") end)
 
 -- Your run. racing is true from the grid until the results are over.
 local car, course, look
 local route = Routes.new()
 local racing = false
 local passed = 0
+local kind = "beach"
 local message, messageUntil = "", 0
 
 local function say(text, seconds)
@@ -141,6 +158,16 @@ end
 
 -- Puts the car s studs along a stretch.
 local function setDown(number, s, speed)
+	-- Change vehicle if this stretch calls for another one.
+	if not course or Tour.vehicle(course.number) ~= Tour.vehicle(number) then
+		mine.model:Destroy()
+		mine = body(number, player.UserId, "MyCar")
+		mine.model.Parent = workspace
+		local feel = Tour.feel(Tour.vehicle(number))
+		for key, value in baseFeel do
+			if key ~= "GripScale" then Drive.Feel[key] = feel[key] or value end
+		end
+	end
 	course = Course.get(number)
 	local x, z, heading = Course.sample(course, s)
 	car = Drive.new(x, z, heading)
@@ -150,7 +177,7 @@ local function setDown(number, s, speed)
 end
 
 local function practise()
-	racing, passed = false, 0
+	racing, passed, kind = false, 0, "beach"
 	route = Routes.new()
 	setDown(1, Course.get(1).startAt, 0)
 end
@@ -158,9 +185,10 @@ end
 local function takeGrid()
 	local slot = player:GetAttribute("Slot") or 0
 	if slot < 1 then return practise() end
-	racing, passed = true, 0
+	racing, passed, kind = true, 0, Tour.kind(state:GetAttribute("Course"))
 	route = Routes.new()
-	setDown(1, Course.get(1).startAt, 0)
+	local first = Tour.stretch(kind, route, 0)
+	setDown(first, Course.get(first).startAt, 0)
 	local x, z, heading = Course.sample(course, course.startAt)
 	car.x, car.z = Grid.slot(slot, x, z, heading)
 end
@@ -169,7 +197,7 @@ end
 local function restart()
 	if not racing then return practise() end
 	local k = passed % Course.PerStretch
-	setDown(Routes.stretch(route), if k == 0 then course.startAt else Course.checkpoint(course, k), 0)
+	setDown(Tour.stretch(kind, route, passed), if k == 0 then course.startAt else Course.checkpoint(course, k), 0)
 end
 
 practise()
@@ -189,19 +217,32 @@ UserInputService.InputBegan:Connect(function(input, typing)
 	if input.KeyCode == Enum.KeyCode.R or input.KeyCode == Enum.KeyCode.ButtonY then
 		restart()
 	elseif input.KeyCode == Enum.KeyCode.Return or input.KeyCode == Enum.KeyCode.ButtonX then
-		joinRemote:FireServer()
+		joinRemote:FireServer("beach")
+	elseif input.KeyCode == Enum.KeyCode.B then
+		joinRemote:FireServer("arctic")
 	end
 end)
 
 -- Passing checkpoints, and taking a fork at the end of a stretch.
 local function progress(distance)
-	if not racing or state:GetAttribute("Phase") ~= "racing" or Routes.done(route) then return end
+	if not racing or state:GetAttribute("Phase") ~= "racing" or Tour.done(kind, route, passed) then return end
 	local k = passed % Course.PerStretch + 1
 	if distance < Course.checkpoint(course, k) then return end
 	passed += 1
 	if k < Course.PerStretch then
 		checkpointRemote:FireServer(passed)
 		say(`Checkpoint! +{Course.BonusSeconds}`, 1.5)
+		return
+	end
+	if kind == "arctic" then
+		checkpointRemote:FireServer(passed, "left")
+		if Tour.done(kind, route, passed) then
+			say("FINISH! You reached the North Pole!", 6)
+		else
+			local onward = Tour.stretch(kind, route, passed)
+			setDown(onward, Course.get(onward).startAt, 0)
+			say(if Tour.vehicle(onward) == "snowmobile" then "Hop on the snowmobile!" else "Into the snow truck!", 2.5)
+		end
 		return
 	end
 	-- Which side of the road you are on picks the way.
@@ -225,10 +266,16 @@ local others = {}
 poseRemote.OnClientEvent:Connect(function(who, stretch, x, z, heading)
 	local other = others[who]
 	if not other then
-		other = { body = CarBody.new(paint(who.UserId), who.Name), x = x, z = z, heading = heading }
+		other = { body = body(stretch, who.UserId, who.Name), x = x, z = z, heading = heading }
 		others[who] = other
 	end
-	if other.stretch ~= stretch then other.x, other.z = x, z end
+	if other.stretch ~= stretch then
+		other.x, other.z = x, z
+		if other.stretch and Tour.vehicle(other.stretch) ~= Tour.vehicle(stretch) then
+			other.body.model:Destroy()
+			other.body = body(stretch, who.UserId, who.Name)
+		end
+	end
 	other.stretch, other.tx, other.tz, other.theading = stretch, x, z, heading
 end)
 Players.PlayerRemoving:Connect(function(who)
@@ -255,15 +302,18 @@ end
 local function screen(distance)
 	local phase = state:GetAttribute("Phase")
 	local count = state:GetAttribute("Count")
-	join.Visible = (phase == "lobby" or phase == "countdown") and not player:GetAttribute("Joined")
+	local open = (phase == "lobby" or phase == "countdown") and not player:GetAttribute("Joined")
+	local chosen = Tour.kind(state:GetAttribute("Course"))
+	join.Visible = open and (phase == "lobby" or chosen == "beach")
+	arctic.Visible = open and (phase == "lobby" or chosen == "arctic")
 	board.Text = if phase == "results" then state:GetAttribute("Board") else ""
 	detail.Text = ""
 	if racing and phase ~= "results" then
 		local left = player:GetAttribute("Left") or 0
 		top.Text = Format.countdown(left)
 		top.TextColor3 = if left < 6 then rgb(255, 120, 90) else rgb(255, 255, 255)
-		detail.Text = `{course.name}   checkpoint {passed} of {Course.Total}   {player:GetAttribute("Place") or ""}`
-		if not Routes.done(route) and passed % Course.PerStretch == Course.PerStretch - 1
+		detail.Text = `{course.name}   checkpoint {passed} of {Tour.total(kind)}   {player:GetAttribute("Place") or ""}`
+		if kind == "beach" and not Routes.done(route) and passed % Course.PerStretch == Course.PerStretch - 1
 			and course.endAt - distance < Course.ForkWarning then
 			detail.Text = "← keep left: gentle          keep right: hard →"
 		end
@@ -276,7 +326,7 @@ local function screen(distance)
 	end
 	if phase == "grid" and racing then
 		big.Text = tostring(count)
-	elseif phase == "racing" and racing and (player:GetAttribute("Left") or 1) <= 0 and not Routes.done(route) then
+	elseif phase == "racing" and racing and (player:GetAttribute("Left") or 1) <= 0 and not Tour.done(kind, route, passed) then
 		big.Text = "Out of time!"
 	else
 		big.Text = if os.clock() < messageUntil then message else ""
@@ -290,7 +340,7 @@ RunService:BindToRenderStep("Drive", Enum.RenderPriority.Camera.Value + 1, funct
 	local input = controls()
 	local frozen = racing and phase == "grid"
 	-- After the finish, or out of time, the car rolls to a stop.
-	if racing and (Routes.done(route) or (phase == "racing" and (player:GetAttribute("Left") or 1) <= 0)) then
+	if racing and (Tour.done(kind, route, passed) or (phase == "racing" and (player:GetAttribute("Left") or 1) <= 0)) then
 		input = { throttle = if Drive.speed(car) > 3 then -0.4 else 0, steer = input.steer, drift = false }
 	end
 	local onSand = false
