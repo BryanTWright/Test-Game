@@ -25,6 +25,7 @@ Courses.List = {
 		id = "world-tour", name = "Pacific World Tour",
 		legs = {
 			{ kind = "road", place = "New York", seconds = 70 },
+			{ kind = "road", place = "California", seconds = 50 },
 			{ kind = "boat", place = "Hawaii", seconds = 60 },
 			{ kind = "road", place = "Hawaii", seconds = 40 },
 			{ kind = "boat", place = "Japan", seconds = 60 },

@@ -18,6 +18,7 @@ end
 local tour = Courses.get("world-tour")
 local boats = 0
 for _, leg in tour.legs do if leg.kind == "boat" then boats += 1 end end
+assert(tour.legs[2].place == "California" and tour.legs[3].kind == "boat", "drive to California, then sail")
 assert(boats == 3 and tour.legs[1].place == "New York" and tour.legs[#tour.legs].place == "Great Wall")
 assert(Courses.get("coast-to-coast").legs[1].place == "New York")
 assert(Courses.get("beach-forks") and Courses.get("baja-rally"))

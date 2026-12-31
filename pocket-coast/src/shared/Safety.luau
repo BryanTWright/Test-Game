@@ -13,6 +13,7 @@ function Safety.remember(s, t, x, z, heading, ok)
 	if s.lastTime and t - s.lastTime < 1 then return end
 	table.insert(s.history, { x = x, z = z, heading = heading })
 	s.lastTime = t
+	if #s.history > 2 then table.remove(s.history, 1) end -- only the last two are ever used
 end
 
 -- The spot one before the newest good one, or the start if there is none.

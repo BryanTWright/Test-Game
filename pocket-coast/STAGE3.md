@@ -41,18 +41,18 @@ Same rules and way of working as `STAGE2.md`: one file and one commit per task, 
 edit a test or a file the task does not name**, run `sh tools/check.sh`, push a branch
 `aider/pocket-stage3`. A task is done only when its test in `tests/stage3/` passes.
 
-- [ ] **V1 `src/shared/Cars.luau`.** `Cars.List`, the ten vehicles above, in table order:
+- [x] **V1 `src/shared/Cars.luau`.** `Cars.List`, the ten vehicles above, in table order:
   `{ id, name, kind, top, accel, brake, turn, grip, offroad, weight, charge, boost }`.
   `kind` is "street", "baja", "exotic", "gt" or "semi". `offroad` is the share of top
   speed kept off the road (0 to 1). `Cars.get(id)`.
-- [ ] **V2 `src/shared/Surfaces.luau`.** `Surfaces.speed(car, surface)` for "road",
+- [x] **V2 `src/shared/Surfaces.luau`.** `Surfaces.speed(car, surface)` for "road",
   "sand", "dirt", "rough": road is `car.top`; others are `car.top` times
   `car.offroad` (sand), and half way between that and full for dirt; rough equals sand
   for baja and semi, and half of sand for the rest.
-- [ ] **V3 `src/shared/Safety.luau`.** `new(x, z, heading)`, `remember(s, t, x, z,
+- [x] **V3 `src/shared/Safety.luau`.** `new(x, z, heading)`, `remember(s, t, x, z,
   heading, ok)` keeps the newest good spot at most once a second (only when `ok`),
   `rescue(s)` returns x, z, heading of the one before the newest.
-- [ ] **V4 `src/shared/Courses.luau`.** `Courses.List`, the four courses:
+- [x] **V4 `src/shared/Courses.luau`.** `Courses.List`, the four courses:
   `{ id, name, legs = { { kind = "road" or "boat", place, seconds } } }`. `seconds` is
   the rough time for that leg. `Courses.get(id)`.
 - [ ] **V5 `src/shared/Selection.luau`.** The lobby's choices: `new()`,

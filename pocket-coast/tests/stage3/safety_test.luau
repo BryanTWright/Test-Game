@@ -10,4 +10,7 @@ Safety.remember(s, 3, 999, 0, 0, false) -- not a good spot
 assert(Safety.rescue(s) == 10, "one before the newest, clear of the trouble")
 Safety.remember(s, 4, 40, 0, 0, true)
 assert(Safety.rescue(s) == 20)
+for t = 5, 100 do Safety.remember(s, t, t, 0, 0, true) end
+assert(#s.history <= 2, "old spots are not kept")
+assert(Safety.rescue(s) == 99)
 print("safety tests passed")

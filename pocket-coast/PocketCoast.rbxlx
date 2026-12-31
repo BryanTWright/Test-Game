@@ -115,7 +115,34 @@ function CarBody.new(colour, name)
 end
 
 return CarBody
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R6"><Properties><string name="Name">Checkpoints</string><ProtectedString name="Source">-- The countdown for a stretch: reach each checkpoint in order, in time,
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R6"><Properties><string name="Name">Cars</string><ProtectedString name="Source">-- The ten vehicles of stage 3, in lobby order. Each has its own top speed,
+-- acceleration, braking, turning, grip, off-road share of top speed, weight,
+-- boost charge time (seconds to fill, so lower fills faster) and boost
+-- strength. No Roblox objects, so it can be tested by itself.
+local Cars = {}
+
+Cars.List = {
+	{ id = "pepper-hatch", name = "Pepper Hatch", kind = "street", top = 85, accel = 80, brake = 120, turn = 2.6, grip = 12, offroad = 0.45, weight = 1.5, charge = 1.6, boost = 1.3 },
+	{ id = "midnight-tuner", name = "Midnight Tuner", kind = "street", top = 95, accel = 65, brake = 130, turn = 2.4, grip = 14, offroad = 0.4, weight = 2, charge = 0.8, boost = 1.6 },
+	{ id = "dune-hopper", name = "Dune Hopper", kind = "baja", top = 90, accel = 55, brake = 100, turn = 2.0, grip = 10, offroad = 1, weight = 3, charge = 1.4, boost = 1.4 },
+	{ id = "canyon-crawler", name = "Canyon Crawler", kind = "baja", top = 80, accel = 50, brake = 110, turn = 2.2, grip = 11, offroad = 0.95, weight = 3.5, charge = 1.5, boost = 1.3 },
+	{ id = "solstice", name = "Solstice", kind = "exotic", top = 120, accel = 60, brake = 90, turn = 1.6, grip = 9, offroad = 0.35, weight = 2.5, charge = 1.8, boost = 1.5 },
+	{ id = "comet", name = "Comet", kind = "exotic", top = 105, accel = 55, brake = 95, turn = 1.7, grip = 10, offroad = 0.4, weight = 2.2, charge = 1.7, boost = 2.4 },
+	{ id = "apex-gt", name = "Apex GT", kind = "gt", top = 100, accel = 58, brake = 140, turn = 2.5, grip = 18, offroad = 0.5, weight = 2.8, charge = 1.5, boost = 1.6 },
+	{ id = "longhaul-gt", name = "Longhaul GT", kind = "gt", top = 95, accel = 52, brake = 125, turn = 2.1, grip = 13, offroad = 0.6, weight = 3.2, charge = 1.6, boost = 1.5 },
+	{ id = "big-mule", name = "Big Mule", kind = "semi", top = 70, accel = 35, brake = 90, turn = 1.4, grip = 8, offroad = 0.85, weight = 8, charge = 2.0, boost = 1.2 },
+	{ id = "night-hauler", name = "Night Hauler", kind = "semi", top = 75, accel = 38, brake = 95, turn = 1.5, grip = 8.5, offroad = 0.8, weight = 6.5, charge = 2.1, boost = 1.3 },
+}
+
+function Cars.get(id)
+	for _, car in Cars.List do
+		if car.id == id then return car end
+	end
+	return nil
+end
+
+return Cars
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R7"><Properties><string name="Name">Checkpoints</string><ProtectedString name="Source">-- The countdown for a stretch: reach each checkpoint in order, in time,
 -- before the clock runs out. No Roblox objects, so it can be tested by itself.
 local Checkpoints = {}
 
@@ -144,7 +171,7 @@ function Checkpoints.reach(c, number, bonus)
 end
 
 return Checkpoints
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R7"><Properties><string name="Name">Course</string><ProtectedString name="Source">-- Where each of the ten stretches sits in the world, and how far along one you are.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R8"><Properties><string name="Name">Course</string><ProtectedString name="Source">-- Where each of the ten stretches sits in the world, and how far along one you are.
 -- No Roblox objects, so it can be tested by itself.
 local Road = require("./Road")
 local Stretches = require("./Stretches")
@@ -210,7 +237,61 @@ end
 Course.Total = Course.Rows * Course.PerStretch
 
 return Course
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R8"><Properties><string name="Name">Drive</string><ProtectedString name="Source">-- How the car moves. No Roblox objects, so it can be tested by itself.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R9"><Properties><string name="Name">Courses</string><ProtectedString name="Source">-- The four stage 3 courses, each a list of road and boat legs. A leg's
+-- seconds is the rough time for that leg. No Roblox objects, so it can be
+-- tested by itself.
+local Courses = {}
+
+Courses.List = {
+	{
+		id = "beach-forks", name = "Beach Forks",
+		legs = {
+			{ kind = "road", place = "Beach Forks", seconds = 45 },
+			{ kind = "road", place = "Harbour", seconds = 45 },
+		},
+	},
+	{
+		id = "coast-to-coast", name = "Coast to Coast",
+		legs = {
+			{ kind = "road", place = "New York", seconds = 60 },
+			{ kind = "road", place = "The Plains", seconds = 60 },
+			{ kind = "road", place = "The Mountains", seconds = 60 },
+			{ kind = "road", place = "The Desert", seconds = 60 },
+			{ kind = "road", place = "California", seconds = 60 },
+		},
+	},
+	{
+		id = "world-tour", name = "Pacific World Tour",
+		legs = {
+			{ kind = "road", place = "New York", seconds = 70 },
+			{ kind = "road", place = "California", seconds = 50 },
+			{ kind = "boat", place = "Hawaii", seconds = 60 },
+			{ kind = "road", place = "Hawaii", seconds = 40 },
+			{ kind = "boat", place = "Japan", seconds = 60 },
+			{ kind = "road", place = "Japan", seconds = 50 },
+			{ kind = "boat", place = "China", seconds = 60 },
+			{ kind = "road", place = "Great Wall", seconds = 50 },
+		},
+	},
+	{
+		id = "baja-rally", name = "Baja Rally",
+		legs = {
+			{ kind = "road", place = "Desert", seconds = 60 },
+			{ kind = "road", place = "Dunes", seconds = 60 },
+			{ kind = "road", place = "Baja", seconds = 60 },
+		},
+	},
+}
+
+function Courses.get(id)
+	for _, course in Courses.List do
+		if course.id == id then return course end
+	end
+	return nil
+end
+
+return Courses
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R10"><Properties><string name="Name">Drive</string><ProtectedString name="Source">-- How the car moves. No Roblox objects, so it can be tested by itself.
 -- heading is a turn about the up axis in radians, matching CFrame.Angles(0, heading, 0).
 local Drive = {}
 
@@ -306,7 +387,7 @@ function Drive.speed(car)
 end
 
 return Drive
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R9"><Properties><string name="Name">Format</string><ProtectedString name="Source">-- Times on screen: clocks, countdowns and gaps between racers.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R11"><Properties><string name="Name">Format</string><ProtectedString name="Source">-- Times on screen: clocks, countdowns and gaps between racers.
 -- No Roblox objects, so it can be tested by itself.
 local Format = {}
 
@@ -331,7 +412,7 @@ function Format.gap(seconds)
 end
 
 return Format
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R10"><Properties><string name="Name">Garage</string><ProtectedString name="Source">-- Coins won by racing, and what they buy: paints and trails. Never Robux.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R12"><Properties><string name="Name">Garage</string><ProtectedString name="Source">-- Coins won by racing, and what they buy: paints and trails. Never Robux.
 -- No Roblox objects, so it can be tested by itself.
 local Garage = {}
 
@@ -365,7 +446,7 @@ function Garage.equip(g, item)
 end
 
 return Garage
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R11"><Properties><string name="Name">Ghost</string><ProtectedString name="Source">-- A recording of a best run, played back as a ghost car. No Roblox objects,
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R13"><Properties><string name="Name">Ghost</string><ProtectedString name="Source">-- A recording of a best run, played back as a ghost car. No Roblox objects,
 -- so it can be tested by itself.
 local Ghost = {}
 
@@ -400,7 +481,7 @@ function Ghost.at(g, t)
 end
 
 return Ghost
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R12"><Properties><string name="Name">Grid</string><ProtectedString name="Source">-- The start grid: two cars a row, 12 studs apart side to side, rows 14 studs
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R14"><Properties><string name="Name">Grid</string><ProtectedString name="Source">-- The start grid: two cars a row, 12 studs apart side to side, rows 14 studs
 -- apart, behind the start line. No Roblox objects, so it can be tested by itself.
 local Grid = {}
 
@@ -415,7 +496,7 @@ function Grid.slot(i, x, z, heading)
 end
 
 return Grid
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R13"><Properties><string name="Name">Paints</string><ProtectedString name="Source">-- Looks for your car: 12 paints and 6 trails. One of each is free. Prices are
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R15"><Properties><string name="Name">Paints</string><ProtectedString name="Source">-- Looks for your car: 12 paints and 6 trails. One of each is free. Prices are
 -- coins won by racing, never Robux. No Roblox objects, so it can be tested
 -- by itself.
 local Paints = {}
@@ -445,7 +526,7 @@ Paints.Trails = {
 }
 
 return Paints
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R14"><Properties><string name="Name">Road</string><ProtectedString name="Source">-- Builds a road from pieces: { "straight", length } or { "turn", degrees, radius }.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R16"><Properties><string name="Name">Road</string><ProtectedString name="Source">-- Builds a road from pieces: { "straight", length } or { "turn", degrees, radius }.
 -- Positive degrees turns right, which makes the heading smaller. Forward is
 -- (-sin h, -cos h) for (x, z). No Roblox objects, so it can be tested by itself.
 local Road = {}
@@ -496,7 +577,7 @@ function Road.build(pieces, x, z, heading)
 end
 
 return Road
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R15"><Properties><string name="Name">Routes</string><ProtectedString name="Source">-- The fork pyramid: four rows of stretches, numbered 1, then 2-3, 4-6 and
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R17"><Properties><string name="Name">Routes</string><ProtectedString name="Source">-- The fork pyramid: four rows of stretches, numbered 1, then 2-3, 4-6 and
 -- 7-10. Left keeps your place in the row, right moves along one. No Roblox
 -- objects, so it can be tested by itself.
 local Routes = {}
@@ -537,7 +618,32 @@ function Routes.ending(r)
 end
 
 return Routes
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R16"><Properties><string name="Name">Standings</string><ProtectedString name="Source">-- Race places. No Roblox objects, so it can be tested by itself.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R18"><Properties><string name="Name">Safety</string><ProtectedString name="Source">-- A safety net for drivers: remember good spots, and rescue to the one
+-- before the newest, so anything impossible sends you back to somewhere
+-- safe. No Roblox objects, so it can be tested by itself.
+local Safety = {}
+
+function Safety.new(x, z, heading)
+	return { history = { { x = x, z = z, heading = heading } }, lastTime = nil }
+end
+
+-- Keep a good spot, at most once a second. Bad spots are never kept.
+function Safety.remember(s, t, x, z, heading, ok)
+	if not ok then return end
+	if s.lastTime and t - s.lastTime &lt; 1 then return end
+	table.insert(s.history, { x = x, z = z, heading = heading })
+	s.lastTime = t
+	if #s.history &gt; 2 then table.remove(s.history, 1) end -- only the last two are ever used
+end
+
+-- The spot one before the newest good one, or the start if there is none.
+function Safety.rescue(s)
+	local spot = s.history[#s.history - 1] or s.history[1]
+	return spot.x, spot.z, spot.heading
+end
+
+return Safety
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R19"><Properties><string name="Name">Standings</string><ProtectedString name="Source">-- Race places. No Roblox objects, so it can be tested by itself.
 local Standings = {}
 
 -- A new list in race order: finished first, fastest first; then the most
@@ -562,7 +668,7 @@ function Standings.place(n)
 end
 
 return Standings
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R17"><Properties><string name="Name">Stretches</string><ProtectedString name="Source">-- The ten stretches of the fork pyramid, in order: 1, then 2-3, 4-6, 7-10.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R20"><Properties><string name="Name">Stretches</string><ProtectedString name="Source">-- The ten stretches of the fork pyramid, in order: 1, then 2-3, 4-6, 7-10.
 -- Each is a list of pieces for Road.build. Later rows twist more, and the
 -- right side of each row twists more than the left. No Roblox objects, so it
 -- can be tested by itself.
@@ -597,7 +703,31 @@ Stretches.List = {
 }
 
 return Stretches
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R18"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R21"><Properties><string name="Name">Surfaces</string><ProtectedString name="Source">-- How fast a car goes on each surface, from its top speed and off-road
+-- share. No Roblox objects, so it can be tested by itself.
+local Surfaces = {}
+
+function Surfaces.speed(car, surface)
+	if surface == "road" then
+		return car.top
+	elseif surface == "sand" then
+		return car.top * car.offroad
+	elseif surface == "dirt" then
+		-- Half way between the sand speed and full speed.
+		return car.top * (car.offroad + 1) / 2
+	elseif surface == "rough" then
+		-- Trucks and semis take rough ground as well as sand; the rest
+		-- keep only half their sand speed.
+		if car.kind == "baja" or car.kind == "semi" then
+			return car.top * car.offroad
+		end
+		return car.top * car.offroad / 2
+	end
+	return car.top
+end
+
+return Surfaces
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R22"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
 -- No Roblox objects, so it can be tested by itself.
 local Track = {}
 
@@ -669,7 +799,7 @@ function Track.keepIn(points, car, open)
 end
 
 return Track
-</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R19"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R20"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast and runs the races. Each car is driven on its owner's device;
+</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R23"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R24"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast and runs the races. Each car is driven on its owner's device;
 -- the server keeps the clock, the checkpoints and the places.
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
@@ -1043,7 +1173,7 @@ RunService.Heartbeat:Connect(function(dt)
 		setPhase("lobby")
 	end
 end)
-</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R21"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R22"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R23"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera, the race on screen and everyone else's cars.
+</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R25"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R26"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R27"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera, the race on screen and everyone else's cars.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
