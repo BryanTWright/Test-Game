@@ -230,7 +230,32 @@ function Routes.ending(r)
 end
 
 return Routes
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R10"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R10"><Properties><string name="Name">Standings</string><ProtectedString name="Source">-- Race places. No Roblox objects, so it can be tested by itself.
+local Standings = {}
+
+-- A new list in race order: finished first, fastest first; then the most
+-- checkpoints; then the nearest to the next one. The given list is left alone.
+function Standings.order(racers)
+	local order = {}
+	for _, racer in racers do table.insert(order, racer) end
+	table.sort(order, function(a, b)
+		if a.finished ~= b.finished then return a.finished end
+		if a.finished then return a.time &lt; b.time end
+		if a.passed ~= b.passed then return a.passed &gt; b.passed end
+		return a.toNext &lt; b.toNext
+	end)
+	return order
+end
+
+function Standings.place(n)
+	if n == 1 then return "1st" end
+	if n == 2 then return "2nd" end
+	if n == 3 then return "3rd" end
+	return string.format("%dth", n)
+end
+
+return Standings
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R11"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
 -- No Roblox objects, so it can be tested by itself.
 local Track = {}
 
@@ -302,7 +327,7 @@ function Track.keepIn(points, car)
 end
 
 return Track
-</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R11"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R12"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast. Each player's car is driven on their own device for now (stage 1).
+</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R12"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R13"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast. Each player's car is driven on their own device for now (stage 1).
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -398,7 +423,7 @@ while placed &lt; 45 do
 end
 
 world.Parent = workspace
-</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R13"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R14"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R15"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera and the things on screen.
+</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R14"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R15"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R16"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera and the things on screen.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
