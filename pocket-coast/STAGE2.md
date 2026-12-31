@@ -28,7 +28,7 @@ right is `(cos h, -sin h)`. Turning right makes the heading smaller.
   `points, endX, endZ, endHeading`. A piece is `{ "straight", length }` or
   `{ "turn", degrees, radius }` (positive degrees turns right). Points are
   `{ x =, z = }`, about 6 studs apart, along the middle of the road.
-- [ ] **S2 `Checkpoints.luau`.** `new(seconds, count)` returns
+- [x] **S2 `Checkpoints.luau`.** `new(seconds, count)` returns
   `{ left, total = 0, passed = 0, count, over = false, finished = false }`.
   `tick(c, dt)` counts down until over or finished. `reach(c, number, bonus)`
   returns true only for the next checkpoint, in time, and adds the bonus seconds.
