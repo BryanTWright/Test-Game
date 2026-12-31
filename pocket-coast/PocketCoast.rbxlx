@@ -94,7 +94,58 @@ function Drive.speed(car)
 end
 
 return Drive
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R6"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R6"><Properties><string name="Name">Road</string><ProtectedString name="Source">-- Builds a road from pieces: { "straight", length } or { "turn", degrees, radius }.
+-- Positive degrees turns right, which makes the heading smaller. Forward is
+-- (-sin h, -cos h) for (x, z). No Roblox objects, so it can be tested by itself.
+local Road = {}
+
+local STEP = 6 -- studs between points, about
+
+-- Where a turn is after travelling a fraction t of it, from its start.
+local function turnPoint(x, z, heading, degrees, radius, t)
+	local sweep = -math.rad(degrees) -- heading change: right turns go down
+	local h = heading + sweep * t
+	-- Arc length is radius * |sweep|, and the sign keeps left and right apart.
+	local sign = if sweep &gt;= 0 then 1 else -1
+	return x + radius * sign * (math.cos(h) - math.cos(heading)),
+		z + radius * sign * (-math.sin(h) + math.sin(heading))
+end
+
+-- Road.build(pieces, x, z, heading) returns points, endX, endZ, endHeading.
+-- Points are { x =, z = } along the middle of the road, starting at (x, z).
+function Road.build(pieces, x, z, heading)
+	local points = { { x = x, z = z } }
+	for _, piece in pieces do
+		if piece[1] == "straight" then
+			local length = piece[2]
+			if length &gt; 0 then
+				local steps = math.ceil(length / STEP)
+				local fx, fz = -math.sin(heading), -math.cos(heading)
+				for s = 1, steps do
+					local along = length * s / steps
+					table.insert(points, { x = x + fx * along, z = z + fz * along })
+				end
+				x, z = x + fx * length, z + fz * length
+			end
+		elseif piece[1] == "turn" then
+			local degrees, radius = piece[2], piece[3]
+			local arc = math.rad(math.abs(degrees)) * radius
+			if arc &gt; 0 then
+				local steps = math.ceil(arc / STEP)
+				for s = 1, steps do
+					local px, pz = turnPoint(x, z, heading, degrees, radius, s / steps)
+					table.insert(points, { x = px, z = pz })
+				end
+				x, z = turnPoint(x, z, heading, degrees, radius, 1)
+				heading -= math.rad(degrees)
+			end
+		end
+	end
+	return points, x, z, heading
+end
+
+return Road
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R7"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
 -- No Roblox objects, so it can be tested by itself.
 local Track = {}
 
@@ -166,7 +217,7 @@ function Track.keepIn(points, car)
 end
 
 return Track
-</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R7"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R8"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast. Each player's car is driven on their own device for now (stage 1).
+</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R8"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R9"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast. Each player's car is driven on their own device for now (stage 1).
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -262,7 +313,7 @@ while placed &lt; 45 do
 end
 
 world.Parent = workspace
-</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R9"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R10"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R11"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera and the things on screen.
+</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R10"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R11"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R12"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera and the things on screen.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
