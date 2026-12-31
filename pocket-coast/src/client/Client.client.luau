@@ -1,46 +1,35 @@
--- Your car: controls, camera and the things on screen.
+-- Your car: controls, camera, the race on screen and everyone else's cars.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Players = game:GetService("Players")
-local Drive = require(ReplicatedStorage.Shared.Drive)
-local Track = require(ReplicatedStorage.Shared.Track)
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local CarBody = require(Shared.CarBody)
+local Course = require(Shared.Course)
+local Drive = require(Shared.Drive)
+local Format = require(Shared.Format)
+local Grid = require(Shared.Grid)
+local Paints = require(Shared.Paints)
+local Routes = require(Shared.Routes)
+local Track = require(Shared.Track)
+
+local state = ReplicatedStorage:WaitForChild("Race")
+local joinRemote = ReplicatedStorage:WaitForChild("Join")
+local checkpointRemote = ReplicatedStorage:WaitForChild("Checkpoint")
+local poseRemote = ReplicatedStorage:WaitForChild("Pose")
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
-local points = Track.points()
 local rgb = Color3.fromRGB
-local START = math.atan2(-(points[2].x - points[1].x), -(points[2].z - points[1].z))
 
--- The toy car. Forward is -Z.
-local model = Instance.new("Model")
-model.Name = "MyCar"
-local function piece(size, offset, colour, material, shape)
-	local p = Instance.new("Part")
-	p.Anchored, p.CanCollide, p.CanQuery = true, false, false
-	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
-	if shape then p.Shape = shape end
-	p.Size, p.CFrame, p.Color = size, offset, colour
-	p.Material = material or Enum.Material.SmoothPlastic
-	p.Parent = model
-	return p
+-- Everyone gets a different paint.
+local function paint(userId)
+	local c = Paints.Colours[math.abs(userId) % #Paints.Colours + 1].rgb
+	return rgb(c[1], c[2], c[3])
 end
-local body = piece(Vector3.new(4.2, 1.2, 7), CFrame.new(0, 1.5, 0), rgb(240, 110, 50))
-model.PrimaryPart = body
-body.PivotOffset = CFrame.new(0, -1.5, 0) -- the pivot is on the ground
-piece(Vector3.new(3.4, 1.3, 3), CFrame.new(0, 2.7, 0.6), rgb(245, 240, 225))
-piece(Vector3.new(3.1, 0.9, 0.2), CFrame.new(0, 2.75, -0.95), rgb(70, 120, 150), Enum.Material.Glass)
-piece(Vector3.new(4.6, 0.3, 1), CFrame.new(0, 2.6, 3.4), rgb(245, 240, 225))
-for side = -1, 1, 2 do
-	piece(Vector3.new(0.8, 0.4, 0.2), CFrame.new(side * 1.3, 1.6, -3.55), rgb(255, 245, 190), Enum.Material.Neon)
-end
-local wheels = {}
-for _, at in { { -2.4, -2.3 }, { 2.4, -2.3 }, { -2.4, 2.4 }, { 2.4, 2.4 } } do
-	local wheel = piece(Vector3.new(1.1, 2.2, 2.2), CFrame.new(at[1], 1.1, at[2]), rgb(35, 35, 40), nil, Enum.PartType.Cylinder)
-	table.insert(wheels, { part = wheel, offset = body.CFrame:ToObjectSpace(wheel.CFrame), front = at[2] < 0 })
-end
-local flame = piece(Vector3.new(1.4, 0.9, 2), CFrame.new(0, 1.4, 4.6), rgb(255, 170, 40), Enum.Material.Neon)
-model.Parent = workspace
+
+local mine = CarBody.new(paint(player.UserId), "MyCar")
+mine.model.Parent = workspace
 
 -- On screen.
 local gui = Instance.new("ScreenGui")
@@ -56,7 +45,7 @@ local function label(position, size, textSize)
 	t.Parent = gui
 	return t
 end
-local times = label(UDim2.fromScale(0.5, 0.07), UDim2.fromScale(0.9, 0.06), 24)
+local top = label(UDim2.fromScale(0.5, 0.07), UDim2.fromScale(0.9, 0.06), 24)
 local speedText = label(UDim2.fromScale(0.5, 0.86), UDim2.fromScale(0.3, 0.06), 34)
 local hint = label(UDim2.fromScale(0.5, 0.96), UDim2.fromScale(0.96, 0.05), 16)
 local back = Instance.new("Frame")
@@ -70,7 +59,7 @@ fill.Parent = back
 
 local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 hint.Text = if touch then "Turn while holding DRIFT, then let go to boost"
-	else "Arrows or WASD to drive · hold Space in a turn to drift, let go to boost · R to restart"
+	else "Arrows or WASD to drive · hold Space in a turn to drift, let go to boost · R to go back"
 
 local held = {}
 local function button(name, text, x, y)
@@ -124,59 +113,203 @@ local function controls()
 	return { throttle = throttle, steer = steer, drift = drift }
 end
 
--- The car and the lap clock.
-local car, lapStart, best, halfway, last
-local look = START
-local function restart()
-	car = Drive.new(points[1].x, points[1].z, START)
-	lapStart, halfway, last, look = nil, false, 1, START
+-- The race bits of the screen.
+local detail = label(UDim2.fromScale(0.5, 0.13), UDim2.fromScale(0.9, 0.05), 18)
+local big = label(UDim2.fromScale(0.5, 0.35), UDim2.fromScale(0.9, 0.14), 64)
+local board = label(UDim2.fromScale(0.5, 0.45), UDim2.fromScale(0.9, 0.4), 20)
+local join = Instance.new("TextButton")
+join.AnchorPoint = Vector2.new(0.5, 0.5)
+join.Position, join.Size = UDim2.fromScale(0.5, 0.74), UDim2.fromOffset(220, 56)
+join.BackgroundColor3 = rgb(240, 110, 50)
+join.TextColor3, join.Font, join.TextSize = rgb(255, 255, 255), Enum.Font.GothamBlack, 24
+join.Text = if touch then "RACE" else "RACE  (Enter)"
+join.Parent = gui
+local corner = Instance.new("UICorner")
+corner.Parent = join
+join.Activated:Connect(function() joinRemote:FireServer() end)
+
+-- Your run. racing is true from the grid until the results are over.
+local car, course, look
+local route = Routes.new()
+local racing = false
+local passed = 0
+local message, messageUntil = "", 0
+
+local function say(text, seconds)
+	message, messageUntil = text, os.clock() + seconds
 end
-restart()
-UserInputService.InputBegan:Connect(function(input, typing)
-	if not typing and (input.KeyCode == Enum.KeyCode.R or input.KeyCode == Enum.KeyCode.ButtonY) then restart() end
+
+-- Puts the car s studs along a stretch.
+local function setDown(number, s, speed)
+	course = Course.get(number)
+	local x, z, heading = Course.sample(course, s)
+	car = Drive.new(x, z, heading)
+	local fx, fz = Drive.axes(heading)
+	car.vx, car.vz = fx * speed, fz * speed
+	look = heading
+end
+
+local function practise()
+	racing, passed = false, 0
+	route = Routes.new()
+	setDown(1, Course.get(1).startAt, 0)
+end
+
+local function takeGrid()
+	local slot = player:GetAttribute("Slot") or 0
+	if slot < 1 then return practise() end
+	racing, passed = true, 0
+	route = Routes.new()
+	setDown(1, Course.get(1).startAt, 0)
+	local x, z, heading = Course.sample(course, course.startAt)
+	car.x, car.z = Grid.slot(slot, x, z, heading)
+end
+
+-- Back to the last checkpoint.
+local function restart()
+	if not racing then return practise() end
+	local k = passed % Course.PerStretch
+	setDown(Routes.stretch(route), if k == 0 then course.startAt else Course.checkpoint(course, k), 0)
+end
+
+practise()
+state:GetAttributeChangedSignal("Phase"):Connect(function()
+	local phase = state:GetAttribute("Phase")
+	if phase == "grid" then
+		takeGrid()
+	elseif phase == "lobby" then
+		practise()
+	elseif phase == "racing" and racing then
+		say("GO!", 1.2)
+	end
 end)
 
-local function clock(seconds)
-	return string.format("%d:%05.2f", seconds // 60, seconds % 60)
-end
-
-local function lap()
-	local _, _, _, index = Track.nearest(points, car.x, car.z)
-	local n = #points
-	if index > n * 0.4 and index < n * 0.6 then halfway = true end
-	if last > n * 0.9 and index < n * 0.1 and halfway then
-		local took = os.clock() - lapStart
-		if not best or took < best then best = took end
-		lapStart, halfway = os.clock(), false
+UserInputService.InputBegan:Connect(function(input, typing)
+	if typing then return end
+	if input.KeyCode == Enum.KeyCode.R or input.KeyCode == Enum.KeyCode.ButtonY then
+		restart()
+	elseif input.KeyCode == Enum.KeyCode.Return or input.KeyCode == Enum.KeyCode.ButtonX then
+		joinRemote:FireServer()
 	end
-	last = index
-	if not lapStart and Drive.speed(car) > 1 then lapStart = os.clock() end
-	times.Text = `Lap {clock(if lapStart then os.clock() - lapStart else 0)}`
-		.. (if best then `     Best {clock(best)}` else "")
+end)
+
+-- Passing checkpoints, and taking a fork at the end of a stretch.
+local function progress(distance)
+	if not racing or state:GetAttribute("Phase") ~= "racing" or Routes.done(route) then return end
+	local k = passed % Course.PerStretch + 1
+	if distance < Course.checkpoint(course, k) then return end
+	passed += 1
+	if k < Course.PerStretch then
+		checkpointRemote:FireServer(passed)
+		say(`Checkpoint! +{Course.BonusSeconds}`, 1.5)
+		return
+	end
+	-- Which side of the road you are on picks the way.
+	local x, z, heading = Course.sample(course, course.endAt)
+	local _, _, rx, rz = Drive.axes(heading)
+	local across = (car.x - x) * rx + (car.z - z) * rz
+	local side = if across > 0 then "right" else "left"
+	checkpointRemote:FireServer(passed, side)
+	Routes.choose(route, side)
+	if Routes.done(route) then
+		say(`FINISH! {Routes.Endings[Routes.ending(route)].name}`, 6)
+	else
+		-- On to the next stretch without stopping.
+		setDown(Routes.stretch(route), Course.get(Routes.stretch(route)).startAt, Drive.speed(car))
+		say(`{course.name}   +{Course.BonusSeconds}`, 2)
+	end
 end
 
-local wheelTurn, roll = 0, 0
+-- Everyone else's cars.
+local others = {}
+poseRemote.OnClientEvent:Connect(function(who, stretch, x, z, heading)
+	local other = others[who]
+	if not other then
+		other = { body = CarBody.new(paint(who.UserId), who.Name), x = x, z = z, heading = heading }
+		others[who] = other
+	end
+	if other.stretch ~= stretch then other.x, other.z = x, z end
+	other.stretch, other.tx, other.tz, other.theading = stretch, x, z, heading
+end)
+Players.PlayerRemoving:Connect(function(who)
+	if others[who] then others[who].body.model:Destroy() end
+	others[who] = nil
+end)
+
+local function showOthers(dt)
+	local k = math.min(1, dt * 12)
+	for _, other in others do
+		if other.stretch ~= course.number then
+			other.body.model.Parent = nil
+			continue
+		end
+		other.x += (other.tx - other.x) * k
+		other.z += (other.tz - other.z) * k
+		local turn = (other.theading - other.heading + math.pi) % (2 * math.pi) - math.pi
+		other.heading += turn * k
+		other.body.model.Parent = workspace
+		other.body.place(other.x, other.z, other.heading, 0, false)
+	end
+end
+
+local function screen(distance)
+	local phase = state:GetAttribute("Phase")
+	local count = state:GetAttribute("Count")
+	join.Visible = (phase == "lobby" or phase == "countdown") and not player:GetAttribute("Joined")
+	board.Text = if phase == "results" then state:GetAttribute("Board") else ""
+	detail.Text = ""
+	if racing and phase ~= "results" then
+		local left = player:GetAttribute("Left") or 0
+		top.Text = Format.countdown(left)
+		top.TextColor3 = if left < 6 then rgb(255, 120, 90) else rgb(255, 255, 255)
+		detail.Text = `{course.name}   checkpoint {passed} of {Course.Total}   {player:GetAttribute("Place") or ""}`
+		if not Routes.done(route) and passed % Course.PerStretch == Course.PerStretch - 1
+			and course.endAt - distance < Course.ForkWarning then
+			detail.Text = "← keep left: gentle          keep right: hard →"
+		end
+	else
+		top.TextColor3 = rgb(255, 255, 255)
+		top.Text = if phase == "countdown" then `Race starts in {count}`
+			elseif phase == "results" then "Results"
+			elseif phase == "lobby" then "Practise, then press RACE"
+			else "A race is on. Practise until the next one."
+	end
+	if phase == "grid" and racing then
+		big.Text = tostring(count)
+	elseif phase == "racing" and racing and (player:GetAttribute("Left") or 1) <= 0 and not Routes.done(route) then
+		big.Text = "Out of time!"
+	else
+		big.Text = if os.clock() < messageUntil then message else ""
+	end
+end
+
+local wheelTurn, lean, sent = 0, 0, 0
 RunService:BindToRenderStep("Drive", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	dt = math.min(dt, 1 / 20)
+	local phase = state:GetAttribute("Phase")
 	local input = controls()
+	local frozen = racing and phase == "grid"
+	-- After the finish, or out of time, the car rolls to a stop.
+	if racing and (Routes.done(route) or (phase == "racing" and (player:GetAttribute("Left") or 1) <= 0)) then
+		input = { throttle = if Drive.speed(car) > 3 then -0.4 else 0, steer = input.steer, drift = false }
+	end
 	local onSand = false
 	-- Small steps, so a slow device drives the same as a fast one.
 	local steps = math.ceil(dt / (1 / 120))
-	for _ = 1, steps do
+	for _ = 1, if frozen then 0 else steps do
 		Drive.step(car, input, dt / steps, onSand)
-		onSand = Track.keepIn(points, car)
+		onSand = Track.keepIn(course.points, car, true)
 	end
 
+	local _, _, _, index, bx, bz = Track.nearest(course.points, car.x, car.z, true)
+	local distance = Course.distance(course, index, bx, bz)
+	progress(distance)
+
 	-- In a drift the body swings further into the turn, which reads as a slide.
-	roll += ((if car.drifting then -input.steer * 0.3 else 0) - roll) * math.min(1, dt * 8)
-	model:PivotTo(CFrame.new(car.x, 0.2, car.z) * CFrame.Angles(0, car.heading + roll, 0))
+	lean += ((if car.drifting then -input.steer * 0.3 else 0) - lean) * math.min(1, dt * 8)
 	wheelTurn += (-input.steer * 0.45 - wheelTurn) * math.min(1, dt * 10)
-	for _, wheel in wheels do
-		wheel.part.CFrame = body.CFrame * CFrame.new(wheel.offset.Position)
-			* CFrame.Angles(0, if wheel.front then wheelTurn else 0, 0)
-	end
-	flame.Transparency = if car.boost > 0 then 0 else 1
-	flame.CFrame = body.CFrame * CFrame.new(0, -0.1, 4.6)
+	mine.place(car.x, car.z, car.heading + lean, wheelTurn, car.boost > 0)
+	showOthers(dt)
 
 	-- The camera swings round a little behind the car, and widens as you speed up.
 	local turn = (car.heading - look + math.pi) % (2 * math.pi) - math.pi
@@ -194,5 +327,10 @@ RunService:BindToRenderStep("Drive", Enum.RenderPriority.Camera.Value + 1, funct
 	fill.Size = UDim2.fromScale(if car.boost > 0 then car.boost / Drive.Feel.BoostSeconds else car.charge, 1)
 	fill.BackgroundColor3 = if car.boost > 0 then rgb(255, 170, 40)
 		elseif car.charge >= Drive.Feel.MinCharge then rgb(90, 230, 255) else rgb(150, 160, 180)
-	lap()
+	screen(distance)
+
+	if os.clock() > sent then
+		sent = os.clock() + 1 / 15
+		poseRemote:FireServer(course.number, car.x, car.z, car.heading)
+	end
 end)

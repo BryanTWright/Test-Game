@@ -31,11 +31,11 @@ function Track.points()
 end
 
 -- The closest spot on the road's middle: its distance, the direction out from it, and
--- which piece of road it is on.
-function Track.nearest(points, x, z)
+-- which piece of road it is on. open means the road does not join back to its start.
+function Track.nearest(points, x, z, open)
 	local best, index, bx, bz = math.huge, 1, 0, 0
-	for i, a in points do
-		local b = points[i % #points + 1]
+	for i = 1, if open then #points - 1 else #points do
+		local a, b = points[i], points[i % #points + 1]
 		local dx, dz = b.x - a.x, b.z - a.z
 		local t = math.clamp(((x - a.x) * dx + (z - a.z) * dz) / math.max(dx * dx + dz * dz, 1e-6), 0, 1)
 		local px, pz = a.x + dx * t, a.z + dz * t
@@ -50,8 +50,8 @@ end
 
 -- Keeps the car inside the edges. Hitting one bounces it and costs speed.
 -- Returns whether it is on the sand, and whether it hit.
-function Track.keepIn(points, car)
-	local distance, ox, oz, _, bx, bz = Track.nearest(points, car.x, car.z)
+function Track.keepIn(points, car, open)
+	local distance, ox, oz, _, bx, bz = Track.nearest(points, car.x, car.z, open)
 	local hit = false
 	if distance > Track.WallHalf then
 		car.x, car.z = bx + ox * Track.WallHalf, bz + oz * Track.WallHalf

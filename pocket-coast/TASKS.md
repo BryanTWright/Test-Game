@@ -1,6 +1,6 @@
 # Pocket Coast (working name): the car game
 
-**Stage 1 is built and the owner says it feels fun.**
+**Stage 1 feels fun. Stage 2 is built and waiting for a playtest.**
 
 ## The idea
 You drive a palm-sized car along a sunny coast built for giants: a beach towel is a
@@ -30,10 +30,10 @@ Words in brackets say who does the task.
 - [x] **P5** A test track. **Play it. Do not go on until driving is fun.**
 
 ## Stage 2: a race (Claude)
-- [ ] **P6** Road made from pieces (straight, bend, hill, fork), from a plain list.
-- [ ] **P7** Checkpoints and the countdown clock. The server decides times.
-- [ ] **P8** The forks and the 5 endings.
-- [ ] **P9** Lobby, start line, up to 8 players, finish board.
+- [x] **P6** Road made from pieces (straight, bend, hill, fork), from a plain list.
+- [x] **P7** Checkpoints and the countdown clock. The server decides times.
+- [x] **P8** The forks and the 5 endings.
+- [x] **P9** Lobby, start line, up to 8 players, finish board.
 
 ## Stage 3: a world (local model, Claude reviews)
 - [ ] **L1** Beach stretch scenery: shells, bucket and spade, towel stripes.

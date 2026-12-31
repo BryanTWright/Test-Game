@@ -3,8 +3,10 @@
 cd "$(dirname "$0")/.." || exit 1
 set -e
 luau tests/drive_test.luau
-# A stage 2 test runs as soon as the file it tests exists.
-for t in tests/stage2/*_test.luau; do
+luau tests/course_test.luau
+luau tests/bot_test.luau | tail -1
+# A local model task test runs as soon as the file it tests exists.
+for t in tests/stage*/*_test.luau; do
   name=$(basename "$t" _test.luau)
   first=$(printf '%s' "$name" | cut -c1 | tr a-z A-Z)$(printf '%s' "$name" | cut -c2-)
   if [ -f "src/shared/$first.luau" ]; then luau "$t"; else echo "not built yet: $first"; fi
