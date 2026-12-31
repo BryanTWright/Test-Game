@@ -24,7 +24,7 @@ tools/local-helper.sh STAGE2.md src/shared/Road.luau tests/stage2/road_test.luau
 **Directions:** heading is in radians. Forward is `(-sin h, -cos h)` for (x, z) and
 right is `(cos h, -sin h)`. Turning right makes the heading smaller.
 
-- [ ] **S1 `Road.luau`.** `Road.build(pieces, x, z, heading)` returns
+- [x] **S1 `Road.luau`.** `Road.build(pieces, x, z, heading)` returns
   `points, endX, endZ, endHeading`. A piece is `{ "straight", length }` or
   `{ "turn", degrees, radius }` (positive degrees turns right). Points are
   `{ x =, z = }`, about 6 studs apart, along the middle of the road.
