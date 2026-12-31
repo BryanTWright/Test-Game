@@ -85,6 +85,22 @@ local function mushrooms(folder, makePart, centre, rng)
 	end
 end
 
+-- Half-sunk barrels in a corner, two or three of them.
+local function barrels(folder, makePart, centre, rng)
+	local sx = if rng:NextNumber() < 0.5 then -1 else 1
+	local sz = if rng:NextNumber() < 0.5 then -1 else 1
+	local base = CFrame.new(centre + Vector3.new(sx * 4, 0, sz * 4)) * CFrame.Angles(0, math.atan2(sx, sz), 0)
+	for i = 1, rng:NextInteger(2, 3) do
+		local spot = if i == 1 then Vector3.new(0, 0, 0)
+			elseif i == 2 then Vector3.new(-1.4, 0, -0.7) else Vector3.new(1.4, 0, -0.7)
+		add(makePart, folder, Vector3.new(1.2, 1.4, 1.2),
+			base * CFrame.new(spot + Vector3.new(0, 0.25, 0))
+				* CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), ROOT, "crate")
+		add(makePart, folder, Vector3.new(1.35, 0.12, 1.35),
+			base * CFrame.new(spot + Vector3.new(0, 0.9, 0)), IRON, "crate")
+	end
+end
+
 -- A short trail, left and right.
 local function footprints(folder, makePart, centre, rng)
 	local at = centre + Vector3.new(rng:NextNumber(-3, 3), 0.05, rng:NextNumber(-3, 3))
@@ -108,6 +124,7 @@ function Scenery.decorate(folder, makePart, centre, height, zone, _index, rng)
 	if rng:NextNumber() < 0.3 then rubble(folder, makePart, centre, rng) end
 	if zone == 1 and rng:NextNumber() < 1 / 6 then benches(folder, makePart, centre, rng) end
 	if zone == 2 and rng:NextNumber() < 1 / 5 then mushrooms(folder, makePart, centre, rng) end
+	if zone == 3 and rng:NextNumber() < 1 / 5 then barrels(folder, makePart, centre, rng) end
 	if rng:NextNumber() < 0.125 then
 		local trace = if rng:NextNumber() < 0.5 then clawMarks else footprints
 		trace(folder, makePart, centre, rng)
