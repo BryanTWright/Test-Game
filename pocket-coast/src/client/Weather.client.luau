@@ -148,6 +148,19 @@ local function headlights(on)
 	end
 end
 
+-- City windows light up after dark.
+local CollectionService = game:GetService("CollectionService")
+local lit, seen = nil, 0
+local function windows(on)
+	local all = CollectionService:GetTagged("Window")
+	if on == lit and #all == seen then return end
+	lit, seen = on, #all
+	for _, pane in all do
+		pane.Material = if on then Enum.Material.Neon else Enum.Material.Glass
+		pane.Color = if on then Color3.fromRGB(255, 214, 130) else Color3.fromRGB(70, 92, 115)
+	end
+end
+
 local checked = 0
 RunService.RenderStepped:Connect(function()
 	if state:GetAttribute("Phase") ~= "lobby" then table.clear(preview) end
@@ -160,5 +173,6 @@ RunService.RenderStepped:Connect(function()
 	if os.clock() > checked then
 		checked = os.clock() + 0.5
 		headlights(look.headlights or weather.id == "fog")
+		windows(look.headlights)
 	end
 end)

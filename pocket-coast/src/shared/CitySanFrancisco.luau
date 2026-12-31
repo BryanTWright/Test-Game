@@ -1,246 +1,92 @@
--- San Francisco skyline: 1 stud = 2 metres, tiers stack from the ground up.
+-- San Francisco: 1 stud = 2 metres. Made by tools/make_cities.py; change it there.
 -- No Roblox objects, so it can be tested by itself.
 return {
 	id = "san-francisco", name = "San Francisco",
+	hills = {
+		{ x = -130, z = 150, radius = 150, height = 36 },
+		{ x = 60, z = 170, radius = 170, height = 46 },
+		{ x = 500, z = 200, radius = 140, height = 30 },
+	},
+	bridge = { from = "golden-gate-north", to = "golden-gate-south", deck = 28, past = 60 },
 	buildings = {
-	{ x = -480, z = 30, tiers = {
-			{ shape = "block", w = 42, h = 14, d = 26, rgb = { 190, 180, 165 } }
-		} },
-	{ x = -400, z = 30, tiers = {
-			{ shape = "block", w = 43, h = 26, d = 37, rgb = { 130, 110, 90 } }
-		} },
-	{ x = -320, z = 30, tiers = {
-			{ shape = "block", w = 46, h = 20, d = 28, rgb = { 110, 120, 130 } }
-		} },
-	{ x = -240, z = 30, tiers = {
-			{ shape = "block", w = 41, h = 14, d = 38, rgb = { 180, 150, 120 } }
-		} },
-	{ x = -160, z = 30, tiers = {
-			{ shape = "block", w = 38, h = 28, d = 43, rgb = { 200, 190, 170 } }
-		} },
-	{ x = -80, z = 30, tiers = {
-			{ shape = "block", w = 25, h = 16, d = 27, rgb = { 210, 205, 195 } }
-		} },
-	{ x = 0, z = 30, tiers = {
-			{ shape = "block", w = 55, h = 14, d = 37, rgb = { 160, 165, 175 } }
-		} },
-	{ x = 80, z = 30, tiers = {
-			{ shape = "block", w = 56, h = 27, d = 44, rgb = { 150, 90, 70 } }
-		} },
-	{ x = 160, z = 30, tiers = {
-			{ shape = "block", w = 46, h = 20, d = 25, rgb = { 90, 105, 80 } }
-		} },
-	{ x = 240, z = 30, tiers = {
-			{ shape = "block", w = 26, h = 25, d = 42, rgb = { 80, 95, 115 } }
-		} },
-	{ x = 320, z = 30, tiers = {
-			{ shape = "block", w = 35, h = 20, d = 43, rgb = { 60, 70, 85 } }
-		} },
-	{ x = 400, z = 30, tiers = {
-			{ shape = "block", w = 47, h = 25, d = 42, rgb = { 70, 85, 95 } }
-		} },
-	{ x = 480, z = 30, tiers = {
-			{ shape = "block", w = 42, h = 16, d = 34, rgb = { 190, 180, 165 } }
-		} },
-	{ x = -480, z = 75, tiers = {
-			{ shape = "block", w = 54, h = 43, d = 29, rgb = { 80, 95, 115 } }
-		} },
-	{ x = -400, z = 75, tiers = {
-			{ shape = "block", w = 52, h = 33, d = 44, rgb = { 60, 70, 85 } }
-		} },
-	{ x = -320, z = 75, tiers = {
-			{ shape = "block", w = 35, h = 45, d = 29, rgb = { 70, 85, 95 } }
-		} },
-	{ x = -240, z = 75, tiers = {
-			{ shape = "block", w = 44, h = 34, d = 40, rgb = { 190, 180, 165 } }
-		} },
-	{ x = -160, z = 75, tiers = {
-			{ shape = "block", w = 31, h = 31, d = 26, rgb = { 130, 110, 90 } }
-		} },
-	{ x = -80, z = 75, tiers = {
-			{ shape = "block", w = 51, h = 46, d = 25, rgb = { 110, 120, 130 } }
-		} },
-	{ x = 0, z = 75, tiers = {
-			{ shape = "block", w = 41, h = 36, d = 42, rgb = { 180, 150, 120 } }
-		} },
-	{ x = 80, z = 75, tiers = {
-			{ shape = "block", w = 45, h = 39, d = 27, rgb = { 200, 190, 170 } }
-		} },
-	{ x = 160, z = 75, tiers = {
-			{ shape = "block", w = 42, h = 37, d = 41, rgb = { 210, 205, 195 } }
-		} },
-	{ x = 240, z = 75, tiers = {
-			{ shape = "block", w = 53, h = 34, d = 41, rgb = { 160, 165, 175 } }
-		} },
-	{ name = "coit", x = 320, z = 75, tiers = {
-			{ shape = "cylinder", w = 16, h = 24, d = 16, rgb = { 210, 205, 195 } },
-			{ shape = "block", w = 20, h = 8, d = 20, rgb = { 180, 40, 40 } }
-		} },
-	{ x = 400, z = 75, tiers = {
-			{ shape = "block", w = 40, h = 31, d = 28, rgb = { 90, 105, 80 } }
-		} },
-	{ x = 480, z = 75, tiers = {
-			{ shape = "block", w = 31, h = 35, d = 39, rgb = { 80, 95, 115 } }
-		} },
-	{ x = -480, z = 120, tiers = {
-			{ shape = "block", w = 45, h = 44, d = 41, rgb = { 160, 165, 175 } }
-		} },
-	{ x = -400, z = 120, tiers = {
-			{ shape = "block", w = 30, h = 45, d = 36, rgb = { 150, 90, 70 } }
-		} },
-	{ x = -320, z = 120, tiers = {
-			{ shape = "block", w = 52, h = 41, d = 25, rgb = { 90, 105, 80 } }
-		} },
-	{ x = -240, z = 120, tiers = {
-			{ shape = "block", w = 50, h = 40, d = 36, rgb = { 80, 95, 115 } }
-		} },
-	{ x = -160, z = 120, tiers = {
-			{ shape = "block", w = 34, h = 61, d = 31, rgb = { 60, 70, 85 } }
-		} },
-	{ x = -80, z = 120, tiers = {
-			{ shape = "block", w = 24, h = 65, d = 31, rgb = { 70, 85, 95 } }
-		} },
-	{ x = 0, z = 120, tiers = {
-			{ shape = "block", w = 27, h = 54, d = 41, rgb = { 190, 180, 165 } }
-		} },
-	{ x = 80, z = 120, tiers = {
-			{ shape = "block", w = 29, h = 40, d = 35, rgb = { 130, 110, 90 } }
-		} },
-	{ x = 160, z = 120, tiers = {
-			{ shape = "block", w = 48, h = 46, d = 39, rgb = { 110, 120, 130 } }
-		} },
-	{ x = 240, z = 120, tiers = {
-			{ shape = "block", w = 26, h = 48, d = 26, rgb = { 180, 150, 120 } }
-		} },
-	{ x = 320, z = 120, tiers = {
-			{ shape = "block", w = 53, h = 46, d = 41, rgb = { 200, 190, 170 } }
-		} },
-	{ x = 400, z = 120, tiers = {
-			{ shape = "block", w = 53, h = 46, d = 33, rgb = { 210, 205, 195 } }
-		} },
-	{ x = 480, z = 120, tiers = {
-			{ shape = "block", w = 29, h = 57, d = 27, rgb = { 160, 165, 175 } }
-		} },
-	{ name = "golden-gate-north", x = -480, z = 165, tiers = {
-			{ shape = "block", w = 30, h = 90, d = 30, rgb = { 180, 40, 40 } },
-			{ shape = "block", w = 24, h = 24, d = 24, rgb = { 195, 55, 55 } }
-		} },
-	{ x = -400, z = 165, tiers = {
-			{ shape = "block", w = 34, h = 72, d = 41, rgb = { 200, 190, 170 } }
-		} },
-	{ x = -320, z = 165, tiers = {
-			{ shape = "block", w = 39, h = 58, d = 32, rgb = { 210, 205, 195 } }
-		} },
-	{ x = -240, z = 165, tiers = {
-			{ shape = "block", w = 50, h = 83, d = 29, rgb = { 160, 165, 175 } }
-		} },
-	{ x = -160, z = 165, tiers = {
-			{ shape = "block", w = 24, h = 79, d = 38, rgb = { 150, 90, 70 } }
-		} },
-	{ x = -80, z = 165, tiers = {
-			{ shape = "block", w = 45, h = 81, d = 37, rgb = { 90, 105, 80 } }
-		} },
-	{ x = 0, z = 165, tiers = {
-			{ shape = "block", w = 34, h = 77, d = 43, rgb = { 80, 95, 115 } }
-		} },
-	{ x = 80, z = 165, tiers = {
-			{ shape = "block", w = 50, h = 77, d = 26, rgb = { 60, 70, 85 } }
-		} },
-	{ x = 160, z = 165, tiers = {
-			{ shape = "block", w = 39, h = 64, d = 41, rgb = { 70, 85, 95 } }
-		} },
-	{ x = 240, z = 165, tiers = {
-			{ shape = "block", w = 51, h = 64, d = 37, rgb = { 190, 180, 165 } }
-		} },
-	{ x = 320, z = 165, tiers = {
-			{ shape = "block", w = 27, h = 58, d = 33, rgb = { 130, 110, 90 } }
-		} },
-	{ x = 400, z = 165, tiers = {
-			{ shape = "block", w = 25, h = 59, d = 44, rgb = { 110, 120, 130 } }
-		} },
-	{ x = 480, z = 165, tiers = {
-			{ shape = "block", w = 45, h = 78, d = 41, rgb = { 180, 150, 120 } }
-		} },
-	{ x = -480, z = 210, tiers = {
-			{ shape = "block", w = 51, h = 80, d = 31, rgb = { 190, 180, 165 } }
-		} },
-	{ x = -400, z = 210, tiers = {
-			{ shape = "block", w = 29, h = 105, d = 34, rgb = { 130, 110, 90 } }
-		} },
-	{ x = -320, z = 210, tiers = {
-			{ shape = "block", w = 31, h = 105, d = 31, rgb = { 110, 120, 130 } }
-		} },
-	{ x = -240, z = 210, tiers = {
-			{ shape = "block", w = 54, h = 87, d = 38, rgb = { 180, 150, 120 } }
-		} },
-	{ name = "transamerica", x = -160, z = 210, tiers = {
-			{ shape = "block", w = 40, h = 70, d = 40, rgb = { 210, 205, 195 } },
-			{ shape = "pyramid", w = 24, h = 60, d = 24, rgb = { 200, 195, 185 } }
-		} },
-	{ x = -80, z = 210, tiers = {
-			{ shape = "block", w = 24, h = 94, d = 34, rgb = { 210, 205, 195 } }
-		} },
-	{ x = 0, z = 210, tiers = {
-			{ shape = "block", w = 25, h = 95, d = 28, rgb = { 160, 165, 175 } }
-		} },
-	{ x = 80, z = 210, tiers = {
-			{ shape = "block", w = 37, h = 81, d = 24, rgb = { 150, 90, 70 } }
-		} },
-	{ x = 160, z = 210, tiers = {
-			{ shape = "block", w = 52, h = 75, d = 37, rgb = { 90, 105, 80 } }
-		} },
-	{ x = 240, z = 210, tiers = {
-			{ shape = "block", w = 50, h = 100, d = 32, rgb = { 80, 95, 115 } }
-		} },
-	{ x = 320, z = 210, tiers = {
-			{ shape = "block", w = 35, h = 104, d = 40, rgb = { 60, 70, 85 } }
-		} },
-	{ x = 400, z = 210, tiers = {
-			{ shape = "block", w = 43, h = 75, d = 32, rgb = { 70, 85, 95 } }
-		} },
-	{ x = 480, z = 210, tiers = {
-			{ shape = "block", w = 38, h = 101, d = 25, rgb = { 190, 180, 165 } }
-		} },
-	{ name = "golden-gate-south", x = -480, z = 255, tiers = {
-			{ shape = "block", w = 30, h = 90, d = 30, rgb = { 180, 40, 40 } },
-			{ shape = "block", w = 24, h = 24, d = 24, rgb = { 195, 55, 55 } }
-		} },
-	{ x = -400, z = 255, tiers = {
-			{ shape = "block", w = 48, h = 114, d = 24, rgb = { 60, 70, 85 } }
-		} },
-	{ x = -320, z = 255, tiers = {
-			{ shape = "block", w = 50, h = 105, d = 33, rgb = { 70, 85, 95 } }
-		} },
-	{ x = -240, z = 255, tiers = {
-			{ shape = "block", w = 50, h = 104, d = 35, rgb = { 190, 180, 165 } }
-		} },
-	{ x = -160, z = 255, tiers = {
-			{ shape = "block", w = 41, h = 95, d = 34, rgb = { 130, 110, 90 } }
-		} },
-	{ x = -80, z = 255, tiers = {
-			{ shape = "block", w = 48, h = 111, d = 25, rgb = { 110, 120, 130 } }
-		} },
-	{ name = "salesforce", x = 0, z = 255, tiers = {
-			{ shape = "block", w = 48, h = 81, d = 44, rgb = { 110, 120, 130 } },
-			{ shape = "block", w = 40, h = 82, d = 36, rgb = { 130, 140, 150 } }
-		} },
-	{ x = 80, z = 255, tiers = {
-			{ shape = "block", w = 54, h = 101, d = 41, rgb = { 200, 190, 170 } }
-		} },
-	{ x = 160, z = 255, tiers = {
-			{ shape = "block", w = 41, h = 109, d = 26, rgb = { 210, 205, 195 } }
-		} },
-	{ x = 240, z = 255, tiers = {
-			{ shape = "block", w = 37, h = 94, d = 32, rgb = { 160, 165, 175 } }
-		} },
-	{ x = 320, z = 255, tiers = {
-			{ shape = "block", w = 56, h = 92, d = 35, rgb = { 150, 90, 70 } }
-		} },
-	{ x = 400, z = 255, tiers = {
-			{ shape = "block", w = 53, h = 102, d = 27, rgb = { 90, 105, 80 } }
-		} },
-	{ x = 480, z = 255, tiers = {
-			{ shape = "block", w = 52, h = 87, d = 24, rgb = { 80, 95, 115 } }
-		} },
+		{ name = "golden-gate-north", x = -560, z = 30, tiers = { { shape = "block", w = 16, h = 40, d = 22, rgb = { 196, 74, 52 } }, { shape = "block", w = 13, h = 40, d = 18, rgb = { 196, 74, 52 } }, { shape = "block", w = 10, h = 29, d = 14, rgb = { 196, 74, 52 } }, { shape = "block", w = 16, h = 4, d = 20, rgb = { 196, 74, 52 } } } },
+		{ name = "golden-gate-south", x = -360, z = 30, tiers = { { shape = "block", w = 16, h = 40, d = 22, rgb = { 196, 74, 52 } }, { shape = "block", w = 13, h = 40, d = 18, rgb = { 196, 74, 52 } }, { shape = "block", w = 10, h = 29, d = 14, rgb = { 196, 74, 52 } }, { shape = "block", w = 16, h = 4, d = 20, rgb = { 196, 74, 52 } } } },
+		{ name = "salesforce", x = 330, z = 150, tiers = { { shape = "block", w = 40, h = 70, d = 40, rgb = { 140, 168, 190 } }, { shape = "block", w = 34, h = 60, d = 34, rgb = { 150, 178, 200 } }, { shape = "cylinder", w = 26, h = 33, d = 26, rgb = { 190, 208, 224 } } } },
+		{ name = "transamerica", x = 190, z = 110, tiers = { { shape = "pyramid", w = 44, h = 118, d = 44, rgb = { 236, 232, 222 } }, { shape = "spire", w = 3, h = 12, d = 3, rgb = { 236, 232, 222 } } } },
+		{ name = "coit", x = 30, z = 90, tiers = { { shape = "cylinder", w = 14, h = 27, d = 14, rgb = { 236, 232, 222 } }, { shape = "cylinder", w = 17, h = 5, d = 17, rgb = { 236, 232, 222 } } } },
+		{ x = 190, z = 244, tiers = { { shape = "block", w = 26, h = 52, d = 20, rgb = { 70, 88, 110 } } } },
+		{ x = 438, z = 196, tiers = { { shape = "block", w = 24, h = 37, d = 23, rgb = { 168, 112, 88 } } } },
+		{ x = 388, z = 179, tiers = { { shape = "block", w = 18, h = 52, d = 13, rgb = { 150, 92, 74 } } } },
+		{ x = 481, z = 176, tiers = { { shape = "block", w = 23, h = 34, d = 22, rgb = { 168, 112, 88 } } } },
+		{ x = 341, z = 91, tiers = { { shape = "block", w = 22, h = 40, d = 20, rgb = { 168, 112, 88 } }, { shape = "block", w = 16, h = 27, d = 15, rgb = { 168, 112, 88 } }, { shape = "spire", w = 3, h = 18, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = 245, z = 259, tiers = { { shape = "block", w = 29, h = 56, d = 27, rgb = { 150, 170, 190 } }, { shape = "block", w = 21, h = 31, d = 20, rgb = { 150, 170, 190 } }, { shape = "spire", w = 3, h = 12, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = 260, z = 73, tiers = { { shape = "block", w = 19, h = 51, d = 17, rgb = { 104, 134, 164 } }, { shape = "block", w = 14, h = 19, d = 13, rgb = { 104, 134, 164 } }, { shape = "spire", w = 3, h = 11, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = 283, z = 245, tiers = { { shape = "block", w = 24, h = 42, d = 22, rgb = { 188, 170, 146 } }, { shape = "block", w = 17, h = 21, d = 16, rgb = { 188, 170, 146 } } } },
+		{ x = 161, z = 185, tiers = { { shape = "block", w = 20, h = 37, d = 18, rgb = { 70, 88, 110 } } } },
+		{ x = 409, z = 52, tiers = { { shape = "block", w = 22, h = 34, d = 20, rgb = { 188, 170, 146 } }, { shape = "block", w = 16, h = 22, d = 15, rgb = { 188, 170, 146 } }, { shape = "spire", w = 3, h = 17, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = 290, z = 127, tiers = { { shape = "block", w = 20, h = 65, d = 18, rgb = { 168, 112, 88 } }, { shape = "block", w = 14, h = 24, d = 14, rgb = { 168, 112, 88 } }, { shape = "spire", w = 3, h = 14, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = 288, z = 88, tiers = { { shape = "block", w = 21, h = 47, d = 19, rgb = { 70, 88, 110 } }, { shape = "block", w = 15, h = 20, d = 14, rgb = { 70, 88, 110 } }, { shape = "spire", w = 3, h = 18, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = 355, z = 250, tiers = { { shape = "block", w = 27, h = 58, d = 25, rgb = { 82, 108, 140 } }, { shape = "block", w = 19, h = 30, d = 18, rgb = { 82, 108, 140 } }, { shape = "spire", w = 3, h = 8, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = 278, z = 158, tiers = { { shape = "block", w = 29, h = 45, d = 27, rgb = { 188, 170, 146 } }, { shape = "block", w = 21, h = 26, d = 20, rgb = { 188, 170, 146 } } } },
+		{ x = 238, z = 87, tiers = { { shape = "block", w = 19, h = 50, d = 17, rgb = { 134, 158, 180 } }, { shape = "block", w = 14, h = 29, d = 13, rgb = { 134, 158, 180 } } } },
+		{ x = 257, z = 229, tiers = { { shape = "block", w = 22, h = 60, d = 20, rgb = { 70, 88, 110 } }, { shape = "block", w = 16, h = 22, d = 15, rgb = { 70, 88, 110 } }, { shape = "spire", w = 3, h = 8, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = 384, z = 102, tiers = { { shape = "block", w = 22, h = 50, d = 20, rgb = { 206, 192, 168 } } } },
+		{ x = 222, z = 205, tiers = { { shape = "block", w = 30, h = 47, d = 28, rgb = { 206, 192, 168 } }, { shape = "block", w = 22, h = 25, d = 20, rgb = { 206, 192, 168 } } } },
+		{ x = 448, z = 138, tiers = { { shape = "block", w = 25, h = 44, d = 24, rgb = { 104, 134, 164 } } } },
+		{ x = 485, z = 203, tiers = { { shape = "block", w = 29, h = 31, d = 25, rgb = { 168, 112, 88 } } } },
+		{ x = 174, z = 59, tiers = { { shape = "block", w = 27, h = 51, d = 22, rgb = { 206, 192, 168 } } } },
+		{ x = 432, z = 92, tiers = { { shape = "block", w = 20, h = 45, d = 20, rgb = { 104, 134, 164 } } } },
+		{ x = 400, z = 259, tiers = { { shape = "block", w = 30, h = 48, d = 22, rgb = { 70, 88, 110 } } } },
+		{ x = 546, z = 163, tiers = { { shape = "block", w = 23, h = 26, d = 24, rgb = { 150, 170, 190 } } } },
+		{ x = 155, z = 12, tiers = { { shape = "block", w = 15, h = 15, d = 12, rgb = { 240, 232, 218 } }, { shape = "pyramid", w = 14, h = 6, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 142, z = 230, tiers = { { shape = "block", w = 22, h = 19, d = 19, rgb = { 206, 214, 220 } }, { shape = "pyramid", w = 14, h = 4, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 117, z = 131, tiers = { { shape = "block", w = 22, h = 19, d = 14, rgb = { 236, 214, 160 } }, { shape = "pyramid", w = 14, h = 6, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = 300, z = 220, tiers = { { shape = "block", w = 17, h = 13, d = 14, rgb = { 236, 214, 160 } }, { shape = "pyramid", w = 14, h = 6, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = -71, z = 126, tiers = { { shape = "block", w = 22, h = 9, d = 18, rgb = { 232, 222, 204 } }, { shape = "pyramid", w = 14, h = 4, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = 505, z = 109, tiers = { { shape = "block", w = 20, h = 13, d = 15, rgb = { 206, 214, 220 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 38, z = 208, tiers = { { shape = "block", w = 21, h = 17, d = 17, rgb = { 232, 222, 204 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = -50, z = 160, tiers = { { shape = "block", w = 19, h = 20, d = 17, rgb = { 240, 232, 218 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -212, z = 148, tiers = { { shape = "block", w = 22, h = 18, d = 14, rgb = { 236, 214, 160 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 188, z = 197, tiers = { { shape = "block", w = 16, h = 12, d = 17, rgb = { 240, 232, 218 } }, { shape = "pyramid", w = 14, h = 6, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = 474, z = 50, tiers = { { shape = "block", w = 17, h = 10, d = 14, rgb = { 240, 232, 218 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -25, z = 28, tiers = { { shape = "block", w = 20, h = 17, d = 14, rgb = { 240, 232, 218 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -154, z = 134, tiers = { { shape = "block", w = 19, h = 14, d = 13, rgb = { 190, 206, 188 } }, { shape = "pyramid", w = 14, h = 6, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 404, z = 114, tiers = { { shape = "block", w = 14, h = 9, d = 20, rgb = { 236, 214, 160 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -80, z = 32, tiers = { { shape = "block", w = 16, h = 11, d = 16, rgb = { 190, 206, 188 } }, { shape = "pyramid", w = 14, h = 4, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -124, z = 159, tiers = { { shape = "block", w = 15, h = 10, d = 17, rgb = { 206, 214, 220 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = 129, z = 172, tiers = { { shape = "block", w = 20, h = 12, d = 14, rgb = { 232, 222, 204 } }, { shape = "pyramid", w = 14, h = 4, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = -222, z = 86, tiers = { { shape = "block", w = 14, h = 12, d = 16, rgb = { 190, 206, 188 } }, { shape = "pyramid", w = 14, h = 6, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = -59, z = 97, tiers = { { shape = "block", w = 16, h = 17, d = 13, rgb = { 206, 214, 220 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -32, z = 209, tiers = { { shape = "block", w = 22, h = 17, d = 20, rgb = { 206, 214, 220 } }, { shape = "pyramid", w = 14, h = 4, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = 410, z = 23, tiers = { { shape = "block", w = 14, h = 15, d = 14, rgb = { 206, 214, 220 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -209, z = 179, tiers = { { shape = "block", w = 14, h = 19, d = 14, rgb = { 206, 214, 220 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 338, z = 62, tiers = { { shape = "block", w = 17, h = 9, d = 20, rgb = { 232, 222, 204 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 543, z = 189, tiers = { { shape = "block", w = 15, h = 9, d = 18, rgb = { 206, 214, 220 } }, { shape = "pyramid", w = 14, h = 4, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 130, z = 65, tiers = { { shape = "block", w = 20, h = 14, d = 20, rgb = { 240, 232, 218 } }, { shape = "pyramid", w = 14, h = 6, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 266, z = 8, tiers = { { shape = "block", w = 18, h = 15, d = 12, rgb = { 236, 214, 160 } }, { shape = "pyramid", w = 14, h = 4, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -54, z = 68, tiers = { { shape = "block", w = 15, h = 19, d = 14, rgb = { 236, 214, 160 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = 152, z = 85, tiers = { { shape = "block", w = 19, h = 14, d = 19, rgb = { 190, 206, 188 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 410, z = 89, tiers = { { shape = "block", w = 19, h = 13, d = 20, rgb = { 190, 206, 188 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = 489, z = 141, tiers = { { shape = "block", w = 18, h = 16, d = 17, rgb = { 224, 190, 170 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 53, z = 169, tiers = { { shape = "block", w = 19, h = 10, d = 17, rgb = { 190, 206, 188 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = -163, z = 192, tiers = { { shape = "block", w = 14, h = 14, d = 18, rgb = { 236, 214, 160 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -159, z = 108, tiers = { { shape = "block", w = 18, h = 9, d = 15, rgb = { 236, 214, 160 } }, { shape = "pyramid", w = 14, h = 4, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -165, z = 171, tiers = { { shape = "block", w = 19, h = 10, d = 12, rgb = { 190, 206, 188 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 82, z = 82, tiers = { { shape = "block", w = 19, h = 19, d = 14, rgb = { 206, 214, 220 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 329, z = 211, tiers = { { shape = "block", w = 20, h = 19, d = 17, rgb = { 232, 222, 204 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 103, z = 100, tiers = { { shape = "block", w = 16, h = 12, d = 14, rgb = { 190, 206, 188 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 488, z = 14, tiers = { { shape = "block", w = 15, h = 12, d = 14, rgb = { 224, 190, 170 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 244, z = 112, tiers = { { shape = "block", w = 22, h = 12, d = 19, rgb = { 240, 232, 218 } }, { shape = "pyramid", w = 14, h = 6, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = -94, z = 176, tiers = { { shape = "block", w = 18, h = 19, d = 20, rgb = { 236, 214, 160 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = 86, z = 55, tiers = { { shape = "block", w = 16, h = 15, d = 20, rgb = { 236, 214, 160 } }, { shape = "pyramid", w = 14, h = 6, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 289, z = 59, tiers = { { shape = "block", w = 14, h = 16, d = 17, rgb = { 206, 214, 220 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = 249, z = 41, tiers = { { shape = "block", w = 16, h = 14, d = 14, rgb = { 224, 190, 170 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = 178, z = 18, tiers = { { shape = "block", w = 16, h = 9, d = 15, rgb = { 240, 232, 218 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 48, z = 144, tiers = { { shape = "block", w = 22, h = 10, d = 19, rgb = { 190, 206, 188 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 525, z = 137, tiers = { { shape = "block", w = 22, h = 13, d = 12, rgb = { 240, 232, 218 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -42, z = 132, tiers = { { shape = "block", w = 21, h = 9, d = 15, rgb = { 236, 214, 160 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = -81, z = 90, tiers = { { shape = "block", w = 15, h = 14, d = 16, rgb = { 224, 190, 170 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = 123, z = 92, tiers = { { shape = "block", w = 15, h = 11, d = 13, rgb = { 240, 232, 218 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -77, z = 14, tiers = { { shape = "block", w = 21, h = 18, d = 13, rgb = { 232, 222, 204 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 150, 92, 74 } } } },
 	},
 }

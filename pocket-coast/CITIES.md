@@ -30,6 +30,10 @@ return {
 - Landmarks have a `name` (listed below). Fill buildings have none. Put tall things
   further back, and vary widths, heights and colours so it reads like the real place.
 - No company names, logos or signs.
+- **Not a grid.** Group tall buildings in clusters as the real city does, with low streets
+  between, and never stand anything over 70% of a landmark's height in front of it.
+- Look at `CityNewYork.luau` and `CitySanFrancisco.luau` for the standard to reach. They are
+  made by `tools/make_cities.py`: do not edit those three files.
 
 ## Tasks
 Rules as in `STAGE3.md`: one file and one commit each, never edit a test, run
@@ -43,8 +47,8 @@ Rules as in `STAGE3.md`: one file and one commit each, never edit a test, run
 | K4 | `src/shared/CityTokyo.luau` | skytree 634, tokyo-tower 333 (red and white), mori-tower 238 |
 | K5 | `src/shared/CityBeijing.luau` | citic-tower 528, cctv 234, temple-of-heaven 38 (round, blue, three roofs) |
 
-- [ ] K1
-- [ ] K2
+- [x] K1
+- [x] K2
 - [ ] K3
 - [ ] K4
 - [ ] K5

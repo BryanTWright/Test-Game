@@ -176,7 +176,187 @@ function Checkpoints.reach(c, number, bonus)
 end
 
 return Checkpoints
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R8"><Properties><string name="Name">Conditions</string><ProtectedString name="Source">-- Times of day and weather: the numbers that set the look, and how slippery the road gets.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R8"><Properties><string name="Name">CityNewYork</string><ProtectedString name="Source">-- New York: 1 stud = 2 metres. Made by tools/make_cities.py; change it there.
+-- No Roblox objects, so it can be tested by itself.
+return {
+	id = "new-york", name = "New York",
+	buildings = {
+		{ name = "liberty", x = -545, z = 14, tiers = { { shape = "block", w = 30, h = 8, d = 30, rgb = { 120, 132, 140 } }, { shape = "block", w = 14, h = 18, d = 14, rgb = { 176, 170, 150 } }, { shape = "block", w = 7, h = 12, d = 7, rgb = { 108, 170, 148 } }, { shape = "ball", w = 5, h = 4, d = 5, rgb = { 108, 170, 148 } }, { shape = "block", w = 2, h = 4, d = 2, rgb = { 255, 200, 80 } } } },
+		{ name = "one-world-trade", x = -290, z = 150, tiers = { { shape = "block", w = 44, h = 70, d = 44, rgb = { 132, 168, 200 } }, { shape = "block", w = 36, h = 90, d = 36, rgb = { 132, 168, 200 } }, { shape = "block", w = 28, h = 74, d = 28, rgb = { 132, 168, 200 } }, { shape = "spire", w = 5, h = 36, d = 5, rgb = { 196, 202, 212 } } } },
+		{ name = "empire-state", x = 170, z = 165, tiers = { { shape = "block", w = 62, h = 62, d = 46, rgb = { 210, 198, 172 } }, { shape = "block", w = 46, h = 66, d = 34, rgb = { 210, 198, 172 } }, { shape = "block", w = 32, h = 56, d = 26, rgb = { 210, 198, 172 } }, { shape = "block", w = 16, h = 14, d = 14, rgb = { 210, 198, 172 } }, { shape = "spire", w = 4, h = 23, d = 4, rgb = { 196, 202, 212 } } } },
+		{ name = "chrysler", x = 310, z = 120, tiers = { { shape = "block", w = 34, h = 70, d = 34, rgb = { 180, 176, 170 } }, { shape = "block", w = 24, h = 44, d = 24, rgb = { 180, 176, 170 } }, { shape = "cylinder", w = 18, h = 10, d = 18, rgb = { 196, 202, 212 } }, { shape = "pyramid", w = 16, h = 20, d = 16, rgb = { 196, 202, 212 } }, { shape = "spire", w = 3, h = 16, d = 3, rgb = { 196, 202, 212 } } } },
+		{ name = "flatiron", x = 20, z = 40, tiers = { { shape = "block", w = 34, h = 38, d = 18, rgb = { 214, 196, 164 } }, { shape = "block", w = 36, h = 6, d = 20, rgb = { 190, 170, 138 } } } },
+		{ x = -252, z = 89, tiers = { { shape = "block", w = 31, h = 48, d = 29, rgb = { 82, 108, 140 } }, { shape = "block", w = 22, h = 27, d = 21, rgb = { 82, 108, 140 } } } },
+		{ x = -200, z = 239, tiers = { { shape = "block", w = 19, h = 44, d = 17, rgb = { 188, 170, 146 } }, { shape = "block", w = 14, h = 28, d = 13, rgb = { 188, 170, 146 } }, { shape = "spire", w = 3, h = 16, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = -255, z = 221, tiers = { { shape = "block", w = 22, h = 56, d = 20, rgb = { 150, 92, 74 } }, { shape = "block", w = 16, h = 34, d = 15, rgb = { 150, 92, 74 } } } },
+		{ x = -333, z = 172, tiers = { { shape = "block", w = 31, h = 66, d = 29, rgb = { 206, 192, 168 } }, { shape = "block", w = 22, h = 33, d = 21, rgb = { 206, 192, 168 } } } },
+		{ x = -327, z = 82, tiers = { { shape = "block", w = 20, h = 82, d = 18, rgb = { 150, 170, 190 } }, { shape = "block", w = 14, h = 39, d = 14, rgb = { 150, 170, 190 } } } },
+		{ x = -247, z = 195, tiers = { { shape = "block", w = 20, h = 58, d = 18, rgb = { 82, 108, 140 } }, { shape = "block", w = 14, h = 28, d = 14, rgb = { 82, 108, 140 } }, { shape = "spire", w = 3, h = 13, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = -240, z = 53, tiers = { { shape = "block", w = 28, h = 74, d = 26, rgb = { 206, 192, 168 } }, { shape = "block", w = 20, h = 31, d = 19, rgb = { 206, 192, 168 } } } },
+		{ x = -219, z = 164, tiers = { { shape = "block", w = 20, h = 53, d = 18, rgb = { 150, 170, 190 } }, { shape = "block", w = 14, h = 26, d = 14, rgb = { 150, 170, 190 } } } },
+		{ x = -182, z = 178, tiers = { { shape = "block", w = 32, h = 49, d = 30, rgb = { 150, 170, 190 } }, { shape = "block", w = 23, h = 20, d = 22, rgb = { 150, 170, 190 } } } },
+		{ x = -388, z = 241, tiers = { { shape = "block", w = 23, h = 51, d = 18, rgb = { 134, 158, 180 } } } },
+		{ x = -169, z = 93, tiers = { { shape = "block", w = 23, h = 49, d = 19, rgb = { 150, 170, 190 } } } },
+		{ x = -216, z = 197, tiers = { { shape = "block", w = 30, h = 51, d = 28, rgb = { 188, 170, 146 } }, { shape = "block", w = 22, h = 26, d = 20, rgb = { 188, 170, 146 } }, { shape = "spire", w = 3, h = 18, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = -330, z = 247, tiers = { { shape = "block", w = 21, h = 67, d = 19, rgb = { 206, 192, 168 } }, { shape = "block", w = 15, h = 30, d = 14, rgb = { 206, 192, 168 } }, { shape = "spire", w = 3, h = 17, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = -256, z = 116, tiers = { { shape = "block", w = 21, h = 69, d = 19, rgb = { 82, 108, 140 } }, { shape = "block", w = 15, h = 26, d = 14, rgb = { 82, 108, 140 } } } },
+		{ x = -244, z = 141, tiers = { { shape = "block", w = 20, h = 60, d = 18, rgb = { 134, 158, 180 } }, { shape = "block", w = 14, h = 37, d = 14, rgb = { 134, 158, 180 } } } },
+		{ x = -150, z = 51, tiers = { { shape = "block", w = 20, h = 41, d = 18, rgb = { 150, 170, 190 } } } },
+		{ x = -328, z = 207, tiers = { { shape = "block", w = 24, h = 86, d = 22, rgb = { 70, 88, 110 } }, { shape = "block", w = 17, h = 33, d = 16, rgb = { 70, 88, 110 } } } },
+		{ x = -284, z = 194, tiers = { { shape = "block", w = 22, h = 55, d = 20, rgb = { 104, 134, 164 } }, { shape = "block", w = 16, h = 33, d = 15, rgb = { 104, 134, 164 } } } },
+		{ x = -430, z = 225, tiers = { { shape = "block", w = 22, h = 36, d = 20, rgb = { 150, 92, 74 } } } },
+		{ x = -305, z = 224, tiers = { { shape = "block", w = 18, h = 82, d = 16, rgb = { 134, 158, 180 } }, { shape = "block", w = 13, h = 49, d = 12, rgb = { 134, 158, 180 } } } },
+		{ x = 198, z = 112, tiers = { { shape = "block", w = 33, h = 77, d = 31, rgb = { 82, 108, 140 } }, { shape = "block", w = 24, h = 28, d = 22, rgb = { 82, 108, 140 } }, { shape = "spire", w = 3, h = 11, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = 81, z = 102, tiers = { { shape = "block", w = 34, h = 48, d = 32, rgb = { 168, 112, 88 } }, { shape = "block", w = 24, h = 22, d = 23, rgb = { 168, 112, 88 } } } },
+		{ x = 322, z = 171, tiers = { { shape = "block", w = 34, h = 55, d = 32, rgb = { 70, 88, 110 } }, { shape = "block", w = 24, h = 23, d = 23, rgb = { 70, 88, 110 } } } },
+		{ x = 212, z = 238, tiers = { { shape = "block", w = 22, h = 80, d = 20, rgb = { 188, 170, 146 } }, { shape = "block", w = 16, h = 49, d = 15, rgb = { 188, 170, 146 } } } },
+		{ x = 361, z = 60, tiers = { { shape = "block", w = 20, h = 53, d = 19, rgb = { 70, 88, 110 } } } },
+		{ x = 270, z = 77, tiers = { { shape = "block", w = 29, h = 71, d = 27, rgb = { 134, 158, 180 } }, { shape = "block", w = 21, h = 40, d = 20, rgb = { 134, 158, 180 } }, { shape = "spire", w = 3, h = 15, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = -9, z = 90, tiers = { { shape = "block", w = 30, h = 38, d = 23, rgb = { 168, 112, 88 } } } },
+		{ x = 152, z = 64, tiers = { { shape = "block", w = 28, h = 56, d = 26, rgb = { 150, 92, 74 } }, { shape = "block", w = 20, h = 28, d = 19, rgb = { 150, 92, 74 } } } },
+		{ x = 121, z = 106, tiers = { { shape = "block", w = 21, h = 75, d = 19, rgb = { 70, 88, 110 } }, { shape = "block", w = 15, h = 25, d = 14, rgb = { 70, 88, 110 } }, { shape = "spire", w = 3, h = 12, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = 317, z = 239, tiers = { { shape = "block", w = 34, h = 53, d = 32, rgb = { 168, 112, 88 } }, { shape = "block", w = 24, h = 22, d = 23, rgb = { 168, 112, 88 } }, { shape = "spire", w = 3, h = 8, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = 86, z = 209, tiers = { { shape = "block", w = 20, h = 53, d = 22, rgb = { 150, 170, 190 } } } },
+		{ x = 89, z = 62, tiers = { { shape = "block", w = 20, h = 56, d = 18, rgb = { 150, 170, 190 } }, { shape = "block", w = 14, h = 21, d = 14, rgb = { 150, 170, 190 } } } },
+		{ x = 489, z = 99, tiers = { { shape = "block", w = 27, h = 29, d = 25, rgb = { 150, 170, 190 } } } },
+		{ x = 241, z = 149, tiers = { { shape = "block", w = 34, h = 87, d = 32, rgb = { 168, 112, 88 } }, { shape = "block", w = 24, h = 49, d = 23, rgb = { 168, 112, 88 } } } },
+		{ x = 52, z = 246, tiers = { { shape = "block", w = 22, h = 47, d = 24, rgb = { 188, 170, 146 } } } },
+		{ x = 236, z = 54, tiers = { { shape = "block", w = 26, h = 50, d = 24, rgb = { 168, 112, 88 } }, { shape = "block", w = 19, h = 34, d = 18, rgb = { 168, 112, 88 } } } },
+		{ x = 500, z = 45, tiers = { { shape = "block", w = 33, h = 29, d = 30, rgb = { 150, 170, 190 } } } },
+		{ x = 344, z = 106, tiers = { { shape = "block", w = 20, h = 52, d = 18, rgb = { 150, 92, 74 } }, { shape = "block", w = 14, h = 20, d = 14, rgb = { 150, 92, 74 } }, { shape = "spire", w = 3, h = 19, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = 251, z = 202, tiers = { { shape = "block", w = 33, h = 75, d = 31, rgb = { 134, 158, 180 } }, { shape = "block", w = 24, h = 42, d = 22, rgb = { 134, 158, 180 } } } },
+		{ x = 378, z = 171, tiers = { { shape = "block", w = 20, h = 37, d = 18, rgb = { 134, 158, 180 } }, { shape = "block", w = 14, h = 20, d = 14, rgb = { 134, 158, 180 } } } },
+		{ x = 166, z = 228, tiers = { { shape = "block", w = 20, h = 47, d = 18, rgb = { 168, 112, 88 } }, { shape = "block", w = 14, h = 31, d = 14, rgb = { 168, 112, 88 } } } },
+		{ x = 376, z = 126, tiers = { { shape = "block", w = 20, h = 50, d = 18, rgb = { 206, 192, 168 } }, { shape = "block", w = 14, h = 17, d = 14, rgb = { 206, 192, 168 } } } },
+		{ x = 149, z = 110, tiers = { { shape = "block", w = 31, h = 77, d = 29, rgb = { 104, 134, 164 } }, { shape = "block", w = 22, h = 29, d = 21, rgb = { 104, 134, 164 } } } },
+		{ x = 444, z = 158, tiers = { { shape = "block", w = 19, h = 37, d = 17, rgb = { 188, 170, 146 } } } },
+		{ x = -6, z = 214, tiers = { { shape = "block", w = 32, h = 38, d = 32, rgb = { 70, 88, 110 } } } },
+		{ x = 373, z = 226, tiers = { { shape = "block", w = 25, h = 35, d = 23, rgb = { 150, 92, 74 } }, { shape = "block", w = 18, h = 20, d = 17, rgb = { 150, 92, 74 } } } },
+		{ x = 57, z = 70, tiers = { { shape = "block", w = 24, h = 41, d = 22, rgb = { 188, 170, 146 } }, { shape = "block", w = 17, h = 21, d = 16, rgb = { 188, 170, 146 } } } },
+		{ x = 441, z = 214, tiers = { { shape = "block", w = 19, h = 36, d = 15, rgb = { 168, 112, 88 } } } },
+		{ x = 189, z = 202, tiers = { { shape = "block", w = 19, h = 44, d = 17, rgb = { 168, 112, 88 } }, { shape = "block", w = 14, h = 28, d = 13, rgb = { 168, 112, 88 } } } },
+		{ x = 402, z = 99, tiers = { { shape = "block", w = 28, h = 49, d = 23, rgb = { 150, 170, 190 } } } },
+		{ x = 300, z = 68, tiers = { { shape = "block", w = 20, h = 12, d = 19, rgb = { 206, 192, 168 } } } },
+		{ x = 44, z = 106, tiers = { { shape = "block", w = 30, h = 20, d = 22, rgb = { 150, 92, 74 } } } },
+		{ x = 182, z = 40, tiers = { { shape = "block", w = 28, h = 26, d = 21, rgb = { 206, 192, 168 } } } },
+		{ x = 577, z = 34, tiers = { { shape = "block", w = 20, h = 18, d = 17, rgb = { 150, 92, 74 } } } },
+		{ x = 361, z = 37, tiers = { { shape = "block", w = 26, h = 30, d = 20, rgb = { 168, 112, 88 } } } },
+		{ x = -186, z = 33, tiers = { { shape = "block", w = 32, h = 19, d = 18, rgb = { 188, 170, 146 } } } },
+		{ x = 229, z = 109, tiers = { { shape = "block", w = 21, h = 12, d = 23, rgb = { 188, 170, 146 } } } },
+		{ x = -398, z = 68, tiers = { { shape = "block", w = 24, h = 14, d = 21, rgb = { 188, 170, 146 } } } },
+		{ x = 255, z = 25, tiers = { { shape = "block", w = 27, h = 14, d = 19, rgb = { 206, 192, 168 } } } },
+		{ x = 273, z = 49, tiers = { { shape = "block", w = 27, h = 33, d = 20, rgb = { 150, 92, 74 } } } },
+		{ x = 541, z = 38, tiers = { { shape = "block", w = 29, h = 25, d = 22, rgb = { 206, 192, 168 } } } },
+		{ x = 449, z = 110, tiers = { { shape = "block", w = 29, h = 32, d = 19, rgb = { 150, 92, 74 } } } },
+		{ x = 307, z = 27, tiers = { { shape = "block", w = 18, h = 25, d = 18, rgb = { 150, 92, 74 } } } },
+		{ x = -332, z = 15, tiers = { { shape = "block", w = 29, h = 26, d = 28, rgb = { 188, 170, 146 } } } },
+		{ x = -357, z = 71, tiers = { { shape = "block", w = 29, h = 28, d = 18, rgb = { 188, 170, 146 } } } },
+		{ x = -88, z = 23, tiers = { { shape = "block", w = 23, h = 14, d = 17, rgb = { 150, 92, 74 } } } },
+		{ x = 196, z = 70, tiers = { { shape = "block", w = 24, h = 27, d = 18, rgb = { 188, 170, 146 } } } },
+		{ x = -407, z = 104, tiers = { { shape = "block", w = 23, h = 24, d = 21, rgb = { 206, 192, 168 } } } },
+		{ x = -295, z = 107, tiers = { { shape = "block", w = 24, h = 13, d = 24, rgb = { 206, 192, 168 } } } },
+		{ x = -34, z = 13, tiers = { { shape = "block", w = 29, h = 25, d = 21, rgb = { 206, 192, 168 } } } },
+		{ x = -118, z = 10, tiers = { { shape = "block", w = 23, h = 24, d = 18, rgb = { 168, 112, 88 } } } },
+		{ x = -188, z = 62, tiers = { { shape = "block", w = 30, h = 23, d = 20, rgb = { 150, 92, 74 } } } },
+		{ x = 580, z = 66, tiers = { { shape = "block", w = 29, h = 22, d = 28, rgb = { 206, 192, 168 } } } },
+		{ x = -128, z = 106, tiers = { { shape = "block", w = 28, h = 12, d = 27, rgb = { 206, 192, 168 } } } },
+		{ x = -427, z = 6, tiers = { { shape = "block", w = 29, h = 21, d = 17, rgb = { 168, 112, 88 } } } },
+		{ x = -69, z = 92, tiers = { { shape = "block", w = 23, h = 16, d = 16, rgb = { 188, 170, 146 } } } },
+	},
+}
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R9"><Properties><string name="Name">CitySanFrancisco</string><ProtectedString name="Source">-- San Francisco: 1 stud = 2 metres. Made by tools/make_cities.py; change it there.
+-- No Roblox objects, so it can be tested by itself.
+return {
+	id = "san-francisco", name = "San Francisco",
+	hills = {
+		{ x = -130, z = 150, radius = 150, height = 36 },
+		{ x = 60, z = 170, radius = 170, height = 46 },
+		{ x = 500, z = 200, radius = 140, height = 30 },
+	},
+	bridge = { from = "golden-gate-north", to = "golden-gate-south", deck = 28, past = 60 },
+	buildings = {
+		{ name = "golden-gate-north", x = -560, z = 30, tiers = { { shape = "block", w = 16, h = 40, d = 22, rgb = { 196, 74, 52 } }, { shape = "block", w = 13, h = 40, d = 18, rgb = { 196, 74, 52 } }, { shape = "block", w = 10, h = 29, d = 14, rgb = { 196, 74, 52 } }, { shape = "block", w = 16, h = 4, d = 20, rgb = { 196, 74, 52 } } } },
+		{ name = "golden-gate-south", x = -360, z = 30, tiers = { { shape = "block", w = 16, h = 40, d = 22, rgb = { 196, 74, 52 } }, { shape = "block", w = 13, h = 40, d = 18, rgb = { 196, 74, 52 } }, { shape = "block", w = 10, h = 29, d = 14, rgb = { 196, 74, 52 } }, { shape = "block", w = 16, h = 4, d = 20, rgb = { 196, 74, 52 } } } },
+		{ name = "salesforce", x = 330, z = 150, tiers = { { shape = "block", w = 40, h = 70, d = 40, rgb = { 140, 168, 190 } }, { shape = "block", w = 34, h = 60, d = 34, rgb = { 150, 178, 200 } }, { shape = "cylinder", w = 26, h = 33, d = 26, rgb = { 190, 208, 224 } } } },
+		{ name = "transamerica", x = 190, z = 110, tiers = { { shape = "pyramid", w = 44, h = 118, d = 44, rgb = { 236, 232, 222 } }, { shape = "spire", w = 3, h = 12, d = 3, rgb = { 236, 232, 222 } } } },
+		{ name = "coit", x = 30, z = 90, tiers = { { shape = "cylinder", w = 14, h = 27, d = 14, rgb = { 236, 232, 222 } }, { shape = "cylinder", w = 17, h = 5, d = 17, rgb = { 236, 232, 222 } } } },
+		{ x = 190, z = 244, tiers = { { shape = "block", w = 26, h = 52, d = 20, rgb = { 70, 88, 110 } } } },
+		{ x = 438, z = 196, tiers = { { shape = "block", w = 24, h = 37, d = 23, rgb = { 168, 112, 88 } } } },
+		{ x = 388, z = 179, tiers = { { shape = "block", w = 18, h = 52, d = 13, rgb = { 150, 92, 74 } } } },
+		{ x = 481, z = 176, tiers = { { shape = "block", w = 23, h = 34, d = 22, rgb = { 168, 112, 88 } } } },
+		{ x = 341, z = 91, tiers = { { shape = "block", w = 22, h = 40, d = 20, rgb = { 168, 112, 88 } }, { shape = "block", w = 16, h = 27, d = 15, rgb = { 168, 112, 88 } }, { shape = "spire", w = 3, h = 18, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = 245, z = 259, tiers = { { shape = "block", w = 29, h = 56, d = 27, rgb = { 150, 170, 190 } }, { shape = "block", w = 21, h = 31, d = 20, rgb = { 150, 170, 190 } }, { shape = "spire", w = 3, h = 12, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = 260, z = 73, tiers = { { shape = "block", w = 19, h = 51, d = 17, rgb = { 104, 134, 164 } }, { shape = "block", w = 14, h = 19, d = 13, rgb = { 104, 134, 164 } }, { shape = "spire", w = 3, h = 11, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = 283, z = 245, tiers = { { shape = "block", w = 24, h = 42, d = 22, rgb = { 188, 170, 146 } }, { shape = "block", w = 17, h = 21, d = 16, rgb = { 188, 170, 146 } } } },
+		{ x = 161, z = 185, tiers = { { shape = "block", w = 20, h = 37, d = 18, rgb = { 70, 88, 110 } } } },
+		{ x = 409, z = 52, tiers = { { shape = "block", w = 22, h = 34, d = 20, rgb = { 188, 170, 146 } }, { shape = "block", w = 16, h = 22, d = 15, rgb = { 188, 170, 146 } }, { shape = "spire", w = 3, h = 17, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = 290, z = 127, tiers = { { shape = "block", w = 20, h = 65, d = 18, rgb = { 168, 112, 88 } }, { shape = "block", w = 14, h = 24, d = 14, rgb = { 168, 112, 88 } }, { shape = "spire", w = 3, h = 14, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = 288, z = 88, tiers = { { shape = "block", w = 21, h = 47, d = 19, rgb = { 70, 88, 110 } }, { shape = "block", w = 15, h = 20, d = 14, rgb = { 70, 88, 110 } }, { shape = "spire", w = 3, h = 18, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = 355, z = 250, tiers = { { shape = "block", w = 27, h = 58, d = 25, rgb = { 82, 108, 140 } }, { shape = "block", w = 19, h = 30, d = 18, rgb = { 82, 108, 140 } }, { shape = "spire", w = 3, h = 8, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = 278, z = 158, tiers = { { shape = "block", w = 29, h = 45, d = 27, rgb = { 188, 170, 146 } }, { shape = "block", w = 21, h = 26, d = 20, rgb = { 188, 170, 146 } } } },
+		{ x = 238, z = 87, tiers = { { shape = "block", w = 19, h = 50, d = 17, rgb = { 134, 158, 180 } }, { shape = "block", w = 14, h = 29, d = 13, rgb = { 134, 158, 180 } } } },
+		{ x = 257, z = 229, tiers = { { shape = "block", w = 22, h = 60, d = 20, rgb = { 70, 88, 110 } }, { shape = "block", w = 16, h = 22, d = 15, rgb = { 70, 88, 110 } }, { shape = "spire", w = 3, h = 8, d = 3, rgb = { 180, 185, 195 } } } },
+		{ x = 384, z = 102, tiers = { { shape = "block", w = 22, h = 50, d = 20, rgb = { 206, 192, 168 } } } },
+		{ x = 222, z = 205, tiers = { { shape = "block", w = 30, h = 47, d = 28, rgb = { 206, 192, 168 } }, { shape = "block", w = 22, h = 25, d = 20, rgb = { 206, 192, 168 } } } },
+		{ x = 448, z = 138, tiers = { { shape = "block", w = 25, h = 44, d = 24, rgb = { 104, 134, 164 } } } },
+		{ x = 485, z = 203, tiers = { { shape = "block", w = 29, h = 31, d = 25, rgb = { 168, 112, 88 } } } },
+		{ x = 174, z = 59, tiers = { { shape = "block", w = 27, h = 51, d = 22, rgb = { 206, 192, 168 } } } },
+		{ x = 432, z = 92, tiers = { { shape = "block", w = 20, h = 45, d = 20, rgb = { 104, 134, 164 } } } },
+		{ x = 400, z = 259, tiers = { { shape = "block", w = 30, h = 48, d = 22, rgb = { 70, 88, 110 } } } },
+		{ x = 546, z = 163, tiers = { { shape = "block", w = 23, h = 26, d = 24, rgb = { 150, 170, 190 } } } },
+		{ x = 155, z = 12, tiers = { { shape = "block", w = 15, h = 15, d = 12, rgb = { 240, 232, 218 } }, { shape = "pyramid", w = 14, h = 6, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 142, z = 230, tiers = { { shape = "block", w = 22, h = 19, d = 19, rgb = { 206, 214, 220 } }, { shape = "pyramid", w = 14, h = 4, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 117, z = 131, tiers = { { shape = "block", w = 22, h = 19, d = 14, rgb = { 236, 214, 160 } }, { shape = "pyramid", w = 14, h = 6, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = 300, z = 220, tiers = { { shape = "block", w = 17, h = 13, d = 14, rgb = { 236, 214, 160 } }, { shape = "pyramid", w = 14, h = 6, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = -71, z = 126, tiers = { { shape = "block", w = 22, h = 9, d = 18, rgb = { 232, 222, 204 } }, { shape = "pyramid", w = 14, h = 4, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = 505, z = 109, tiers = { { shape = "block", w = 20, h = 13, d = 15, rgb = { 206, 214, 220 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 38, z = 208, tiers = { { shape = "block", w = 21, h = 17, d = 17, rgb = { 232, 222, 204 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = -50, z = 160, tiers = { { shape = "block", w = 19, h = 20, d = 17, rgb = { 240, 232, 218 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -212, z = 148, tiers = { { shape = "block", w = 22, h = 18, d = 14, rgb = { 236, 214, 160 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 188, z = 197, tiers = { { shape = "block", w = 16, h = 12, d = 17, rgb = { 240, 232, 218 } }, { shape = "pyramid", w = 14, h = 6, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = 474, z = 50, tiers = { { shape = "block", w = 17, h = 10, d = 14, rgb = { 240, 232, 218 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -25, z = 28, tiers = { { shape = "block", w = 20, h = 17, d = 14, rgb = { 240, 232, 218 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -154, z = 134, tiers = { { shape = "block", w = 19, h = 14, d = 13, rgb = { 190, 206, 188 } }, { shape = "pyramid", w = 14, h = 6, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 404, z = 114, tiers = { { shape = "block", w = 14, h = 9, d = 20, rgb = { 236, 214, 160 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -80, z = 32, tiers = { { shape = "block", w = 16, h = 11, d = 16, rgb = { 190, 206, 188 } }, { shape = "pyramid", w = 14, h = 4, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -124, z = 159, tiers = { { shape = "block", w = 15, h = 10, d = 17, rgb = { 206, 214, 220 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = 129, z = 172, tiers = { { shape = "block", w = 20, h = 12, d = 14, rgb = { 232, 222, 204 } }, { shape = "pyramid", w = 14, h = 4, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = -222, z = 86, tiers = { { shape = "block", w = 14, h = 12, d = 16, rgb = { 190, 206, 188 } }, { shape = "pyramid", w = 14, h = 6, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = -59, z = 97, tiers = { { shape = "block", w = 16, h = 17, d = 13, rgb = { 206, 214, 220 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -32, z = 209, tiers = { { shape = "block", w = 22, h = 17, d = 20, rgb = { 206, 214, 220 } }, { shape = "pyramid", w = 14, h = 4, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = 410, z = 23, tiers = { { shape = "block", w = 14, h = 15, d = 14, rgb = { 206, 214, 220 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -209, z = 179, tiers = { { shape = "block", w = 14, h = 19, d = 14, rgb = { 206, 214, 220 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 338, z = 62, tiers = { { shape = "block", w = 17, h = 9, d = 20, rgb = { 232, 222, 204 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 543, z = 189, tiers = { { shape = "block", w = 15, h = 9, d = 18, rgb = { 206, 214, 220 } }, { shape = "pyramid", w = 14, h = 4, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 130, z = 65, tiers = { { shape = "block", w = 20, h = 14, d = 20, rgb = { 240, 232, 218 } }, { shape = "pyramid", w = 14, h = 6, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 266, z = 8, tiers = { { shape = "block", w = 18, h = 15, d = 12, rgb = { 236, 214, 160 } }, { shape = "pyramid", w = 14, h = 4, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -54, z = 68, tiers = { { shape = "block", w = 15, h = 19, d = 14, rgb = { 236, 214, 160 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = 152, z = 85, tiers = { { shape = "block", w = 19, h = 14, d = 19, rgb = { 190, 206, 188 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 410, z = 89, tiers = { { shape = "block", w = 19, h = 13, d = 20, rgb = { 190, 206, 188 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = 489, z = 141, tiers = { { shape = "block", w = 18, h = 16, d = 17, rgb = { 224, 190, 170 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 53, z = 169, tiers = { { shape = "block", w = 19, h = 10, d = 17, rgb = { 190, 206, 188 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = -163, z = 192, tiers = { { shape = "block", w = 14, h = 14, d = 18, rgb = { 236, 214, 160 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -159, z = 108, tiers = { { shape = "block", w = 18, h = 9, d = 15, rgb = { 236, 214, 160 } }, { shape = "pyramid", w = 14, h = 4, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -165, z = 171, tiers = { { shape = "block", w = 19, h = 10, d = 12, rgb = { 190, 206, 188 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 82, z = 82, tiers = { { shape = "block", w = 19, h = 19, d = 14, rgb = { 206, 214, 220 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 329, z = 211, tiers = { { shape = "block", w = 20, h = 19, d = 17, rgb = { 232, 222, 204 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 103, z = 100, tiers = { { shape = "block", w = 16, h = 12, d = 14, rgb = { 190, 206, 188 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 488, z = 14, tiers = { { shape = "block", w = 15, h = 12, d = 14, rgb = { 224, 190, 170 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 244, z = 112, tiers = { { shape = "block", w = 22, h = 12, d = 19, rgb = { 240, 232, 218 } }, { shape = "pyramid", w = 14, h = 6, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = -94, z = 176, tiers = { { shape = "block", w = 18, h = 19, d = 20, rgb = { 236, 214, 160 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = 86, z = 55, tiers = { { shape = "block", w = 16, h = 15, d = 20, rgb = { 236, 214, 160 } }, { shape = "pyramid", w = 14, h = 6, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 289, z = 59, tiers = { { shape = "block", w = 14, h = 16, d = 17, rgb = { 206, 214, 220 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = 249, z = 41, tiers = { { shape = "block", w = 16, h = 14, d = 14, rgb = { 224, 190, 170 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = 178, z = 18, tiers = { { shape = "block", w = 16, h = 9, d = 15, rgb = { 240, 232, 218 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 48, z = 144, tiers = { { shape = "block", w = 22, h = 10, d = 19, rgb = { 190, 206, 188 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = 525, z = 137, tiers = { { shape = "block", w = 22, h = 13, d = 12, rgb = { 240, 232, 218 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -42, z = 132, tiers = { { shape = "block", w = 21, h = 9, d = 15, rgb = { 236, 214, 160 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = -81, z = 90, tiers = { { shape = "block", w = 15, h = 14, d = 16, rgb = { 224, 190, 170 } }, { shape = "pyramid", w = 14, h = 7, d = 12, rgb = { 96, 104, 118 } } } },
+		{ x = 123, z = 92, tiers = { { shape = "block", w = 15, h = 11, d = 13, rgb = { 240, 232, 218 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 150, 92, 74 } } } },
+		{ x = -77, z = 14, tiers = { { shape = "block", w = 21, h = 18, d = 13, rgb = { 232, 222, 204 } }, { shape = "pyramid", w = 14, h = 5, d = 12, rgb = { 150, 92, 74 } } } },
+	},
+}
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R10"><Properties><string name="Name">Conditions</string><ProtectedString name="Source">-- Times of day and weather: the numbers that set the look, and how slippery the road gets.
 -- No Roblox objects, so it can be tested by itself.
 local Conditions = {}
 
@@ -223,7 +403,7 @@ function Conditions.pick(random)
 end
 
 return Conditions
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R9"><Properties><string name="Name">Course</string><ProtectedString name="Source">-- Where each of the ten stretches sits in the world, and how far along one you are.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R11"><Properties><string name="Name">Course</string><ProtectedString name="Source">-- Where each of the ten stretches sits in the world, and how far along one you are.
 -- No Roblox objects, so it can be tested by itself.
 local Road = require("./Road")
 local Stretches = require("./Stretches")
@@ -289,7 +469,7 @@ end
 Course.Total = Course.Rows * Course.PerStretch
 
 return Course
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R10"><Properties><string name="Name">Courses</string><ProtectedString name="Source">-- The four stage 3 courses, each a list of road and boat legs. A leg's
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R12"><Properties><string name="Name">Courses</string><ProtectedString name="Source">-- The four stage 3 courses, each a list of road and boat legs. A leg's
 -- seconds is the rough time for that leg. No Roblox objects, so it can be
 -- tested by itself.
 local Courses = {}
@@ -343,7 +523,7 @@ function Courses.get(id)
 end
 
 return Courses
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R11"><Properties><string name="Name">Drive</string><ProtectedString name="Source">-- How the car moves. No Roblox objects, so it can be tested by itself.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R13"><Properties><string name="Name">Drive</string><ProtectedString name="Source">-- How the car moves. No Roblox objects, so it can be tested by itself.
 -- heading is a turn about the up axis in radians, matching CFrame.Angles(0, heading, 0).
 local Drive = {}
 
@@ -439,7 +619,7 @@ function Drive.speed(car)
 end
 
 return Drive
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R12"><Properties><string name="Name">Format</string><ProtectedString name="Source">-- Times on screen: clocks, countdowns and gaps between racers.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R14"><Properties><string name="Name">Format</string><ProtectedString name="Source">-- Times on screen: clocks, countdowns and gaps between racers.
 -- No Roblox objects, so it can be tested by itself.
 local Format = {}
 
@@ -464,7 +644,7 @@ function Format.gap(seconds)
 end
 
 return Format
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R13"><Properties><string name="Name">Garage</string><ProtectedString name="Source">-- Coins won by racing, and what they buy: paints and trails. Never Robux.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R15"><Properties><string name="Name">Garage</string><ProtectedString name="Source">-- Coins won by racing, and what they buy: paints and trails. Never Robux.
 -- No Roblox objects, so it can be tested by itself.
 local Garage = {}
 
@@ -498,7 +678,7 @@ function Garage.equip(g, item)
 end
 
 return Garage
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R14"><Properties><string name="Name">Ghost</string><ProtectedString name="Source">-- A recording of a best run, played back as a ghost car. No Roblox objects,
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R16"><Properties><string name="Name">Ghost</string><ProtectedString name="Source">-- A recording of a best run, played back as a ghost car. No Roblox objects,
 -- so it can be tested by itself.
 local Ghost = {}
 
@@ -533,7 +713,7 @@ function Ghost.at(g, t)
 end
 
 return Ghost
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R15"><Properties><string name="Name">Grid</string><ProtectedString name="Source">-- The start grid: two cars a row, 12 studs apart side to side, rows 14 studs
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R17"><Properties><string name="Name">Grid</string><ProtectedString name="Source">-- The start grid: two cars a row, 12 studs apart side to side, rows 14 studs
 -- apart, behind the start line. No Roblox objects, so it can be tested by itself.
 local Grid = {}
 
@@ -548,7 +728,7 @@ function Grid.slot(i, x, z, heading)
 end
 
 return Grid
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R16"><Properties><string name="Name">Paints</string><ProtectedString name="Source">-- Looks for your car: 12 paints and 6 trails. One of each is free. Prices are
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R18"><Properties><string name="Name">Paints</string><ProtectedString name="Source">-- Looks for your car: 12 paints and 6 trails. One of each is free. Prices are
 -- coins won by racing, never Robux. No Roblox objects, so it can be tested
 -- by itself.
 local Paints = {}
@@ -578,7 +758,7 @@ Paints.Trails = {
 }
 
 return Paints
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R17"><Properties><string name="Name">Road</string><ProtectedString name="Source">-- Builds a road from pieces: { "straight", length } or { "turn", degrees, radius }.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R19"><Properties><string name="Name">Road</string><ProtectedString name="Source">-- Builds a road from pieces: { "straight", length } or { "turn", degrees, radius }.
 -- Positive degrees turns right, which makes the heading smaller. Forward is
 -- (-sin h, -cos h) for (x, z). No Roblox objects, so it can be tested by itself.
 local Road = {}
@@ -629,7 +809,7 @@ function Road.build(pieces, x, z, heading)
 end
 
 return Road
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R18"><Properties><string name="Name">Routes</string><ProtectedString name="Source">-- The fork pyramid: four rows of stretches, numbered 1, then 2-3, 4-6 and
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R20"><Properties><string name="Name">Routes</string><ProtectedString name="Source">-- The fork pyramid: four rows of stretches, numbered 1, then 2-3, 4-6 and
 -- 7-10. Left keeps your place in the row, right moves along one. No Roblox
 -- objects, so it can be tested by itself.
 local Routes = {}
@@ -670,7 +850,7 @@ function Routes.ending(r)
 end
 
 return Routes
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R19"><Properties><string name="Name">Safety</string><ProtectedString name="Source">-- A safety net for drivers: remember good spots, and rescue to the one
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R21"><Properties><string name="Name">Safety</string><ProtectedString name="Source">-- A safety net for drivers: remember good spots, and rescue to the one
 -- before the newest, so anything impossible sends you back to somewhere
 -- safe. No Roblox objects, so it can be tested by itself.
 local Safety = {}
@@ -695,7 +875,133 @@ function Safety.rescue(s)
 end
 
 return Safety
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R20"><Properties><string name="Name">Standings</string><ProtectedString name="Source">-- Race places. No Roblox objects, so it can be tested by itself.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R22"><Properties><string name="Name">Skyline</string><ProtectedString name="Source">-- Turns a city's layout (CityNewYork and friends) into parts beside a road.
+local CollectionService = game:GetService("CollectionService")
+
+local Skyline = {}
+
+local rgb = Color3.fromRGB
+local upright = CFrame.Angles(0, 0, math.rad(90))
+
+-- How much the hills raise the ground at a spot.
+local function lift(city, x, z)
+	local y = 0
+	for _, hill in city.hills or {} do
+		for layer = 1, 5 do
+			local r = hill.radius * (1 - (layer - 1) / 5)
+			if (x - hill.x) ^ 2 + (z - hill.z) ^ 2 &lt; r * r then y = math.max(y, hill.height * layer / 5) end
+		end
+	end
+	return y
+end
+
+-- base is the middle of the city's front edge. Its x runs to the right as you look at
+-- it, and its local -Z goes away from you.
+function Skyline.build(city, base, parent)
+	local model = Instance.new("Model")
+	model.Name = city.name
+
+	local function part(size, x, y, z, colour, material, shape, turn)
+		local p = Instance.new("Part")
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+		if shape then p.Shape = shape end
+		p.Size, p.Color = size, colour
+		p.Material = material or Enum.Material.SmoothPlastic
+		p.CFrame = base * CFrame.new(x, y, -z) * (turn or CFrame.identity)
+		p.Parent = model
+		return p
+	end
+
+	-- Water in front, land behind. With a bridge, the water carries on underneath it.
+	local shore = -600
+	if city.bridge then
+		for _, b in city.buildings do
+			if b.name == city.bridge.to then shore = b.x + 90 end
+		end
+	end
+	part(Vector3.new(1400, 0.6, 110), 0, 0.1, -30, rgb(60, 140, 180), Enum.Material.Glass)
+	part(Vector3.new(shore + 700, 0.6, 320), (shore - 700) / 2, 0.1, 185, rgb(60, 140, 180), Enum.Material.Glass)
+	part(Vector3.new(700 - shore, 1.4, 320), (shore + 700) / 2, 0.2, 185, rgb(150, 150, 140), Enum.Material.Concrete)
+
+	for _, hill in city.hills or {} do
+		for layer = 1, 5 do
+			local d = 2 * hill.radius * (1 - (layer - 1) / 5)
+			local h = hill.height / 5
+			part(Vector3.new(h, d, d), hill.x, h * (layer - 0.5), hill.z, rgb(120, 162, 100),
+				Enum.Material.Grass, Enum.PartType.Cylinder, upright)
+		end
+	end
+
+	for _, b in city.buildings do
+		local y = 0.8 + lift(city, b.x, b.z)
+		for _, t in b.tiers do
+			local colour = rgb(t.rgb[1], t.rgb[2], t.rgb[3])
+			if t.shape == "cylinder" then
+				part(Vector3.new(t.h, t.w, t.w), b.x, y + t.h / 2, b.z, colour, nil, Enum.PartType.Cylinder, upright)
+			elseif t.shape == "ball" then
+				local d = math.min(t.w, t.h, t.d)
+				part(Vector3.new(d, d, d), b.x, y + t.h / 2, b.z, colour, nil, Enum.PartType.Ball)
+			elseif t.shape == "pyramid" then
+				local steps = if t.h &gt; 40 then 12 else 3
+				for i = 1, steps do
+					local k = 1 - (i - 1) / steps
+					part(Vector3.new(t.w * k, t.h / steps, t.d * k), b.x, y + t.h * (i - 0.5) / steps, b.z, colour)
+				end
+			else
+				part(Vector3.new(t.w, t.h, t.d), b.x, y + t.h / 2, b.z, colour,
+					if t.shape == "spire" then Enum.Material.Metal else nil)
+				-- Rows of windows on the face you see; they light up after dark.
+				if t.shape == "block" and t.h &gt;= 24 and t.w &gt;= 16 then
+					for up = 8, t.h - 6, 14 do
+						local window = part(Vector3.new(t.w - 6, 4, 0.4), b.x, y + up, b.z - t.d / 2 - 0.2,
+							rgb(70, 92, 115), Enum.Material.Glass)
+						CollectionService:AddTag(window, "Window")
+					end
+				end
+			end
+			y += t.h
+		end
+	end
+
+	local bridge = city.bridge
+	if bridge then
+		local ends = {}
+		for _, b in city.buildings do
+			if b.name == bridge.from or b.name == bridge.to then
+				local top = 0
+				for _, t in b.tiers do top += t.h end
+				table.insert(ends, { x = b.x, z = b.z, top = top })
+			end
+		end
+		table.sort(ends, function(a, b) return a.x &lt; b.x end)
+		local left, right, z = ends[1], ends[2], ends[1].z
+		local red = rgb(196, 74, 52)
+		part(Vector3.new(right.x - left.x + bridge.past * 2, 4, 16), (left.x + right.x) / 2, bridge.deck, z, red)
+		-- A cable is a chain of thin beams along a curve.
+		local function cable(x1, y1, x2, y2, sag)
+			local last
+			for i = 0, 10 do
+				local k = i / 10
+				local point = base * Vector3.new(x1 + (x2 - x1) * k, y1 + (y2 - y1) * k - sag * 4 * k * (1 - k), -z)
+				if last then
+					local beam = part(Vector3.new(1.4, 1.4, (point - last).Magnitude), 0, 0, 0, red)
+					beam.CFrame = CFrame.lookAt((point + last) / 2, point)
+				end
+				last = point
+			end
+		end
+		cable(left.x - bridge.past, bridge.deck, left.x, left.top, 10)
+		cable(left.x, left.top, right.x, right.top, left.top - bridge.deck - 10)
+		cable(right.x, right.top, right.x + bridge.past, bridge.deck, 10)
+	end
+
+	model.Parent = parent
+	return model
+end
+
+return Skyline
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R23"><Properties><string name="Name">Standings</string><ProtectedString name="Source">-- Race places. No Roblox objects, so it can be tested by itself.
 local Standings = {}
 
 -- A new list in race order: finished first, fastest first; then the most
@@ -720,7 +1026,7 @@ function Standings.place(n)
 end
 
 return Standings
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R21"><Properties><string name="Name">Stretches</string><ProtectedString name="Source">-- The ten stretches of the fork pyramid, in order: 1, then 2-3, 4-6, 7-10.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R24"><Properties><string name="Name">Stretches</string><ProtectedString name="Source">-- The ten stretches of the fork pyramid, in order: 1, then 2-3, 4-6, 7-10.
 -- Each is a list of pieces for Road.build. Later rows twist more, and the
 -- right side of each row twists more than the left. No Roblox objects, so it
 -- can be tested by itself.
@@ -755,7 +1061,7 @@ Stretches.List = {
 }
 
 return Stretches
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R22"><Properties><string name="Name">Surfaces</string><ProtectedString name="Source">-- How fast a car goes on each surface, from its top speed and off-road
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R25"><Properties><string name="Name">Surfaces</string><ProtectedString name="Source">-- How fast a car goes on each surface, from its top speed and off-road
 -- share. No Roblox objects, so it can be tested by itself.
 local Surfaces = {}
 
@@ -779,7 +1085,7 @@ function Surfaces.speed(car, surface)
 end
 
 return Surfaces
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R23"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R26"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
 -- No Roblox objects, so it can be tested by itself.
 local Track = {}
 
@@ -851,7 +1157,7 @@ function Track.keepIn(points, car, open)
 end
 
 return Track
-</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R24"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R25"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast and runs the races. Each car is driven on its owner's device;
+</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R27"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R28"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast and runs the races. Each car is driven on its owner's device;
 -- the server keeps the clock, the checkpoints and the places.
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
@@ -864,6 +1170,7 @@ local Course = require(Shared.Course)
 local Drive = require(Shared.Drive)
 local Format = require(Shared.Format)
 local Routes = require(Shared.Routes)
+local Skyline = require(Shared.Skyline)
 local Standings = require(Shared.Standings)
 local Track = require(Shared.Track)
 
@@ -993,6 +1300,29 @@ local THEMES = {
 
 local ROW = { 1, 2, 2, 3, 3, 3, 4, 4, 4, 4 } -- which row each stretch is in
 
+-- Where each city stands: beside which stretches, and on which side of the road (1 is right).
+local New_York, San_Francisco = require(Shared.CityNewYork), require(Shared.CitySanFrancisco)
+local CITIES = {
+	[1] = { city = New_York, side = 1 },
+	[7] = { city = San_Francisco, side = -1 }, [8] = { city = San_Francisco, side = -1 },
+	[9] = { city = San_Francisco, side = -1 }, [10] = { city = San_Francisco, side = -1 },
+}
+
+-- Puts the city just clear of the furthest the road swings toward it. Returns the
+-- ground it covers, so the giant props keep off it.
+local function cityBeside(course, spot)
+	local x, z = Course.sample(course, course.startAt + 650)
+	local reach = x * spot.side
+	for _, point in course.points do
+		if math.abs(point.z - z) &lt; 720 then reach = math.max(reach, point.x * spot.side) end
+	end
+	local front = (reach + 130) * spot.side
+	local base = CFrame.fromMatrix(Vector3.new(front, 0, z), Vector3.new(0, 0, spot.side), Vector3.yAxis)
+	Skyline.build(spot.city, base, world)
+	local far = front + 360 * spot.side
+	return { minX = math.min(front, far) - 100, maxX = math.max(front, far) + 100, minZ = z - 720, maxZ = z + 720 }
+end
+
 local function facing(course, s)
 	local x, z, heading = Course.sample(course, s)
 	return CFrame.new(x, 0, z) * CFrame.Angles(0, heading, 0)
@@ -1079,12 +1409,15 @@ for n = 1, 10 do
 	sign(fork * CFrame.new(-11, 0, 0), "← GENTLE", rgb(40, 130, 90))
 	sign(fork * CFrame.new(11, 0, 0), "HARD →", rgb(190, 70, 60))
 
+	local taken = if CITIES[n] then cityBeside(course, CITIES[n]) else nil
+
 	local rng = Random.new(n * 11)
 	local placed, tries = 0, 0
 	while placed &lt; 30 and tries &lt; 600 do
 		tries += 1
 		local at = Vector3.new(rng:NextNumber(low.X - 200, high.X + 200), 0, rng:NextNumber(low.Z - 200, high.Z + 200))
 		if Track.nearest(points, at.X, at.Z, true) &lt; Track.WallHalf + 22 then continue end
+		if taken and at.X &gt; taken.minX and at.X &lt; taken.maxX and at.Z &gt; taken.minZ and at.Z &lt; taken.maxZ then continue end
 		placed += 1
 		theme.prop(at, rng)
 	end
@@ -1238,7 +1571,7 @@ RunService.Heartbeat:Connect(function(dt)
 		setPhase("lobby")
 	end
 end)
-</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R26"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R27"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R28"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera, the race on screen and everyone else's cars.
+</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R29"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R30"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R31"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera, the race on screen and everyone else's cars.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -1574,7 +1907,7 @@ RunService:BindToRenderStep("Drive", Enum.RenderPriority.Camera.Value + 1, funct
 		poseRemote:FireServer(course.number, car.x, car.z, car.heading)
 	end
 end)
-</ProtectedString></Properties></Item><Item class="LocalScript" referent="R29"><Properties><string name="Name">Weather</string><ProtectedString name="Source">-- The sky and weather: sun or moon, stars, fog, clouds, rain and snow, headlights,
+</ProtectedString></Properties></Item><Item class="LocalScript" referent="R32"><Properties><string name="Name">Weather</string><ProtectedString name="Source">-- The sky and weather: sun or moon, stars, fog, clouds, rain and snow, headlights,
 -- and a slippery road when it is wet. The server says which; this draws it.
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
@@ -1724,6 +2057,19 @@ local function headlights(on)
 	end
 end
 
+-- City windows light up after dark.
+local CollectionService = game:GetService("CollectionService")
+local lit, seen = nil, 0
+local function windows(on)
+	local all = CollectionService:GetTagged("Window")
+	if on == lit and #all == seen then return end
+	lit, seen = on, #all
+	for _, pane in all do
+		pane.Material = if on then Enum.Material.Neon else Enum.Material.Glass
+		pane.Color = if on then Color3.fromRGB(255, 214, 130) else Color3.fromRGB(70, 92, 115)
+	end
+end
+
 local checked = 0
 RunService.RenderStepped:Connect(function()
 	if state:GetAttribute("Phase") ~= "lobby" then table.clear(preview) end
@@ -1736,6 +2082,7 @@ RunService.RenderStepped:Connect(function()
 	if os.clock() &gt; checked then
 		checked = os.clock() + 0.5
 		headlights(look.headlights or weather.id == "fog")
+		windows(look.headlights)
 	end
 end)
 </ProtectedString></Properties></Item></Item></Item></roblox>

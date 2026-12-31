@@ -11,6 +11,7 @@ local Course = require(Shared.Course)
 local Drive = require(Shared.Drive)
 local Format = require(Shared.Format)
 local Routes = require(Shared.Routes)
+local Skyline = require(Shared.Skyline)
 local Standings = require(Shared.Standings)
 local Track = require(Shared.Track)
 
@@ -140,6 +141,29 @@ local THEMES = {
 
 local ROW = { 1, 2, 2, 3, 3, 3, 4, 4, 4, 4 } -- which row each stretch is in
 
+-- Where each city stands: beside which stretches, and on which side of the road (1 is right).
+local New_York, San_Francisco = require(Shared.CityNewYork), require(Shared.CitySanFrancisco)
+local CITIES = {
+	[1] = { city = New_York, side = 1 },
+	[7] = { city = San_Francisco, side = -1 }, [8] = { city = San_Francisco, side = -1 },
+	[9] = { city = San_Francisco, side = -1 }, [10] = { city = San_Francisco, side = -1 },
+}
+
+-- Puts the city just clear of the furthest the road swings toward it. Returns the
+-- ground it covers, so the giant props keep off it.
+local function cityBeside(course, spot)
+	local x, z = Course.sample(course, course.startAt + 650)
+	local reach = x * spot.side
+	for _, point in course.points do
+		if math.abs(point.z - z) < 720 then reach = math.max(reach, point.x * spot.side) end
+	end
+	local front = (reach + 130) * spot.side
+	local base = CFrame.fromMatrix(Vector3.new(front, 0, z), Vector3.new(0, 0, spot.side), Vector3.yAxis)
+	Skyline.build(spot.city, base, world)
+	local far = front + 360 * spot.side
+	return { minX = math.min(front, far) - 100, maxX = math.max(front, far) + 100, minZ = z - 720, maxZ = z + 720 }
+end
+
 local function facing(course, s)
 	local x, z, heading = Course.sample(course, s)
 	return CFrame.new(x, 0, z) * CFrame.Angles(0, heading, 0)
@@ -226,12 +250,15 @@ for n = 1, 10 do
 	sign(fork * CFrame.new(-11, 0, 0), "← GENTLE", rgb(40, 130, 90))
 	sign(fork * CFrame.new(11, 0, 0), "HARD →", rgb(190, 70, 60))
 
+	local taken = if CITIES[n] then cityBeside(course, CITIES[n]) else nil
+
 	local rng = Random.new(n * 11)
 	local placed, tries = 0, 0
 	while placed < 30 and tries < 600 do
 		tries += 1
 		local at = Vector3.new(rng:NextNumber(low.X - 200, high.X + 200), 0, rng:NextNumber(low.Z - 200, high.Z + 200))
 		if Track.nearest(points, at.X, at.Z, true) < Track.WallHalf + 22 then continue end
+		if taken and at.X > taken.minX and at.X < taken.maxX and at.Z > taken.minZ and at.Z < taken.maxZ then continue end
 		placed += 1
 		theme.prop(at, rng)
 	end

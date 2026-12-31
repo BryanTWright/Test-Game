@@ -34,6 +34,26 @@ return function(city, id, landmarks)
 		assert(math.abs(named[name] - metres / 2) <= metres / 2 * 0.1,
 			`{id}: {name} is {named[name]} studs tall, want about {metres / 2}`)
 	end
+	-- Laid out like a city, not a chessboard.
+	local seen, spread = {}, 0
+	for _, box in boxes do
+		if not seen[box.x] then
+			seen[box.x] = true
+			spread += 1
+		end
+	end
+	assert(spread >= 35, `{id}: buildings stand in columns; move them off the grid`)
+	-- Nothing tall may stand in front of a landmark (smaller z is nearer the road).
+	for i, b in city.buildings do
+		if not b.name then continue end
+		for j, front in city.buildings do
+			if front.z < b.z and math.abs(front.x - b.x) < (boxes[i].w + boxes[j].w) / 2 then
+				local h = 0
+				for _, t in front.tiers do h += t.h end
+				assert(h <= named[b.name] * 0.7, `{id}: building {j} hides {b.name}`)
+			end
+		end
+	end
 	local count = 0
 	for _ in colours do count += 1 end
 	assert(count >= 6, `{id}: use more colours`)
