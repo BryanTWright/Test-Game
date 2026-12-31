@@ -178,3 +178,8 @@ Then type: `Do task W1 in WORLD_TASKS.md`.
 ## Publishing
 In Studio: File > Publish to Roblox. Fill in the content questionnaire, and only
 then make the game public.
+
+## The magic bag
+In Hybrid and Scary you carry magic items. Press **1** Moon Salt (break a grab), **2** Frost
+Bell (freeze nearby Stillers, caught or not) or **3** Mist Cloak (break free and hide), or
+tap the buttons. On a controller: D-pad left, up, right. Find more glowing in the maze.

@@ -18,6 +18,10 @@ local Distress = require(ReplicatedStorage.Shared.Distress)
 local Vault = require(ReplicatedStorage.Shared.Vault)
 local Crack = require(ReplicatedStorage.Shared.Crack)
 local Noise = require(ReplicatedStorage.Shared.Noise)
+local Bag = require(ReplicatedStorage.Shared.Bag)
+local Frozen = require(ReplicatedStorage.Shared.Frozen)
+local Magic = require(ReplicatedStorage.Shared.Magic)
+local Pickups = require(ReplicatedStorage.Shared.Pickups)
 local WallArt = require(ReplicatedStorage.Shared.WallArt)
 local Props = require(ReplicatedStorage.Shared.Props)
 local SculptRay = require(ReplicatedStorage.Shared.SculptRay)
@@ -44,6 +48,7 @@ local function remote(name, class)
 end
 local lookRemote = remote("Look", "UnreliableRemoteEvent")
 local struggleRemote = remote("Struggle")
+local magicRemote = remote("Magic")
 local foundRemote = remote("Found")
 local voteRemote = remote("Vote")
 local crewRemote = remote("Crew")
@@ -146,6 +151,7 @@ local spareRooms = {} -- far from the start, with nothing standing in the middle
 local distress, nextCall -- the explorer calling for help, and when the next call comes
 local cracks = {} -- { centre, lid, use }
 local vault -- { room, door, part }: a sealed room, or nil
+local frozen = Frozen.new() -- Stillers held still by magic
 local buildObjective, buildChimes
 local mode = Config.Modes[Config.DefaultMode] -- the version being played
 
@@ -767,6 +773,109 @@ struggleRemote.OnServerEvent:Connect(function(player)
 	end
 end)
 
+---------------------------------------------------------------- the magic bag
+
+local function showBag(player, bag)
+	for _, item in Magic.List do
+		player:SetAttribute("Magic_" .. item.key, Bag.count(bag, item.key))
+	end
+end
+
+-- Is there anything left that could get this player out of a grab?
+local function canEscape(d)
+	for _, item in Magic.List do
+		if item.escapes and d.bag and Bag.count(d.bag, item.key) > 0 then return true end
+	end
+	return false
+end
+
+-- Ice: a cold light and frost, so a frozen Stiller can be seen in the dark.
+local function frost(stiller, seconds)
+	local body = stiller.model.PrimaryPart
+	for _, child in body:GetChildren() do
+		if child.Name == "Ice" then child:Destroy() end
+	end
+	local light = Instance.new("PointLight")
+	light.Name = "Ice"
+	light.Color, light.Range, light.Brightness = Color3.fromRGB(130, 215, 255), 14, 2
+	light.Parent = body
+	local sparkle = Instance.new("ParticleEmitter")
+	sparkle.Name = "Ice"
+	sparkle.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	sparkle.Color = ColorSequence.new(Color3.fromRGB(200, 240, 255))
+	sparkle.LightInfluence = 0
+	sparkle.Size = NumberSequence.new(0.5, 0)
+	sparkle.Lifetime = NumberRange.new(0.6, 1.4)
+	sparkle.Speed = NumberRange.new(0.5, 2)
+	sparkle.SpreadAngle = Vector2.new(180, 180)
+	sparkle.Rate = 40
+	sparkle.Parent = body
+	local debris = game:GetService("Debris")
+	debris:AddItem(light, seconds)
+	debris:AddItem(sparkle, seconds)
+end
+
+magicRemote.OnServerEvent:Connect(function(player, key)
+	local d, r = data[player], root(player)
+	if not d or not r or not d.bag or type(key) ~= "string" or state:GetAttribute("Phase") ~= "playing" then return end
+	local now = os.clock()
+	local grabbed = status(player) == "grabbed"
+	if not grabbed and status(player) ~= "free" then return end
+	local item = Bag.use(d.bag, key, grabbed, now)
+	if not item then return end
+	showBag(player, d.bag)
+
+	local list = {}
+	for _, stiller in stillers do
+		local at = stiller.model.PrimaryPart.Position
+		table.insert(list, { id = stiller, x = at.X, z = at.Z })
+	end
+	for _, stiller in Frozen.near(list, r.Position.X, r.Position.Z, item.radius) do
+		Frozen.freeze(frozen, stiller, now, item.freeze)
+		stiller.steps.Playing = false
+		frost(stiller, frozen.expiry[stiller] - now)
+	end
+
+	if grabbed then release(player) end
+	if item.hide > 0 then
+		d.safeUntil = math.max(d.safeUntil, now + Config.RescueGrace + item.hide)
+	end
+	magicRemote:FireClient(player, if grabbed then `{item.name} broke you free. Run!` else `{item.name}! Frozen solid.`)
+end)
+
+-- Magic items lying in the maze, glowing so you can spot them.
+local LOOT = { "cloak", "salt", "bell", "salt", "bell" }
+local COLOURS = { salt = Color3.fromRGB(235, 240, 255), bell = Color3.fromRGB(110, 205, 255),
+	cloak = Color3.fromRGB(190, 130, 255) }
+
+local function placeMagic()
+	if mode.Stillers == 0 then return end
+	local blocked = { [1] = true, [cellAt(exitPosition)] = true }
+	if vault then blocked[vault.room] = true end
+	local rooms = Pickups.rooms(N * N, blocked, #LOOT, function(n) return math.random(n) end)
+	for i, room in rooms do
+		local item = Magic.get(LOOT[i])
+		local shard = part(mapFolder, Vector3.new(0.8, 1.3, 0.8), cellPosition(room) + Vector3.new(3, 1.6, -3))
+		shard.Color, shard.Material, shard.CanCollide = COLOURS[item.key], Enum.Material.Neon, false
+		shard.CFrame *= CFrame.Angles(0.4, i, 0.4)
+		local light = Instance.new("PointLight")
+		light.Color, light.Range, light.Brightness = shard.Color, 9, 1.5
+		light.Parent = shard
+		addPrompt(shard, `Take {item.name}`, 0.5, function(player)
+			local d = data[player]
+			if d and d.bag and Bag.add(d.bag, item.key) then
+				showBag(player, d.bag)
+				magicRemote:FireClient(player, `{item.name}: {item.about}`)
+				shard:Destroy()
+			else
+				magicRemote:FireClient(player, `Your bag has no room for another {item.name}.`)
+				local prompt = shard:FindFirstChildOfClass("ProximityPrompt")
+				if prompt then prompt.Enabled = true end
+			end
+		end)
+	end
+end
+
 -- "Role" is what a player asked for at the camp. "CrewRole" is what they have in this crew.
 for key, prompt in rolePrompts do
 	prompt.Triggered:Connect(function(player)
@@ -1190,6 +1299,8 @@ local function startRound(crew)
 	state:SetAttribute("NextMode", name)
 	endDistress()
 	buildMap()
+	frozen = Frozen.new()
+	placeMagic()
 	state:SetAttribute("Radio", "")
 	state:SetAttribute("Notice", "")
 	if Distress.allowed(Stages.List[stageIndex].kind) then
@@ -1202,6 +1313,8 @@ local function startRound(crew)
 		if d and root(player) then
 			d.struggled = false
 			d.warded = false
+			d.bag = Bag.new()
+			showBag(player, d.bag)
 			d.stamina = Stamina.new()
 			player:SetAttribute("Stamina", 1)
 			player:SetAttribute("Running", false)
@@ -1293,7 +1406,7 @@ RunService.Heartbeat:Connect(function(dt)
 			if left == 0 then leaveHiding(player, true) end
 		elseif status(player) == "grabbed" then
 			grabbed += 1
-			if player:GetAttribute("CanStruggle") then canStruggle = true end
+			if player:GetAttribute("CanStruggle") or canEscape(d) then canStruggle = true end
 			if now > d.grabbedUntil then sendToLobby(player) end
 		end
 	end
@@ -1324,7 +1437,7 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 
 	for _, stiller in stillers do
-		if stiller.awake and now > stiller.wakeAt then
+		if stiller.awake and now > stiller.wakeAt and not Frozen.isFrozen(frozen, stiller, now) then
 			if watched(stiller) or lit(stiller) then
 				stiller.steps.Playing = false
 			else
