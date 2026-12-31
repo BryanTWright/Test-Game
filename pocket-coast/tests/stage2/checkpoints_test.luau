@@ -1,0 +1,20 @@
+local Checkpoints = require("../../src/shared/Checkpoints")
+
+local c = Checkpoints.new(30, 3) -- 30 seconds to start with, 3 checkpoints
+assert(c.left == 30 and c.passed == 0 and not c.over and not c.finished)
+Checkpoints.tick(c, 10)
+assert(c.left == 20 and c.total == 10)
+assert(not Checkpoints.reach(c, 2, 15), "only in order")
+assert(Checkpoints.reach(c, 1, 15) and c.left == 35 and c.passed == 1)
+assert(not Checkpoints.reach(c, 1, 15), "only once")
+Checkpoints.reach(c, 2, 0)
+Checkpoints.reach(c, 3, 0)
+assert(c.finished and not c.over)
+Checkpoints.tick(c, 5)
+assert(c.total == 10, "the clock stops at the finish")
+
+local slow = Checkpoints.new(5, 1)
+Checkpoints.tick(slow, 9)
+assert(slow.over and slow.left == 0 and not slow.finished)
+assert(not Checkpoints.reach(slow, 1, 10), "too late")
+print("checkpoints tests passed")
