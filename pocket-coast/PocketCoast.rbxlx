@@ -174,7 +174,48 @@ function Road.build(pieces, x, z, heading)
 end
 
 return Road
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R8"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R8"><Properties><string name="Name">Routes</string><ProtectedString name="Source">-- The fork pyramid: four rows of stretches, numbered 1, then 2-3, 4-6 and
+-- 7-10. Left keeps your place in the row, right moves along one. No Roblox
+-- objects, so it can be tested by itself.
+local Routes = {}
+
+Routes.Endings = {
+	{ name = "Sunny Shallows", about = "A calm finish on warm, shallow water." },
+	{ name = "Gull Rock Rest", about = "Rest by the gulls on a quiet rock." },
+	{ name = "The Old Pier", about = "Roll home past the weathered old pier." },
+	{ name = "Tidepool Steps", about = "Step carefully through the bright tidepools." },
+	{ name = "The Lighthouse", about = "Last light at the top of the lighthouse." },
+}
+
+function Routes.new()
+	return { row = 1, place = 0, rights = 0 }
+end
+
+-- The stretch you are on, counting from 1.
+function Routes.stretch(r)
+	return r.row * (r.row - 1) // 2 + 1 + r.place
+end
+
+function Routes.choose(r, side)
+	if Routes.done(r) then return end
+	r.row += 1
+	if side == "right" then
+		r.place += 1
+		r.rights += 1
+	end
+end
+
+function Routes.done(r)
+	return r.row &gt; 4
+end
+
+-- One more ending for every fork taken to the right.
+function Routes.ending(r)
+	return r.rights + 1
+end
+
+return Routes
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R9"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
 -- No Roblox objects, so it can be tested by itself.
 local Track = {}
 
@@ -246,7 +287,7 @@ function Track.keepIn(points, car)
 end
 
 return Track
-</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R9"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R10"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast. Each player's car is driven on their own device for now (stage 1).
+</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R10"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R11"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast. Each player's car is driven on their own device for now (stage 1).
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -342,7 +383,7 @@ while placed &lt; 45 do
 end
 
 world.Parent = workspace
-</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R11"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R12"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R13"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera and the things on screen.
+</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R12"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R13"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R14"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera and the things on screen.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
