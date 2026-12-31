@@ -123,7 +123,32 @@ function Drive.speed(car)
 end
 
 return Drive
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R7"><Properties><string name="Name">Garage</string><ProtectedString name="Source">-- Coins won by racing, and what they buy: paints and trails. Never Robux.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R7"><Properties><string name="Name">Format</string><ProtectedString name="Source">-- Times on screen: clocks, countdowns and gaps between racers.
+-- No Roblox objects, so it can be tested by itself.
+local Format = {}
+
+-- "1:05.20": minutes, seconds and hundredths.
+function Format.clock(seconds)
+	local centis = math.floor(seconds * 100 + 0.5)
+	local minutes = centis // 6000
+	local secs = (centis % 6000) // 100
+	local hundredths = centis % 100
+	return string.format("%d:%02d.%02d", minutes, secs, hundredths)
+end
+
+-- Whole seconds, rounded up, never below zero.
+function Format.countdown(seconds)
+	return tostring(math.max(0, math.ceil(seconds)))
+end
+
+-- A gap to the car ahead or behind, always with a sign: "+1.25" or "-0.40".
+function Format.gap(seconds)
+	local sign = if seconds &lt; 0 then "-" else "+"
+	return sign .. string.format("%.2f", math.abs(seconds))
+end
+
+return Format
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R8"><Properties><string name="Name">Garage</string><ProtectedString name="Source">-- Coins won by racing, and what they buy: paints and trails. Never Robux.
 -- No Roblox objects, so it can be tested by itself.
 local Garage = {}
 
@@ -157,7 +182,7 @@ function Garage.equip(g, item)
 end
 
 return Garage
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R8"><Properties><string name="Name">Ghost</string><ProtectedString name="Source">-- A recording of a best run, played back as a ghost car. No Roblox objects,
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R9"><Properties><string name="Name">Ghost</string><ProtectedString name="Source">-- A recording of a best run, played back as a ghost car. No Roblox objects,
 -- so it can be tested by itself.
 local Ghost = {}
 
@@ -192,7 +217,7 @@ function Ghost.at(g, t)
 end
 
 return Ghost
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R9"><Properties><string name="Name">Grid</string><ProtectedString name="Source">-- The start grid: two cars a row, 12 studs apart side to side, rows 14 studs
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R10"><Properties><string name="Name">Grid</string><ProtectedString name="Source">-- The start grid: two cars a row, 12 studs apart side to side, rows 14 studs
 -- apart, behind the start line. No Roblox objects, so it can be tested by itself.
 local Grid = {}
 
@@ -207,7 +232,7 @@ function Grid.slot(i, x, z, heading)
 end
 
 return Grid
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R10"><Properties><string name="Name">Paints</string><ProtectedString name="Source">-- Looks for your car: 12 paints and 6 trails. One of each is free. Prices are
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R11"><Properties><string name="Name">Paints</string><ProtectedString name="Source">-- Looks for your car: 12 paints and 6 trails. One of each is free. Prices are
 -- coins won by racing, never Robux. No Roblox objects, so it can be tested
 -- by itself.
 local Paints = {}
@@ -237,7 +262,7 @@ Paints.Trails = {
 }
 
 return Paints
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R11"><Properties><string name="Name">Road</string><ProtectedString name="Source">-- Builds a road from pieces: { "straight", length } or { "turn", degrees, radius }.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R12"><Properties><string name="Name">Road</string><ProtectedString name="Source">-- Builds a road from pieces: { "straight", length } or { "turn", degrees, radius }.
 -- Positive degrees turns right, which makes the heading smaller. Forward is
 -- (-sin h, -cos h) for (x, z). No Roblox objects, so it can be tested by itself.
 local Road = {}
@@ -288,7 +313,7 @@ function Road.build(pieces, x, z, heading)
 end
 
 return Road
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R12"><Properties><string name="Name">Routes</string><ProtectedString name="Source">-- The fork pyramid: four rows of stretches, numbered 1, then 2-3, 4-6 and
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R13"><Properties><string name="Name">Routes</string><ProtectedString name="Source">-- The fork pyramid: four rows of stretches, numbered 1, then 2-3, 4-6 and
 -- 7-10. Left keeps your place in the row, right moves along one. No Roblox
 -- objects, so it can be tested by itself.
 local Routes = {}
@@ -329,7 +354,7 @@ function Routes.ending(r)
 end
 
 return Routes
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R13"><Properties><string name="Name">Standings</string><ProtectedString name="Source">-- Race places. No Roblox objects, so it can be tested by itself.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R14"><Properties><string name="Name">Standings</string><ProtectedString name="Source">-- Race places. No Roblox objects, so it can be tested by itself.
 local Standings = {}
 
 -- A new list in race order: finished first, fastest first; then the most
@@ -354,7 +379,7 @@ function Standings.place(n)
 end
 
 return Standings
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R14"><Properties><string name="Name">Stretches</string><ProtectedString name="Source">-- The ten stretches of the fork pyramid, in order: 1, then 2-3, 4-6, 7-10.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R15"><Properties><string name="Name">Stretches</string><ProtectedString name="Source">-- The ten stretches of the fork pyramid, in order: 1, then 2-3, 4-6, 7-10.
 -- Each is a list of pieces for Road.build. Later rows twist more, and the
 -- right side of each row twists more than the left. No Roblox objects, so it
 -- can be tested by itself.
@@ -389,7 +414,7 @@ Stretches.List = {
 }
 
 return Stretches
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R15"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R16"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
 -- No Roblox objects, so it can be tested by itself.
 local Track = {}
 
@@ -461,7 +486,7 @@ function Track.keepIn(points, car)
 end
 
 return Track
-</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R16"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R17"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast. Each player's car is driven on their own device for now (stage 1).
+</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R17"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R18"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast. Each player's car is driven on their own device for now (stage 1).
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -557,7 +582,7 @@ while placed &lt; 45 do
 end
 
 world.Parent = workspace
-</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R18"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R19"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R20"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera and the things on screen.
+</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R19"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R20"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R21"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera and the things on screen.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
