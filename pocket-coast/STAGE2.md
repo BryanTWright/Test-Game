@@ -1,6 +1,6 @@
 # Stage 2: the race (parts for the local model)
 
-You build six small files in `src/shared/`. Each already has a test in
+You build small files in `src/shared/`. Each already has a test in
 `tests/stage2/`. **A task is done only when its test passes.** Claude then reviews
 them and puts them into the game.
 
@@ -43,6 +43,24 @@ right is `(cos h, -sin h)`. Turning right makes the heading smaller.
 - [ ] **S6 `Stretches.luau`.** `Stretches.List`, ten `{ name, pieces }` using the
   pieces from S1. Higher rows should twist more, and the right side of each row
   more than the left. Beach, boardwalk, rock pool and garden names, all our own.
+
+## Then these (they get ahead on stage 4)
+- [ ] **S7 `Ghost.luau`.** `new()` returns `{ samples = {} }`. `record(g, t, x, z, heading)`
+  keeps `{ t, x, z, heading }` no more than every 0.1 s. `at(g, t)` returns
+  x, z, heading between samples, or nil when there are none.
+- [ ] **S8 `Paints.luau`.** `Paints.Colours` (12) and `Paints.Trails` (6), each item
+  `{ id, name, kind = "paint" or "trail", rgb = { r, g, b }, price }`. One of each is free.
+- [ ] **S9 `Garage.luau`.** `new(coins)` returns `{ coins, owned = {}, wearing = {} }`.
+  `earn(g, place, finished)` adds and returns 100, 80, 65, 50, 40, 30, 25, 20 by place,
+  or 10 if not finished. `buy(g, item)` and `equip(g, item)` return true or false.
+  These are coins won by racing, never Robux.
+- [ ] **S10 `Format.luau`.** `clock(seconds)` gives "1:05.20", `countdown(seconds)` whole
+  seconds rounded up (never below 0), `gap(seconds)` "+1.25" or "-0.40".
+
+## Working through several
+Do them in order, one commit each, and run `sh tools/check.sh` after every one. If you
+are stuck after three tries, note why under the task, undo your changes to that file
+and go on to the next. Stop after S10 and push.
 
 ## Afterwards (Claude)
 Drawing the roads and forks, checkpoints on screen, the server keeping the times,
