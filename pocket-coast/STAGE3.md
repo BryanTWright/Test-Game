@@ -70,6 +70,21 @@ edit a test or a file the task does not name**, run `sh tools/check.sh`, push a 
   steer, dt)`. Same directions as `Drive`. Top speed 60, gathers speed slowly, slides on
   turns, coasts to a stop, cannot turn when still.
 
+## Graphics tasks (after V1 to V7)
+Claude turns these into models; you write the data. Same rules.
+
+- [ ] **V8 `src/shared/Landmarks.luau`.** `Landmarks.List`, big things to drive past:
+  at least "lighthouse", "arch-bridge", "great-wall", "cactus", "torii-gate",
+  "palm-tree", "skyscraper", "mountain". Each
+  `{ id, parts = { { shape = "block" | "ball" | "cylinder" | "wedge", size = { x, y, z },
+  at = { x, y, z }, rgb = { r, g, b } } } }` with 4 to 40 parts. `at` is the middle of
+  the part, with the landmark's foot at 0, 0, 0; nothing goes below the ground.
+  No real brands or copies of real signs. `Landmarks.get(id)`.
+- [ ] **V9 `src/shared/Roadside.luau`.** `Roadside.spots(length, gap, random)` returns
+  `{ along, side, out, turn }` for decorations beside a road: `along` 0 to length, at
+  least `gap` apart on the same `side` (-1 or 1), `out` 34 to 90 studs from the middle,
+  `turn` 0 to 2 pi. `random()` returns 0 to 1.
+
 ## Claude's tasks (after or alongside)
 - [ ] **C1** The water and edge fix: solid edges everywhere, rescue with `Safety`.
 - [ ] **C2** Lobby harbour, vehicle and course picking, ten drivers.

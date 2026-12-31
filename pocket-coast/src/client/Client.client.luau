@@ -308,7 +308,7 @@ RunService:BindToRenderStep("Drive", Enum.RenderPriority.Camera.Value + 1, funct
 	-- In a drift the body swings further into the turn, which reads as a slide.
 	lean += ((if car.drifting then -input.steer * 0.3 else 0) - lean) * math.min(1, dt * 8)
 	wheelTurn += (-input.steer * 0.45 - wheelTurn) * math.min(1, dt * 10)
-	mine.place(car.x, car.z, car.heading + lean, wheelTurn, car.boost > 0)
+	mine.place(car.x, car.z, car.heading + lean, wheelTurn, car.boost > 0, car.drifting)
 	showOthers(dt)
 
 	-- The camera swings round a little behind the car, and widens as you speed up.

@@ -37,3 +37,14 @@ Roblox objects.
 ## Claude's tasks (afterwards)
 The bag button and keys on screen, using items on the server, pickups in the maze,
 frozen Stillers turning icy, sounds.
+
+## Graphics tasks (after M1 to M4)
+Claude draws what these describe; you write the data. Same rules.
+
+- [ ] **G1 `src/shared/Rubble.luau`.** `Rubble.pieces(roomSize, random)` returns 3 to 7
+  fallen stones for one room: `{ x, z, size, turn }`, x and z from the room centre,
+  **near the walls** (the larger of |x| and |z| is at least roomSize * 0.3 and no more
+  than roomSize / 2 - 1), size 0.4 to 1.6, turn 0 to 2 pi. `random()` returns 0 to 1.
+- [ ] **G2 `src/shared/Glyphs.luau`.** `Glyphs.List`: at least 8 carvings for walls,
+  each `{ name, lines = { { x1, y1, x2, y2 } } }` with 3 to 12 lines, every number
+  from -1 to 1, no line shorter than 0.15.

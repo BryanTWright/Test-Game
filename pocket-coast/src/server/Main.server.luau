@@ -20,6 +20,17 @@ Lighting.OutdoorAmbient = Color3.fromRGB(140, 140, 160)
 Lighting.FogEnd, Lighting.FogStart = 1800, 700 -- hides the other stretches
 Lighting.FogColor = Color3.fromRGB(185, 210, 230)
 
+-- A warm late-afternoon look: glow on bright things, richer colour, sun rays and clouds.
+local function effect(class, settings, parent)
+	local e = Instance.new(class)
+	for key, value in settings do e[key] = value end
+	e.Parent = parent or Lighting
+end
+effect("BloomEffect", { Intensity = 0.6, Size = 24, Threshold = 0.95 })
+effect("ColorCorrectionEffect", { Saturation = 0.18, Contrast = 0.08, TintColor = Color3.fromRGB(255, 246, 232) })
+effect("SunRaysEffect", { Intensity = 0.08, Spread = 0.8 })
+effect("Clouds", { Cover = 0.55, Density = 0.45, Color = Color3.fromRGB(255, 240, 225) }, workspace.Terrain)
+
 local rgb = Color3.fromRGB
 
 local state = Instance.new("Folder")
@@ -178,6 +189,17 @@ for n = 1, 10 do
 			theme.road[(i // 8) % #theme.road + 1], theme.roadMaterial)
 		if i % 8 < 4 then
 			part(Vector3.new(0.8, 0.05, length), face + Vector3.new(0, 0.3, 0), rgb(250, 240, 200))
+		end
+		if i % 4 == 1 then -- a red and white barrier right where the car stops
+			local far = points[math.min(i + 4, #points)]
+			local ahead = Vector3.new(far.x, 0, far.z)
+			local rail = CFrame.lookAt((from + ahead) / 2, ahead)
+			for side = -1, 1, 2 do
+				local kerb = part(Vector3.new(0.9, 1.4, (ahead - from).Magnitude + 1),
+					rail * CFrame.new(side * (Track.WallHalf + 2.6), 0.9, 0),
+					if i % 8 == 1 then rgb(215, 60, 55) else rgb(245, 242, 232))
+				kerb.CastShadow = false
+			end
 		end
 		if i % 6 == 1 then -- edge pebbles flash past and show your speed
 			for side = -1, 1, 2 do
