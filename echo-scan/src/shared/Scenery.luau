@@ -15,6 +15,14 @@ local function add(makePart, folder, size, cframe, colour, kind)
 	return p
 end
 
+-- A round, upright disc or drum: height tall and across wide, centred on cframe.
+local function drum(makePart, folder, height, across, cframe, colour, kind)
+	local p = add(makePart, folder, Vector3.new(height, across, across),
+		cframe * CFrame.Angles(0, 0, math.rad(90)), colour, kind)
+	p.Shape = Enum.PartType.Cylinder -- a cylinder's length runs along X, so it is stood up
+	return p
+end
+
 local function arch(folder, makePart, centre, height, alongX, kind)
 	local turn = CFrame.Angles(0, if alongX then 0 else math.rad(90), 0)
 	local base = CFrame.new(centre) * turn
@@ -79,9 +87,7 @@ local function mushrooms(folder, makePart, centre, rng)
 		local height = rng:NextNumber(0.5, 1)
 		add(makePart, folder, Vector3.new(0.22, height, 0.22),
 			CFrame.new(spot + Vector3.new(0, height / 2, 0)), ROOT, "hedge")
-		add(makePart, folder, Vector3.new(0.7, 0.15, 0.7),
-			CFrame.new(spot + Vector3.new(0, height + 0.075, 0))
-				* CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), MUSHROOM, "hedge")
+		drum(makePart, folder, 0.15, 0.7, CFrame.new(spot + Vector3.new(0, height + 0.075, 0)), MUSHROOM, "hedge")
 	end
 end
 
@@ -93,11 +99,8 @@ local function barrels(folder, makePart, centre, rng)
 	for i = 1, rng:NextInteger(2, 3) do
 		local spot = if i == 1 then Vector3.new(0, 0, 0)
 			elseif i == 2 then Vector3.new(-1.4, 0, -0.7) else Vector3.new(1.4, 0, -0.7)
-		add(makePart, folder, Vector3.new(1.2, 1.4, 1.2),
-			base * CFrame.new(spot + Vector3.new(0, 0.25, 0))
-				* CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), ROOT, "crate")
-		add(makePart, folder, Vector3.new(1.35, 0.12, 1.35),
-			base * CFrame.new(spot + Vector3.new(0, 0.9, 0)), IRON, "crate")
+		drum(makePart, folder, 1.4, 1.2, base * CFrame.new(spot + Vector3.new(0, 0.25, 0)), ROOT, "crate")
+		drum(makePart, folder, 0.12, 1.35, base * CFrame.new(spot + Vector3.new(0, 0.9, 0)), IRON, "crate")
 	end
 end
 
@@ -105,7 +108,7 @@ end
 local function gears(folder, makePart, centre, rng)
 	local at = centre + Vector3.new(rng:NextNumber(-3.2, 3.2), 0, rng:NextNumber(-3.2, 3.2))
 	local turn = CFrame.new(at) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0)
-	add(makePart, folder, Vector3.new(2.4, 0.1, 2.4), turn * CFrame.new(0, 0.05, 0), IRON, "floor")
+	drum(makePart, folder, 0.1, 2.4, turn * CFrame.new(0, 0.05, 0), IRON, "floor")
 	for i = 0, 7 do
 		local angle = math.rad(i * 45)
 		add(makePart, folder, Vector3.new(0.45, 0.1, 0.4),
