@@ -1,4 +1,33 @@
-<roblox version="4"><Item class="Workspace" referent="R1"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool></Properties></Item><Item class="Players" referent="R2"><Properties><string name="Name">Players</string><bool name="CharacterAutoLoads">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="R3"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="R4"><Properties><string name="Name">Shared</string></Properties><Item class="ModuleScript" referent="R5"><Properties><string name="Name">Drive</string><ProtectedString name="Source">-- How the car moves. No Roblox objects, so it can be tested by itself.
+<roblox version="4"><Item class="Workspace" referent="R1"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool></Properties></Item><Item class="Players" referent="R2"><Properties><string name="Name">Players</string><bool name="CharacterAutoLoads">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="R3"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="R4"><Properties><string name="Name">Shared</string></Properties><Item class="ModuleScript" referent="R5"><Properties><string name="Name">Checkpoints</string><ProtectedString name="Source">-- The countdown for a stretch: reach each checkpoint in order, in time,
+-- before the clock runs out. No Roblox objects, so it can be tested by itself.
+local Checkpoints = {}
+
+function Checkpoints.new(seconds, count)
+	return { left = seconds, total = 0, passed = 0, count = count, over = false, finished = false }
+end
+
+-- Count down. The clock stops once the run is over or finished.
+function Checkpoints.tick(c, dt)
+	if c.over or c.finished then return end
+	c.total += dt
+	c.left -= dt
+	if c.left &lt;= 0 then
+		c.left, c.over = 0, true
+	end
+end
+
+-- Reach checkpoint number. Only the next one, and only while time remains.
+-- Returns whether it counted, and adds bonus seconds when it does.
+function Checkpoints.reach(c, number, bonus)
+	if c.over or c.finished or number ~= c.passed + 1 then return false end
+	c.passed += 1
+	c.left += bonus
+	if c.passed &gt;= c.count then c.finished = true end
+	return true
+end
+
+return Checkpoints
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R6"><Properties><string name="Name">Drive</string><ProtectedString name="Source">-- How the car moves. No Roblox objects, so it can be tested by itself.
 -- heading is a turn about the up axis in radians, matching CFrame.Angles(0, heading, 0).
 local Drive = {}
 
@@ -94,7 +123,7 @@ function Drive.speed(car)
 end
 
 return Drive
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R6"><Properties><string name="Name">Road</string><ProtectedString name="Source">-- Builds a road from pieces: { "straight", length } or { "turn", degrees, radius }.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R7"><Properties><string name="Name">Road</string><ProtectedString name="Source">-- Builds a road from pieces: { "straight", length } or { "turn", degrees, radius }.
 -- Positive degrees turns right, which makes the heading smaller. Forward is
 -- (-sin h, -cos h) for (x, z). No Roblox objects, so it can be tested by itself.
 local Road = {}
@@ -145,7 +174,7 @@ function Road.build(pieces, x, z, heading)
 end
 
 return Road
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R7"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R8"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
 -- No Roblox objects, so it can be tested by itself.
 local Track = {}
 
@@ -217,7 +246,7 @@ function Track.keepIn(points, car)
 end
 
 return Track
-</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R8"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R9"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast. Each player's car is driven on their own device for now (stage 1).
+</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R9"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R10"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast. Each player's car is driven on their own device for now (stage 1).
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -313,7 +342,7 @@ while placed &lt; 45 do
 end
 
 world.Parent = workspace
-</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R10"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R11"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R12"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera and the things on screen.
+</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R11"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R12"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R13"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera and the things on screen.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
