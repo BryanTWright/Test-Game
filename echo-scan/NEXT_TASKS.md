@@ -29,10 +29,10 @@ Write one new `local function` per task, above `Scenery.decorate`, and call it f
 Keep them within 6.5 studs of `centre`, flat or against a corner, so nobody is
 blocked. Copy how `clawMarks` does it.
 
-- [ ] **N1 benches.** Zone 1: a broken stone bench in about 1 room in 6. Kind "wall1".
-- [ ] **N2 mushrooms.** Zone 2: a cluster of 3 to 5 mushrooms in about 1 room in 5. Kind "hedge".
-- [ ] **N3 barrels.** Zone 3: two or three half-sunk barrels in about 1 room in 5. Kind "crate".
-- [ ] **N4 gears.** Zone 4: a flat gear made of a disc and 8 teeth on the floor, about 1 room in 6. Kind "floor".
+- [x] **N1 benches.** Zone 1: a broken stone bench in about 1 room in 6. Kind "wall1".
+- [x] **N2 mushrooms.** Zone 2: a cluster of 3 to 5 mushrooms in about 1 room in 5. Kind "hedge".
+- [x] **N3 barrels.** Zone 3: two or three half-sunk barrels in about 1 room in 5. Kind "crate".
+- [x] **N4 gears.** Zone 4: a flat gear made of a disc and 8 teeth on the floor, about 1 room in 6. Kind "floor".
 
 ## New screens (each is a NEW file in `src/client/`)
 The build picks up new `*.client.luau` files by itself. Each makes its own
