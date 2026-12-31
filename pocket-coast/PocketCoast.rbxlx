@@ -173,7 +173,37 @@ function Grid.slot(i, x, z, heading)
 end
 
 return Grid
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R9"><Properties><string name="Name">Road</string><ProtectedString name="Source">-- Builds a road from pieces: { "straight", length } or { "turn", degrees, radius }.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R9"><Properties><string name="Name">Paints</string><ProtectedString name="Source">-- Looks for your car: 12 paints and 6 trails. One of each is free. Prices are
+-- coins won by racing, never Robux. No Roblox objects, so it can be tested
+-- by itself.
+local Paints = {}
+
+Paints.Colours = {
+	{ id = "coast-white", name = "Coast White", kind = "paint", rgb = { 245, 240, 225 }, price = 0 },
+	{ id = "sunny-red", name = "Sunny Red", kind = "paint", rgb = { 235, 70, 55 }, price = 40 },
+	{ id = "sea-blue", name = "Sea Blue", kind = "paint", rgb = { 45, 110, 180 }, price = 40 },
+	{ id = "sand-yellow", name = "Sand Yellow", kind = "paint", rgb = { 240, 195, 70 }, price = 60 },
+	{ id = "palm-green", name = "Palm Green", kind = "paint", rgb = { 60, 150, 80 }, price = 60 },
+	{ id = "coral-pink", name = "Coral Pink", kind = "paint", rgb = { 245, 130, 160 }, price = 80 },
+	{ id = "tide-teal", name = "Tide Teal", kind = "paint", rgb = { 45, 175, 165 }, price = 100 },
+	{ id = "dusk-purple", name = "Dusk Purple", kind = "paint", rgb = { 120, 85, 165 }, price = 120 },
+	{ id = "shell-orange", name = "Shell Orange", kind = "paint", rgb = { 240, 130, 45 }, price = 140 },
+	{ id = "lagoon-mint", name = "Lagoon Mint", kind = "paint", rgb = { 130, 230, 175 }, price = 180 },
+	{ id = "night-navy", name = "Night Navy", kind = "paint", rgb = { 25, 40, 80 }, price = 250 },
+	{ id = "golden-hour", name = "Golden Hour", kind = "paint", rgb = { 215, 155, 30 }, price = 400 },
+}
+
+Paints.Trails = {
+	{ id = "plain-white", name = "Plain White", kind = "trail", rgb = { 245, 245, 245 }, price = 0 },
+	{ id = "foam", name = "Sea Foam", kind = "trail", rgb = { 170, 240, 235 }, price = 60 },
+	{ id = "sunset", name = "Sunset Glow", kind = "trail", rgb = { 255, 140, 60 }, price = 100 },
+	{ id = "starlight", name = "Starlight", kind = "trail", rgb = { 220, 210, 255 }, price = 150 },
+	{ id = "bubble", name = "Bubble Trail", kind = "trail", rgb = { 140, 200, 255 }, price = 220 },
+	{ id = "rainbow", name = "Rainbow", kind = "trail", rgb = { 255, 90, 150 }, price = 500 },
+}
+
+return Paints
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R10"><Properties><string name="Name">Road</string><ProtectedString name="Source">-- Builds a road from pieces: { "straight", length } or { "turn", degrees, radius }.
 -- Positive degrees turns right, which makes the heading smaller. Forward is
 -- (-sin h, -cos h) for (x, z). No Roblox objects, so it can be tested by itself.
 local Road = {}
@@ -224,7 +254,7 @@ function Road.build(pieces, x, z, heading)
 end
 
 return Road
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R10"><Properties><string name="Name">Routes</string><ProtectedString name="Source">-- The fork pyramid: four rows of stretches, numbered 1, then 2-3, 4-6 and
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R11"><Properties><string name="Name">Routes</string><ProtectedString name="Source">-- The fork pyramid: four rows of stretches, numbered 1, then 2-3, 4-6 and
 -- 7-10. Left keeps your place in the row, right moves along one. No Roblox
 -- objects, so it can be tested by itself.
 local Routes = {}
@@ -265,7 +295,7 @@ function Routes.ending(r)
 end
 
 return Routes
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R11"><Properties><string name="Name">Standings</string><ProtectedString name="Source">-- Race places. No Roblox objects, so it can be tested by itself.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R12"><Properties><string name="Name">Standings</string><ProtectedString name="Source">-- Race places. No Roblox objects, so it can be tested by itself.
 local Standings = {}
 
 -- A new list in race order: finished first, fastest first; then the most
@@ -290,7 +320,7 @@ function Standings.place(n)
 end
 
 return Standings
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R12"><Properties><string name="Name">Stretches</string><ProtectedString name="Source">-- The ten stretches of the fork pyramid, in order: 1, then 2-3, 4-6, 7-10.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R13"><Properties><string name="Name">Stretches</string><ProtectedString name="Source">-- The ten stretches of the fork pyramid, in order: 1, then 2-3, 4-6, 7-10.
 -- Each is a list of pieces for Road.build. Later rows twist more, and the
 -- right side of each row twists more than the left. No Roblox objects, so it
 -- can be tested by itself.
@@ -325,7 +355,7 @@ Stretches.List = {
 }
 
 return Stretches
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R13"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R14"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
 -- No Roblox objects, so it can be tested by itself.
 local Track = {}
 
@@ -397,7 +427,7 @@ function Track.keepIn(points, car)
 end
 
 return Track
-</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R14"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R15"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast. Each player's car is driven on their own device for now (stage 1).
+</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R15"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R16"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast. Each player's car is driven on their own device for now (stage 1).
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -493,7 +523,7 @@ while placed &lt; 45 do
 end
 
 world.Parent = workspace
-</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R16"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R17"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R18"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera and the things on screen.
+</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R17"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R18"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R19"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera and the things on screen.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
