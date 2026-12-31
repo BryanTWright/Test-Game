@@ -1,0 +1,463 @@
+<roblox version="4"><Item class="Workspace" referent="R1"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool></Properties></Item><Item class="Players" referent="R2"><Properties><string name="Name">Players</string><bool name="CharacterAutoLoads">false</bool></Properties></Item><Item class="ReplicatedStorage" referent="R3"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="R4"><Properties><string name="Name">Shared</string></Properties><Item class="ModuleScript" referent="R5"><Properties><string name="Name">Drive</string><ProtectedString name="Source">-- How the car moves. No Roblox objects, so it can be tested by itself.
+-- heading is a turn about the up axis in radians, matching CFrame.Angles(0, heading, 0).
+local Drive = {}
+
+-- Every number that changes how driving feels is here.
+Drive.Feel = {
+	TopSpeed = 90,      -- studs a second
+	BoostSpeed = 125,
+	Accel = 55,
+	Brake = 120,
+	Reverse = 25,
+	Coast = 18,         -- slowing when you let go
+	Turn = 2.1,         -- radians a second
+	DriftTurn = 2.9,
+	Grip = 12,          -- how fast the car stops sliding; lower is more slippery
+	DriftGrip = 4,
+	ChargeSeconds = 1.6, -- drifting this long fills the boost
+	MinCharge = 0.3,     -- less than this gives nothing
+	BoostSeconds = 1.6,  -- length of a full boost
+	SandSpeed = 45,      -- top speed off the road
+}
+
+function Drive.new(x, z, heading)
+	return { x = x, z = z, heading = heading, vx = 0, vz = 0, charge = 0, boost = 0, drifting = false }
+end
+
+-- Forward and right for a heading.
+function Drive.axes(heading)
+	local s, c = math.sin(heading), math.cos(heading)
+	return -s, -c, c, -s
+end
+
+local function toward(value, target, step)
+	if value &lt; target then return math.min(value + step, target) end
+	return math.max(value - step, target)
+end
+
+-- input: throttle -1..1 (negative brakes, then reverses), steer -1..1 (positive is right),
+-- drift true or false.
+function Drive.step(car, input, dt, onSand)
+	local f = Drive.Feel
+	-- Speed and the way the car is travelling, which may not be where it points.
+	local fx, fz = Drive.axes(car.heading)
+	local forward, move = Drive.speed(car), car.heading
+	if forward &gt; 0.01 then
+		if car.vx * fx + car.vz * fz &lt; 0 then forward = -forward end
+		move = math.atan2(-car.vx / forward, -car.vz / forward)
+	end
+
+	local drifting = input.drift and math.abs(input.steer) &gt; 0.2 and forward &gt; 35
+	if drifting then
+		car.charge = math.min(1, car.charge + dt / f.ChargeSeconds)
+	elseif car.charge &gt; 0 then
+		if car.charge &gt;= f.MinCharge then car.boost = car.charge * f.BoostSeconds end
+		car.charge = 0
+	end
+	car.drifting = drifting
+
+	local boosting = car.boost &gt; 0
+	car.boost = math.max(0, car.boost - dt)
+	local top = if boosting then f.BoostSpeed elseif onSand then f.SandSpeed else f.TopSpeed
+
+	if boosting then
+		forward = toward(forward, top, f.Accel * 2.5 * dt)
+	elseif input.throttle &gt; 0 then
+		-- Above the top speed (after a boost, or on sand) it eases back down.
+		local rate = if forward &gt; top then f.Coast * 3 else f.Accel * input.throttle
+		forward = toward(forward, top, rate * dt)
+	elseif input.throttle &lt; 0 then
+		if forward &gt; 0 then
+			forward = math.max(0, forward - f.Brake * -input.throttle * dt)
+		else
+			forward = toward(forward, -f.Reverse, f.Accel * 0.6 * dt)
+		end
+	else
+		forward = toward(forward, 0, f.Coast * dt)
+	end
+
+	-- No turning on the spot; reversing steers the other way, like a real car.
+	local bite = math.clamp(forward / 25, -1, 1)
+	car.heading -= input.steer * (if drifting then f.DriftTurn else f.Turn) * bite * dt
+
+	-- The travel direction chases the nose: quickly with grip, lazily in a drift.
+	local slip = (car.heading - move + math.pi) % (2 * math.pi) - math.pi
+	move += slip * (1 - math.exp(-(if drifting then f.DriftGrip else f.Grip) * dt))
+	local mx, mz = Drive.axes(move)
+	car.vx, car.vz = mx * forward, mz * forward
+	car.x += car.vx * dt
+	car.z += car.vz * dt
+end
+
+function Drive.speed(car)
+	return math.sqrt(car.vx * car.vx + car.vz * car.vz)
+end
+
+return Drive
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R6"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
+-- No Roblox objects, so it can be tested by itself.
+local Track = {}
+
+Track.RoadHalf = 17 -- road, then sand, then the edge you bounce off
+Track.WallHalf = 27
+
+local CORNERS = {
+	{ 0, 0 }, { 0, -220 }, { 60, -330 }, { 200, -340 }, { 280, -250 }, { 210, -160 },
+	{ 260, -60 }, { 390, -40 }, { 420, 90 }, { 320, 180 }, { 150, 130 }, { 40, 150 },
+}
+
+local function spline(p0, p1, p2, p3, t)
+	local t2, t3 = t * t, t * t * t
+	return 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (3 * p1 - p0 - 3 * p2 + p3) * t3)
+end
+
+-- Points along the middle of the road, a few studs apart, going round once.
+function Track.points()
+	local out, n = {}, #CORNERS
+	for i = 1, n do
+		local a, b, c, d = CORNERS[(i - 2) % n + 1], CORNERS[i], CORNERS[i % n + 1], CORNERS[(i + 1) % n + 1]
+		local length = math.sqrt((c[1] - b[1]) ^ 2 + (c[2] - b[2]) ^ 2)
+		local steps = math.ceil(length / 7)
+		for s = 0, steps - 1 do
+			local t = s / steps
+			table.insert(out, { x = spline(a[1], b[1], c[1], d[1], t), z = spline(a[2], b[2], c[2], d[2], t) })
+		end
+	end
+	return out
+end
+
+-- The closest spot on the road's middle: its distance, the direction out from it, and
+-- which piece of road it is on.
+function Track.nearest(points, x, z)
+	local best, index, bx, bz = math.huge, 1, 0, 0
+	for i, a in points do
+		local b = points[i % #points + 1]
+		local dx, dz = b.x - a.x, b.z - a.z
+		local t = math.clamp(((x - a.x) * dx + (z - a.z) * dz) / math.max(dx * dx + dz * dz, 1e-6), 0, 1)
+		local px, pz = a.x + dx * t, a.z + dz * t
+		local d = (x - px) ^ 2 + (z - pz) ^ 2
+		if d &lt; best then best, index, bx, bz = d, i, px, pz end
+	end
+	local distance = math.sqrt(best)
+	local ox, oz = 0, 0
+	if distance &gt; 0 then ox, oz = (x - bx) / distance, (z - bz) / distance end
+	return distance, ox, oz, index, bx, bz
+end
+
+-- Keeps the car inside the edges. Hitting one bounces it and costs speed.
+-- Returns whether it is on the sand, and whether it hit.
+function Track.keepIn(points, car)
+	local distance, ox, oz, _, bx, bz = Track.nearest(points, car.x, car.z)
+	local hit = false
+	if distance &gt; Track.WallHalf then
+		car.x, car.z = bx + ox * Track.WallHalf, bz + oz * Track.WallHalf
+		local out = car.vx * ox + car.vz * oz
+		if out &gt; 0 then
+			car.vx -= ox * out * 1.4
+			car.vz -= oz * out * 1.4
+			local keep = math.max(0.5, 1 - out / 120) -- a glancing touch costs little
+			car.vx *= keep
+			car.vz *= keep
+			car.charge, car.boost = 0, 0
+			hit = true
+		end
+	end
+	return distance &gt; Track.RoadHalf, hit
+end
+
+return Track
+</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R7"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R8"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast. Each player's car is driven on their own device for now (stage 1).
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Track = require(ReplicatedStorage.Shared.Track)
+
+Players.CharacterAutoLoads = false
+Lighting.ClockTime = 16.2
+Lighting.Brightness = 2.5
+Lighting.OutdoorAmbient = Color3.fromRGB(140, 140, 160)
+
+local rgb = Color3.fromRGB
+local world = Instance.new("Folder")
+world.Name = "Coast"
+
+local function part(size, cframe, colour, material, shape)
+	local p = Instance.new("Part")
+	p.Anchored, p.CanCollide = true, false
+	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	if shape then p.Shape = shape end
+	p.Size, p.CFrame, p.Color = size, cframe, colour
+	p.Material = material or Enum.Material.SmoothPlastic
+	p.Parent = world
+	return p
+end
+
+part(Vector3.new(1400, 2, 1400), CFrame.new(190, -1, -90), rgb(226, 204, 150), Enum.Material.Sand)
+part(Vector3.new(500, 0.5, 1400), CFrame.new(-360, 0, -90), rgb(60, 160, 190), Enum.Material.Glass) -- the sea
+
+local points = Track.points()
+local TOWEL = { rgb(215, 75, 65), rgb(245, 235, 215), rgb(45, 120, 160), rgb(245, 235, 215) }
+for i, a in points do
+	local b = points[i % #points + 1]
+	local from, to = Vector3.new(a.x, 0, a.z), Vector3.new(b.x, 0, b.z)
+	local length = (to - from).Magnitude
+	local face = CFrame.lookAt((from + to) / 2, to)
+	local lift = 0.1 + (i % 3) * 0.004
+	-- The first corner stretch is a giant striped beach towel.
+	local towel = i &lt; 30
+	part(Vector3.new(Track.RoadHalf * 2, 0.2, length + 3), face + Vector3.new(0, lift, 0),
+		if towel then TOWEL[i // 3 % 4 + 1] else rgb(92, 92, 104),
+		if towel then Enum.Material.Fabric else Enum.Material.Asphalt)
+	if i % 4 &lt; 2 and not towel then
+		part(Vector3.new(0.8, 0.05, length), face + Vector3.new(0, 0.25, 0), rgb(250, 240, 200))
+	end
+	-- Pebbles mark the edge you bounce off. They flash past, which shows your speed.
+	if i % 2 == 0 then
+		for side = -1, 1, 2 do
+			local at = face * CFrame.new(side * (Track.WallHalf + 4.5), 1.2, 0)
+			if Track.nearest(points, at.X, at.Z) &gt; Track.WallHalf then
+				part(Vector3.new(2.6, 2.6, 2.6), at, if i % 4 == 0 then rgb(245, 245, 240) else rgb(225, 80, 70),
+					nil, Enum.PartType.Ball)
+			end
+		end
+	end
+end
+
+local start = CFrame.lookAt(Vector3.new(points[1].x, 0, points[1].z), Vector3.new(points[2].x, 0, points[2].z))
+for i = -8, 7 do
+	for row = 0, 1 do
+		part(Vector3.new(2.1, 0.05, 2), start * CFrame.new(i * 2.1 + 1, 0.3, row * 2 - 1),
+			if (i + row) % 2 == 0 then rgb(20, 20, 24) else rgb(250, 250, 250))
+	end
+end
+
+-- Giant things left on the beach, only where they are clear of the road.
+local rng = Random.new(7)
+local upright = CFrame.Angles(0, 0, math.rad(90))
+local placed = 0
+while placed &lt; 45 do
+	local at = Vector3.new(rng:NextNumber(-90, 520), 0, rng:NextNumber(-440, 280))
+	if Track.nearest(points, at.X, at.Z) &lt; Track.WallHalf + 22 then continue end
+	placed += 1
+	local kind, colour = placed % 4, TOWEL[1 + 2 * (placed % 2)]
+	if kind == 0 then -- beach ball
+		local d = rng:NextNumber(16, 30)
+		part(Vector3.new(d, d, d), CFrame.new(at + Vector3.new(0, d / 2, 0)), colour, nil, Enum.PartType.Ball)
+	elseif kind == 1 then -- bucket
+		part(Vector3.new(24, 20, 20), CFrame.new(at + Vector3.new(0, 12, 0)) * upright, colour, nil, Enum.PartType.Cylinder)
+		part(Vector3.new(2, 23, 23), CFrame.new(at + Vector3.new(0, 24, 0)) * upright, rgb(245, 200, 70), nil, Enum.PartType.Cylinder)
+	elseif kind == 2 then -- sandcastle
+		part(Vector3.new(26, 14, 26), CFrame.new(at + Vector3.new(0, 7, 0)), rgb(205, 180, 125), Enum.Material.Sand)
+		for x = -1, 1, 2 do
+			for z = -1, 1, 2 do
+				part(Vector3.new(24, 8, 8), CFrame.new(at + Vector3.new(x * 11, 12, z * 11)) * upright,
+					rgb(214, 190, 135), Enum.Material.Sand, Enum.PartType.Cylinder)
+			end
+		end
+	else -- ice lolly, stuck in the sand
+		local lean = CFrame.new(at) * CFrame.Angles(0, rng:NextNumber(0, 6.3), rng:NextNumber(-0.3, 0.3))
+		part(Vector3.new(3, 14, 1.5), lean * CFrame.new(0, 7, 0), rgb(200, 165, 115), Enum.Material.Wood)
+		part(Vector3.new(12, 22, 5), lean * CFrame.new(0, 24, 0), rgb(240, 130, 160))
+	end
+end
+
+world.Parent = workspace
+</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R9"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R10"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R11"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera and the things on screen.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local Drive = require(ReplicatedStorage.Shared.Drive)
+local Track = require(ReplicatedStorage.Shared.Track)
+
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+local points = Track.points()
+local rgb = Color3.fromRGB
+local START = math.atan2(-(points[2].x - points[1].x), -(points[2].z - points[1].z))
+
+-- The toy car. Forward is -Z.
+local model = Instance.new("Model")
+model.Name = "MyCar"
+local function piece(size, offset, colour, material, shape)
+	local p = Instance.new("Part")
+	p.Anchored, p.CanCollide, p.CanQuery = true, false, false
+	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	if shape then p.Shape = shape end
+	p.Size, p.CFrame, p.Color = size, offset, colour
+	p.Material = material or Enum.Material.SmoothPlastic
+	p.Parent = model
+	return p
+end
+local body = piece(Vector3.new(4.2, 1.2, 7), CFrame.new(0, 1.5, 0), rgb(240, 110, 50))
+model.PrimaryPart = body
+body.PivotOffset = CFrame.new(0, -1.5, 0) -- the pivot is on the ground
+piece(Vector3.new(3.4, 1.3, 3), CFrame.new(0, 2.7, 0.6), rgb(245, 240, 225))
+piece(Vector3.new(3.1, 0.9, 0.2), CFrame.new(0, 2.75, -0.95), rgb(70, 120, 150), Enum.Material.Glass)
+piece(Vector3.new(4.6, 0.3, 1), CFrame.new(0, 2.6, 3.4), rgb(245, 240, 225))
+for side = -1, 1, 2 do
+	piece(Vector3.new(0.8, 0.4, 0.2), CFrame.new(side * 1.3, 1.6, -3.55), rgb(255, 245, 190), Enum.Material.Neon)
+end
+local wheels = {}
+for _, at in { { -2.4, -2.3 }, { 2.4, -2.3 }, { -2.4, 2.4 }, { 2.4, 2.4 } } do
+	local wheel = piece(Vector3.new(1.1, 2.2, 2.2), CFrame.new(at[1], 1.1, at[2]), rgb(35, 35, 40), nil, Enum.PartType.Cylinder)
+	table.insert(wheels, { part = wheel, offset = body.CFrame:ToObjectSpace(wheel.CFrame), front = at[2] &lt; 0 })
+end
+local flame = piece(Vector3.new(1.4, 0.9, 2), CFrame.new(0, 1.4, 4.6), rgb(255, 170, 40), Enum.Material.Neon)
+model.Parent = workspace
+
+-- On screen.
+local gui = Instance.new("ScreenGui")
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+local function label(position, size, textSize)
+	local t = Instance.new("TextLabel")
+	t.AnchorPoint = Vector2.new(0.5, 0.5)
+	t.Position, t.Size = position, size
+	t.BackgroundTransparency = 1
+	t.TextColor3, t.TextStrokeTransparency = rgb(255, 255, 255), 0.4
+	t.Font, t.TextSize, t.Text = Enum.Font.GothamBold, textSize, ""
+	t.Parent = gui
+	return t
+end
+local times = label(UDim2.fromScale(0.5, 0.07), UDim2.fromScale(0.9, 0.06), 24)
+local speedText = label(UDim2.fromScale(0.5, 0.86), UDim2.fromScale(0.3, 0.06), 34)
+local hint = label(UDim2.fromScale(0.5, 0.96), UDim2.fromScale(0.96, 0.05), 16)
+local back = Instance.new("Frame")
+back.AnchorPoint = Vector2.new(0.5, 0.5)
+back.Position, back.Size = UDim2.fromScale(0.5, 0.91), UDim2.fromOffset(220, 10)
+back.BackgroundColor3, back.BorderSizePixel = rgb(30, 40, 60), 0
+back.Parent = gui
+local fill = Instance.new("Frame")
+fill.BorderSizePixel = 0
+fill.Parent = back
+
+local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+hint.Text = if touch then "Turn while holding DRIFT, then let go to boost"
+	else "Arrows or WASD to drive · hold Space in a turn to drift, let go to boost · R to restart"
+
+local held = {}
+local function button(name, text, x, y)
+	local b = Instance.new("TextButton")
+	b.AnchorPoint = Vector2.new(0.5, 0.5)
+	b.Position, b.Size = UDim2.fromScale(x, y), UDim2.fromOffset(84, 84)
+	b.BackgroundColor3, b.BackgroundTransparency = rgb(20, 30, 50), 0.4
+	b.TextColor3, b.Font, b.TextSize, b.Text = rgb(255, 255, 255), Enum.Font.GothamBold, 20, text
+	b.Parent = gui
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0.5, 0)
+	corner.Parent = b
+	b.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch then held[name] = input end
+	end)
+	-- A finger that slides off still lets go.
+	UserInputService.InputEnded:Connect(function(input)
+		if held[name] == input then held[name] = nil end
+	end)
+end
+if touch then
+	button("left", "&lt;", 0.1, 0.72)
+	button("right", "&gt;", 0.25, 0.72)
+	button("drift", "DRIFT", 0.9, 0.6)
+	button("brake", "BRAKE", 0.77, 0.74)
+end
+
+local function key(...)
+	for _, code in { ... } do
+		if UserInputService:IsKeyDown(Enum.KeyCode[code]) then return true end
+	end
+	return false
+end
+
+local function controls()
+	local steer = (if key("D", "Right") or held.right then 1 else 0) - (if key("A", "Left") or held.left then 1 else 0)
+	local throttle = (if key("W", "Up") or (touch and not held.brake) then 1 else 0)
+		- (if key("S", "Down") or held.brake then 1 else 0)
+	local drift = key("Space", "LeftShift") or held.drift ~= nil
+	for _, state in UserInputService:GetGamepadState(Enum.UserInputType.Gamepad1) do
+		if state.KeyCode == Enum.KeyCode.Thumbstick1 and math.abs(state.Position.X) &gt; 0.15 then
+			steer = state.Position.X
+		elseif state.KeyCode == Enum.KeyCode.ButtonR2 and state.Position.Z &gt; 0.1 then
+			throttle = state.Position.Z
+		elseif state.KeyCode == Enum.KeyCode.ButtonL2 and state.Position.Z &gt; 0.1 then
+			throttle = -state.Position.Z
+		elseif state.KeyCode == Enum.KeyCode.ButtonA and state.UserInputState == Enum.UserInputState.Begin then
+			drift = true
+		end
+	end
+	return { throttle = throttle, steer = steer, drift = drift }
+end
+
+-- The car and the lap clock.
+local car, lapStart, best, halfway, last
+local look = START
+local function restart()
+	car = Drive.new(points[1].x, points[1].z, START)
+	lapStart, halfway, last, look = nil, false, 1, START
+end
+restart()
+UserInputService.InputBegan:Connect(function(input, typing)
+	if not typing and (input.KeyCode == Enum.KeyCode.R or input.KeyCode == Enum.KeyCode.ButtonY) then restart() end
+end)
+
+local function clock(seconds)
+	return string.format("%d:%05.2f", seconds // 60, seconds % 60)
+end
+
+local function lap()
+	local _, _, _, index = Track.nearest(points, car.x, car.z)
+	local n = #points
+	if index &gt; n * 0.4 and index &lt; n * 0.6 then halfway = true end
+	if last &gt; n * 0.9 and index &lt; n * 0.1 and halfway then
+		local took = os.clock() - lapStart
+		if not best or took &lt; best then best = took end
+		lapStart, halfway = os.clock(), false
+	end
+	last = index
+	if not lapStart and Drive.speed(car) &gt; 1 then lapStart = os.clock() end
+	times.Text = `Lap {clock(if lapStart then os.clock() - lapStart else 0)}`
+		.. (if best then `     Best {clock(best)}` else "")
+end
+
+local wheelTurn, roll = 0, 0
+RunService:BindToRenderStep("Drive", Enum.RenderPriority.Camera.Value + 1, function(dt)
+	dt = math.min(dt, 1 / 20)
+	local input = controls()
+	local onSand = false
+	-- Small steps, so a slow device drives the same as a fast one.
+	local steps = math.ceil(dt / (1 / 120))
+	for _ = 1, steps do
+		Drive.step(car, input, dt / steps, onSand)
+		onSand = Track.keepIn(points, car)
+	end
+
+	-- In a drift the body swings further into the turn, which reads as a slide.
+	roll += ((if car.drifting then -input.steer * 0.3 else 0) - roll) * math.min(1, dt * 8)
+	model:PivotTo(CFrame.new(car.x, 0.2, car.z) * CFrame.Angles(0, car.heading + roll, 0))
+	wheelTurn += (-input.steer * 0.45 - wheelTurn) * math.min(1, dt * 10)
+	for _, wheel in wheels do
+		wheel.part.CFrame = body.CFrame * CFrame.new(wheel.offset.Position)
+			* CFrame.Angles(0, if wheel.front then wheelTurn else 0, 0)
+	end
+	flame.Transparency = if car.boost &gt; 0 then 0 else 1
+	flame.CFrame = body.CFrame * CFrame.new(0, -0.1, 4.6)
+
+	-- The camera swings round a little behind the car, and widens as you speed up.
+	local turn = (car.heading - look + math.pi) % (2 * math.pi) - math.pi
+	look += turn * (1 - math.exp(-6 * dt))
+	local fx, fz = Drive.axes(look)
+	local forward = Vector3.new(fx, 0, fz)
+	local at = Vector3.new(car.x, 0, car.z)
+	local speed = Drive.speed(car)
+	camera.CameraType = Enum.CameraType.Scriptable
+	camera.CFrame = CFrame.lookAt(at - forward * 17 + Vector3.new(0, 7.5, 0), at + forward * 9 + Vector3.new(0, 2.5, 0))
+	local wide = 68 + 18 * math.clamp(speed / Drive.Feel.BoostSpeed, 0, 1) + (if car.boost &gt; 0 then 8 else 0)
+	camera.FieldOfView += (wide - camera.FieldOfView) * math.min(1, dt * 5)
+
+	speedText.Text = `{math.floor(speed + 0.5)}`
+	fill.Size = UDim2.fromScale(if car.boost &gt; 0 then car.boost / Drive.Feel.BoostSeconds else car.charge, 1)
+	fill.BackgroundColor3 = if car.boost &gt; 0 then rgb(255, 170, 40)
+		elseif car.charge &gt;= Drive.Feel.MinCharge then rgb(90, 230, 255) else rgb(150, 160, 180)
+	lap()
+end)
+</ProtectedString></Properties></Item></Item></Item></roblox>

@@ -1,6 +1,6 @@
 # Pocket Coast (working name): the car game
 
-**Nothing is built yet. This is the plan.**
+**Stage 1 is built and the owner says it feels fun.**
 
 ## The idea
 You drive a palm-sized car along a sunny coast built for giants: a beach towel is a
@@ -23,11 +23,11 @@ Same as `echo-scan/NEXT_TASKS.md`. Start only after stage 1 is done.
 Words in brackets say who does the task.
 
 ## Stage 1: does driving feel good? (Claude)
-- [ ] **P1** Project folder, build and check scripts, like Echo Scan.
-- [ ] **P2** The car: steering, speed, grip, bounce. Keyboard, phone and controller.
-- [ ] **P3** Drifting and boost.
-- [ ] **P4** Chase camera and sense of speed.
-- [ ] **P5** A test track. **Play it. Do not go on until driving is fun.**
+- [x] **P1** Project folder, build and check scripts, like Echo Scan.
+- [x] **P2** The car: steering, speed, grip, bounce. Keyboard, phone and controller.
+- [x] **P3** Drifting and boost.
+- [x] **P4** Chase camera and sense of speed.
+- [x] **P5** A test track. **Play it. Do not go on until driving is fun.**
 
 ## Stage 2: a race (Claude)
 - [ ] **P6** Road made from pieces (straight, bend, hill, fork), from a plain list.
