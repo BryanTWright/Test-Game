@@ -32,29 +32,29 @@ right is `(cos h, -sin h)`. Turning right makes the heading smaller.
   `{ left, total = 0, passed = 0, count, over = false, finished = false }`.
   `tick(c, dt)` counts down until over or finished. `reach(c, number, bonus)`
   returns true only for the next checkpoint, in time, and adds the bonus seconds.
-- [ ] **S3 `Routes.luau`.** The fork pyramid: `new()`, `stretch(r)`,
+- [x] **S3 `Routes.luau`.** The fork pyramid: `new()`, `stretch(r)`,
   `choose(r, "left" or "right")`, `done(r)`, `ending(r)` (1 to 5), and
   `Routes.Endings`, five `{ name, about }` with our own seaside names.
-- [ ] **S4 `Grid.luau`.** `slot(i, x, z, heading)` returns x, z for car i of 8 on
+- [x] **S4 `Grid.luau`.** `slot(i, x, z, heading)` returns x, z for car i of 8 on
   the start grid.
-- [ ] **S5 `Standings.luau`.** `order(racers)` returns a new sorted list: finished
+- [x] **S5 `Standings.luau`.** `order(racers)` returns a new sorted list: finished
   first by time, then most checkpoints, then nearest to the next. `place(n)` gives
   "1st", "2nd" and so on for 1 to 8.
-- [ ] **S6 `Stretches.luau`.** `Stretches.List`, ten `{ name, pieces }` using the
+- [x] **S6 `Stretches.luau`.** `Stretches.List`, ten `{ name, pieces }` using the
   pieces from S1. Higher rows should twist more, and the right side of each row
   more than the left. Beach, boardwalk, rock pool and garden names, all our own.
 
 ## Then these (they get ahead on stage 4)
-- [ ] **S7 `Ghost.luau`.** `new()` returns `{ samples = {} }`. `record(g, t, x, z, heading)`
+- [x] **S7 `Ghost.luau`.** `new()` returns `{ samples = {} }`. `record(g, t, x, z, heading)`
   keeps `{ t, x, z, heading }` no more than every 0.1 s. `at(g, t)` returns
   x, z, heading between samples, or nil when there are none.
-- [ ] **S8 `Paints.luau`.** `Paints.Colours` (12) and `Paints.Trails` (6), each item
+- [x] **S8 `Paints.luau`.** `Paints.Colours` (12) and `Paints.Trails` (6), each item
   `{ id, name, kind = "paint" or "trail", rgb = { r, g, b }, price }`. One of each is free.
-- [ ] **S9 `Garage.luau`.** `new(coins)` returns `{ coins, owned = {}, wearing = {} }`.
+- [x] **S9 `Garage.luau`.** `new(coins)` returns `{ coins, owned = {}, wearing = {} }`.
   `earn(g, place, finished)` adds and returns 100, 80, 65, 50, 40, 30, 25, 20 by place,
   or 10 if not finished. `buy(g, item)` and `equip(g, item)` return true or false.
   These are coins won by racing, never Robux.
-- [ ] **S10 `Format.luau`.** `clock(seconds)` gives "1:05.20", `countdown(seconds)` whole
+- [x] **S10 `Format.luau`.** `clock(seconds)` gives "1:05.20", `countdown(seconds)` whole
   seconds rounded up (never below 0), `gap(seconds)` "+1.25" or "-0.40".
 
 ## Working through several
