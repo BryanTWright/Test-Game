@@ -101,6 +101,19 @@ local function barrels(folder, makePart, centre, rng)
 	end
 end
 
+-- A flat gear on the floor: a disc with eight teeth around it.
+local function gears(folder, makePart, centre, rng)
+	local at = centre + Vector3.new(rng:NextNumber(-3.2, 3.2), 0, rng:NextNumber(-3.2, 3.2))
+	local turn = CFrame.new(at) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0)
+	add(makePart, folder, Vector3.new(2.4, 0.1, 2.4), turn * CFrame.new(0, 0.05, 0), IRON, "floor")
+	for i = 0, 7 do
+		local angle = math.rad(i * 45)
+		add(makePart, folder, Vector3.new(0.45, 0.1, 0.4),
+			turn * CFrame.new(math.cos(angle) * 1.35, 0.05, math.sin(angle) * 1.35)
+				* CFrame.Angles(0, -angle, 0), IRON, "floor")
+	end
+end
+
 -- A short trail, left and right.
 local function footprints(folder, makePart, centre, rng)
 	local at = centre + Vector3.new(rng:NextNumber(-3, 3), 0.05, rng:NextNumber(-3, 3))
@@ -125,6 +138,7 @@ function Scenery.decorate(folder, makePart, centre, height, zone, _index, rng)
 	if zone == 1 and rng:NextNumber() < 1 / 6 then benches(folder, makePart, centre, rng) end
 	if zone == 2 and rng:NextNumber() < 1 / 5 then mushrooms(folder, makePart, centre, rng) end
 	if zone == 3 and rng:NextNumber() < 1 / 5 then barrels(folder, makePart, centre, rng) end
+	if zone == 4 and rng:NextNumber() < 1 / 6 then gears(folder, makePart, centre, rng) end
 	if rng:NextNumber() < 0.125 then
 		local trace = if rng:NextNumber() < 0.5 then clawMarks else footprints
 		trace(folder, makePart, centre, rng)
