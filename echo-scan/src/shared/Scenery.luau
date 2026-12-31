@@ -57,6 +57,19 @@ local function clawMarks(folder, makePart, centre, rng)
 	end
 end
 
+-- A broken stone bench in a corner. One leg is short and the seat tilts.
+local function benches(folder, makePart, centre, rng)
+	local sx = if rng:NextNumber() < 0.5 then -1 else 1
+	local sz = if rng:NextNumber() < 0.5 then -1 else 1
+	local base = CFrame.new(centre + Vector3.new(sx * 4, 0, sz * 4)) * CFrame.Angles(0, math.atan2(sx, sz), 0)
+	add(makePart, folder, Vector3.new(2.8, 0.35, 1.1),
+		base * CFrame.new(0, 0.75, 0) * CFrame.Angles(0, 0, math.rad(4)), STONE, "wall1")
+	add(makePart, folder, Vector3.new(2.8, 1.1, 0.25),
+		base * CFrame.new(0, 1.25, 0.5), STONE, "wall1")
+	add(makePart, folder, Vector3.new(0.35, 0.75, 1), base * CFrame.new(-1.15, 0.375, 0), STONE, "wall1")
+	add(makePart, folder, Vector3.new(0.35, 0.45, 1), base * CFrame.new(1.15, 0.225, 0), STONE, "wall1")
+end
+
 -- A short trail, left and right.
 local function footprints(folder, makePart, centre, rng)
 	local at = centre + Vector3.new(rng:NextNumber(-3, 3), 0.05, rng:NextNumber(-3, 3))
@@ -78,6 +91,7 @@ function Scenery.decorate(folder, makePart, centre, height, zone, _index, rng)
 		hanging(folder, makePart, centre, height, IRON, "wall" .. zone, rng)
 	end
 	if rng:NextNumber() < 0.3 then rubble(folder, makePart, centre, rng) end
+	if zone == 1 and rng:NextNumber() < 1 / 6 then benches(folder, makePart, centre, rng) end
 	if rng:NextNumber() < 0.125 then
 		local trace = if rng:NextNumber() < 0.5 then clawMarks else footprints
 		trace(folder, makePart, centre, rng)
