@@ -123,7 +123,22 @@ function Drive.speed(car)
 end
 
 return Drive
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R7"><Properties><string name="Name">Road</string><ProtectedString name="Source">-- Builds a road from pieces: { "straight", length } or { "turn", degrees, radius }.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R7"><Properties><string name="Name">Grid</string><ProtectedString name="Source">-- The start grid: two cars a row, 12 studs apart side to side, rows 14 studs
+-- apart, behind the start line. No Roblox objects, so it can be tested by itself.
+local Grid = {}
+
+-- Forward is (-sin h, -cos h) for (x, z) and right is (cos h, -sin h).
+-- Slot i is car i of 8, counting from the front row.
+function Grid.slot(i, x, z, heading)
+	local fx, fz = -math.sin(heading), -math.cos(heading)
+	local rx, rz = math.cos(heading), -math.sin(heading)
+	local along = -10 - ((i - 1) // 2) * 14 -- behind the line
+	local side = if i % 2 == 1 then -6 else 6
+	return x + fx * along + rx * side, z + fz * along + rz * side
+end
+
+return Grid
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R8"><Properties><string name="Name">Road</string><ProtectedString name="Source">-- Builds a road from pieces: { "straight", length } or { "turn", degrees, radius }.
 -- Positive degrees turns right, which makes the heading smaller. Forward is
 -- (-sin h, -cos h) for (x, z). No Roblox objects, so it can be tested by itself.
 local Road = {}
@@ -174,7 +189,7 @@ function Road.build(pieces, x, z, heading)
 end
 
 return Road
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R8"><Properties><string name="Name">Routes</string><ProtectedString name="Source">-- The fork pyramid: four rows of stretches, numbered 1, then 2-3, 4-6 and
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R9"><Properties><string name="Name">Routes</string><ProtectedString name="Source">-- The fork pyramid: four rows of stretches, numbered 1, then 2-3, 4-6 and
 -- 7-10. Left keeps your place in the row, right moves along one. No Roblox
 -- objects, so it can be tested by itself.
 local Routes = {}
@@ -215,7 +230,7 @@ function Routes.ending(r)
 end
 
 return Routes
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R9"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R10"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
 -- No Roblox objects, so it can be tested by itself.
 local Track = {}
 
@@ -287,7 +302,7 @@ function Track.keepIn(points, car)
 end
 
 return Track
-</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R10"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R11"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast. Each player's car is driven on their own device for now (stage 1).
+</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R11"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R12"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast. Each player's car is driven on their own device for now (stage 1).
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -383,7 +398,7 @@ while placed &lt; 45 do
 end
 
 world.Parent = workspace
-</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R12"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R13"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R14"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera and the things on screen.
+</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R13"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R14"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R15"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera and the things on screen.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
