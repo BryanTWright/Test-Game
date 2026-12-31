@@ -19,6 +19,12 @@ luau tests/wallart_test.luau
 luau tests/props_test.luau
 luau tests/shroud_test.luau
 luau tests/messages_test.luau
+# A bag task's test runs once its module exists.
+for t in tests/bag/*_test.luau; do
+  name=$(basename "$t" _test.luau)
+  module="src/shared/$(echo "$name" | awk '{ print toupper(substr($0,1,1)) substr($0,2) }').luau"
+  if [ -f "$module" ]; then luau "$t"; else echo "not built yet: $module"; fi
+done
 for f in src/*/*.luau; do luau-compile --null "$f" >/dev/null || { echo "FAILED: $f"; exit 1; }; done
 if luau-analyze src/*/*.luau 2>&1 | grep -E "FunctionUnused|LocalShadow"; then
   echo "FAILED: see the warning above (is a function defined after it is used?)"; exit 1

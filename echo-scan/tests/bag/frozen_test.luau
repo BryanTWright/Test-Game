@@ -1,0 +1,12 @@
+local Frozen = require("../../src/shared/Frozen")
+
+local f = Frozen.new()
+assert(not Frozen.isFrozen(f, 1, 0))
+Frozen.freeze(f, 1, 0, 8)
+assert(Frozen.isFrozen(f, 1, 7.9) and not Frozen.isFrozen(f, 1, 8.1))
+Frozen.freeze(f, 1, 1, 2)
+assert(Frozen.isFrozen(f, 1, 7), "a short freeze never cuts a long one")
+local ids = Frozen.near({ { id = 1, x = 0, z = 9 }, { id = 2, x = 30, z = 0 }, { id = 3, x = -6, z = 8 } }, 0, 0, 10)
+table.sort(ids)
+assert(#ids == 2 and ids[1] == 1 and ids[2] == 3)
+print("frozen tests passed")
