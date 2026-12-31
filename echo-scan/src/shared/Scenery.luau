@@ -70,6 +70,21 @@ local function benches(folder, makePart, centre, rng)
 	add(makePart, folder, Vector3.new(0.35, 0.45, 1), base * CFrame.new(1.15, 0.225, 0), STONE, "wall1")
 end
 
+-- A cluster of mushrooms, stems and caps.
+local MUSHROOM = Color3.fromRGB(120, 140, 80)
+local function mushrooms(folder, makePart, centre, rng)
+	local at = centre + Vector3.new(rng:NextNumber(-3.5, 3.5), 0, rng:NextNumber(-3.5, 3.5))
+	for _ = 1, rng:NextInteger(3, 5) do
+		local spot = at + Vector3.new(rng:NextNumber(-1, 1), 0, rng:NextNumber(-1, 1))
+		local height = rng:NextNumber(0.5, 1)
+		add(makePart, folder, Vector3.new(0.22, height, 0.22),
+			CFrame.new(spot + Vector3.new(0, height / 2, 0)), ROOT, "hedge")
+		add(makePart, folder, Vector3.new(0.7, 0.15, 0.7),
+			CFrame.new(spot + Vector3.new(0, height + 0.075, 0))
+				* CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), MUSHROOM, "hedge")
+	end
+end
+
 -- A short trail, left and right.
 local function footprints(folder, makePart, centre, rng)
 	local at = centre + Vector3.new(rng:NextNumber(-3, 3), 0.05, rng:NextNumber(-3, 3))
@@ -92,6 +107,7 @@ function Scenery.decorate(folder, makePart, centre, height, zone, _index, rng)
 	end
 	if rng:NextNumber() < 0.3 then rubble(folder, makePart, centre, rng) end
 	if zone == 1 and rng:NextNumber() < 1 / 6 then benches(folder, makePart, centre, rng) end
+	if zone == 2 and rng:NextNumber() < 1 / 5 then mushrooms(folder, makePart, centre, rng) end
 	if rng:NextNumber() < 0.125 then
 		local trace = if rng:NextNumber() < 0.5 then clawMarks else footprints
 		trace(folder, makePart, centre, rng)
