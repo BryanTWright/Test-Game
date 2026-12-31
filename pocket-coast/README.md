@@ -18,5 +18,6 @@ Open `PocketCoast.rbxlx` in Roblox Studio and press Play. After changing code, r
 | Drift (let go to boost) | Space or Shift | A | DRIFT |
 | Back to last checkpoint | R | Y | |
 | Race | Enter | X | RACE |
+| Try another sky / weather (lobby) | N / M | | |
 
 Every number that changes how the car feels is in `Drive.Feel` in `src/shared/Drive.luau`.

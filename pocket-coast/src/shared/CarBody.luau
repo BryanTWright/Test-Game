@@ -52,7 +52,12 @@ function CarBody.new(colour, name)
 	piece(Vector3.new(3.45, 0.3, 2.1), CFrame.new(0, 3.42, 1), CREAM)
 	for side = -1, 1, 2 do
 		piece(Vector3.new(0.25, 0.9, 0.25), CFrame.new(side * 1.5, 2.55, 3), DARK) -- spoiler posts
-		piece(Vector3.new(0.8, 0.45, 0.2), CFrame.new(side * 1.3, 1.6, -3.55), rgb(255, 245, 190), Enum.Material.Neon)
+		local lamp = piece(Vector3.new(0.8, 0.45, 0.2), CFrame.new(side * 1.3, 1.6, -3.55), rgb(255, 245, 190), Enum.Material.Neon)
+		local beam = Instance.new("SpotLight")
+		beam.Name = "Headlight" -- switched on by the weather script after dark
+		beam.Face, beam.Angle, beam.Range, beam.Brightness = Enum.NormalId.Front, 75, 60, 3
+		beam.Color, beam.Enabled = rgb(255, 240, 200), false
+		beam.Parent = lamp
 		piece(Vector3.new(1, 0.3, 0.15), CFrame.new(side * 1.3, 1.65, 3.75), rgb(235, 45, 40), Enum.Material.Neon)
 		piece(Vector3.new(0.5, 0.35, 0.4), CFrame.new(side * 1.95, 2.45, -0.9), colour) -- mirrors
 	end

@@ -52,7 +52,12 @@ function CarBody.new(colour, name)
 	piece(Vector3.new(3.45, 0.3, 2.1), CFrame.new(0, 3.42, 1), CREAM)
 	for side = -1, 1, 2 do
 		piece(Vector3.new(0.25, 0.9, 0.25), CFrame.new(side * 1.5, 2.55, 3), DARK) -- spoiler posts
-		piece(Vector3.new(0.8, 0.45, 0.2), CFrame.new(side * 1.3, 1.6, -3.55), rgb(255, 245, 190), Enum.Material.Neon)
+		local lamp = piece(Vector3.new(0.8, 0.45, 0.2), CFrame.new(side * 1.3, 1.6, -3.55), rgb(255, 245, 190), Enum.Material.Neon)
+		local beam = Instance.new("SpotLight")
+		beam.Name = "Headlight" -- switched on by the weather script after dark
+		beam.Face, beam.Angle, beam.Range, beam.Brightness = Enum.NormalId.Front, 75, 60, 3
+		beam.Color, beam.Enabled = rgb(255, 240, 200), false
+		beam.Parent = lamp
 		piece(Vector3.new(1, 0.3, 0.15), CFrame.new(side * 1.3, 1.65, 3.75), rgb(235, 45, 40), Enum.Material.Neon)
 		piece(Vector3.new(0.5, 0.35, 0.4), CFrame.new(side * 1.95, 2.45, -0.9), colour) -- mirrors
 	end
@@ -171,7 +176,54 @@ function Checkpoints.reach(c, number, bonus)
 end
 
 return Checkpoints
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R8"><Properties><string name="Name">Course</string><ProtectedString name="Source">-- Where each of the ten stretches sits in the world, and how far along one you are.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R8"><Properties><string name="Name">Conditions</string><ProtectedString name="Source">-- Times of day and weather: the numbers that set the look, and how slippery the road gets.
+-- No Roblox objects, so it can be tested by itself.
+local Conditions = {}
+
+-- clock drives Roblox's sky (stars show at night). light is Lighting.Brightness.
+-- body is the sun or moon drawn in the sky: colour, and how high it sits in degrees.
+Conditions.Skies = {
+	{ id = "day", name = "Sunny day", clock = 13, light = 2.6, ambient = { 140, 140, 160 }, fog = { 190, 215, 240 },
+		tint = { 255, 250, 240 }, body = { rgb = { 255, 236, 150 }, up = 17, moon = false }, headlights = false },
+	{ id = "sunset", name = "Sunset", clock = 17.6, light = 2, ambient = { 150, 110, 120 }, fog = { 245, 165, 125 },
+		tint = { 255, 225, 205 }, body = { rgb = { 255, 140, 60 }, up = 7, moon = false }, headlights = false },
+	{ id = "night", name = "Moonlit night", clock = 0, light = 1.2, ambient = { 75, 90, 140 }, fog = { 28, 38, 72 },
+		tint = { 205, 215, 255 }, body = { rgb = { 235, 240, 255 }, up = 16, moon = true }, headlights = true },
+}
+
+-- fog is where the haze starts and ends, in studs. grip is the share of normal grip.
+-- fall is what comes down: nil, "rain" or "snow".
+Conditions.Weathers = {
+	{ id = "clear", name = "Clear", fog = { 900, 2000 }, cloud = 0.4, grip = 1, shows = true },
+	{ id = "cloudy", name = "Cloudy", fog = { 700, 1700 }, cloud = 0.75, grip = 1, shows = true },
+	{ id = "rain", name = "Rain", fog = { 350, 1100 }, cloud = 0.9, grip = 0.7, fall = "rain", shows = false },
+	{ id = "fog", name = "Sea fog", fog = { 60, 520 }, cloud = 0.6, grip = 0.95, shows = false },
+	{ id = "snow", name = "Snow", fog = { 300, 1000 }, cloud = 0.85, grip = 0.6, fall = "snow", shows = false },
+}
+
+local function find(list, id)
+	for _, entry in list do
+		if entry.id == id then return entry end
+	end
+	return list[1]
+end
+
+function Conditions.sky(id)
+	return find(Conditions.Skies, id)
+end
+
+function Conditions.weather(id)
+	return find(Conditions.Weathers, id)
+end
+
+-- A sky and weather for a race. Fair weather comes up twice as often. random(n) is 1 to n.
+function Conditions.pick(random)
+	local bag = { "clear", "clear", "clear", "cloudy", "cloudy", "rain", "fog", "snow" }
+	return Conditions.Skies[random(#Conditions.Skies)].id, bag[random(#bag)]
+end
+
+return Conditions
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R9"><Properties><string name="Name">Course</string><ProtectedString name="Source">-- Where each of the ten stretches sits in the world, and how far along one you are.
 -- No Roblox objects, so it can be tested by itself.
 local Road = require("./Road")
 local Stretches = require("./Stretches")
@@ -237,7 +289,7 @@ end
 Course.Total = Course.Rows * Course.PerStretch
 
 return Course
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R9"><Properties><string name="Name">Courses</string><ProtectedString name="Source">-- The four stage 3 courses, each a list of road and boat legs. A leg's
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R10"><Properties><string name="Name">Courses</string><ProtectedString name="Source">-- The four stage 3 courses, each a list of road and boat legs. A leg's
 -- seconds is the rough time for that leg. No Roblox objects, so it can be
 -- tested by itself.
 local Courses = {}
@@ -291,7 +343,7 @@ function Courses.get(id)
 end
 
 return Courses
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R10"><Properties><string name="Name">Drive</string><ProtectedString name="Source">-- How the car moves. No Roblox objects, so it can be tested by itself.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R11"><Properties><string name="Name">Drive</string><ProtectedString name="Source">-- How the car moves. No Roblox objects, so it can be tested by itself.
 -- heading is a turn about the up axis in radians, matching CFrame.Angles(0, heading, 0).
 local Drive = {}
 
@@ -387,7 +439,7 @@ function Drive.speed(car)
 end
 
 return Drive
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R11"><Properties><string name="Name">Format</string><ProtectedString name="Source">-- Times on screen: clocks, countdowns and gaps between racers.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R12"><Properties><string name="Name">Format</string><ProtectedString name="Source">-- Times on screen: clocks, countdowns and gaps between racers.
 -- No Roblox objects, so it can be tested by itself.
 local Format = {}
 
@@ -412,7 +464,7 @@ function Format.gap(seconds)
 end
 
 return Format
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R12"><Properties><string name="Name">Garage</string><ProtectedString name="Source">-- Coins won by racing, and what they buy: paints and trails. Never Robux.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R13"><Properties><string name="Name">Garage</string><ProtectedString name="Source">-- Coins won by racing, and what they buy: paints and trails. Never Robux.
 -- No Roblox objects, so it can be tested by itself.
 local Garage = {}
 
@@ -446,7 +498,7 @@ function Garage.equip(g, item)
 end
 
 return Garage
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R13"><Properties><string name="Name">Ghost</string><ProtectedString name="Source">-- A recording of a best run, played back as a ghost car. No Roblox objects,
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R14"><Properties><string name="Name">Ghost</string><ProtectedString name="Source">-- A recording of a best run, played back as a ghost car. No Roblox objects,
 -- so it can be tested by itself.
 local Ghost = {}
 
@@ -481,7 +533,7 @@ function Ghost.at(g, t)
 end
 
 return Ghost
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R14"><Properties><string name="Name">Grid</string><ProtectedString name="Source">-- The start grid: two cars a row, 12 studs apart side to side, rows 14 studs
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R15"><Properties><string name="Name">Grid</string><ProtectedString name="Source">-- The start grid: two cars a row, 12 studs apart side to side, rows 14 studs
 -- apart, behind the start line. No Roblox objects, so it can be tested by itself.
 local Grid = {}
 
@@ -496,7 +548,7 @@ function Grid.slot(i, x, z, heading)
 end
 
 return Grid
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R15"><Properties><string name="Name">Paints</string><ProtectedString name="Source">-- Looks for your car: 12 paints and 6 trails. One of each is free. Prices are
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R16"><Properties><string name="Name">Paints</string><ProtectedString name="Source">-- Looks for your car: 12 paints and 6 trails. One of each is free. Prices are
 -- coins won by racing, never Robux. No Roblox objects, so it can be tested
 -- by itself.
 local Paints = {}
@@ -526,7 +578,7 @@ Paints.Trails = {
 }
 
 return Paints
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R16"><Properties><string name="Name">Road</string><ProtectedString name="Source">-- Builds a road from pieces: { "straight", length } or { "turn", degrees, radius }.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R17"><Properties><string name="Name">Road</string><ProtectedString name="Source">-- Builds a road from pieces: { "straight", length } or { "turn", degrees, radius }.
 -- Positive degrees turns right, which makes the heading smaller. Forward is
 -- (-sin h, -cos h) for (x, z). No Roblox objects, so it can be tested by itself.
 local Road = {}
@@ -577,7 +629,7 @@ function Road.build(pieces, x, z, heading)
 end
 
 return Road
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R17"><Properties><string name="Name">Routes</string><ProtectedString name="Source">-- The fork pyramid: four rows of stretches, numbered 1, then 2-3, 4-6 and
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R18"><Properties><string name="Name">Routes</string><ProtectedString name="Source">-- The fork pyramid: four rows of stretches, numbered 1, then 2-3, 4-6 and
 -- 7-10. Left keeps your place in the row, right moves along one. No Roblox
 -- objects, so it can be tested by itself.
 local Routes = {}
@@ -618,7 +670,7 @@ function Routes.ending(r)
 end
 
 return Routes
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R18"><Properties><string name="Name">Safety</string><ProtectedString name="Source">-- A safety net for drivers: remember good spots, and rescue to the one
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R19"><Properties><string name="Name">Safety</string><ProtectedString name="Source">-- A safety net for drivers: remember good spots, and rescue to the one
 -- before the newest, so anything impossible sends you back to somewhere
 -- safe. No Roblox objects, so it can be tested by itself.
 local Safety = {}
@@ -643,7 +695,7 @@ function Safety.rescue(s)
 end
 
 return Safety
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R19"><Properties><string name="Name">Standings</string><ProtectedString name="Source">-- Race places. No Roblox objects, so it can be tested by itself.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R20"><Properties><string name="Name">Standings</string><ProtectedString name="Source">-- Race places. No Roblox objects, so it can be tested by itself.
 local Standings = {}
 
 -- A new list in race order: finished first, fastest first; then the most
@@ -668,7 +720,7 @@ function Standings.place(n)
 end
 
 return Standings
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R20"><Properties><string name="Name">Stretches</string><ProtectedString name="Source">-- The ten stretches of the fork pyramid, in order: 1, then 2-3, 4-6, 7-10.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R21"><Properties><string name="Name">Stretches</string><ProtectedString name="Source">-- The ten stretches of the fork pyramid, in order: 1, then 2-3, 4-6, 7-10.
 -- Each is a list of pieces for Road.build. Later rows twist more, and the
 -- right side of each row twists more than the left. No Roblox objects, so it
 -- can be tested by itself.
@@ -703,7 +755,7 @@ Stretches.List = {
 }
 
 return Stretches
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R21"><Properties><string name="Name">Surfaces</string><ProtectedString name="Source">-- How fast a car goes on each surface, from its top speed and off-road
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R22"><Properties><string name="Name">Surfaces</string><ProtectedString name="Source">-- How fast a car goes on each surface, from its top speed and off-road
 -- share. No Roblox objects, so it can be tested by itself.
 local Surfaces = {}
 
@@ -727,7 +779,7 @@ function Surfaces.speed(car, surface)
 end
 
 return Surfaces
-</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R22"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="R23"><Properties><string name="Name">Track</string><ProtectedString name="Source">-- The test loop: a smooth closed road through a few corner points.
 -- No Roblox objects, so it can be tested by itself.
 local Track = {}
 
@@ -799,7 +851,7 @@ function Track.keepIn(points, car, open)
 end
 
 return Track
-</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R23"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R24"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast and runs the races. Each car is driven on its owner's device;
+</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="R24"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="R25"><Properties><string name="Name">Main</string><ProtectedString name="Source">-- Builds the coast and runs the races. Each car is driven on its owner's device;
 -- the server keeps the clock, the checkpoints and the places.
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
@@ -807,6 +859,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage.Shared
 local Checkpoints = require(Shared.Checkpoints)
+local Conditions = require(Shared.Conditions)
 local Course = require(Shared.Course)
 local Drive = require(Shared.Drive)
 local Format = require(Shared.Format)
@@ -839,6 +892,8 @@ state.Name = "Race"
 state:SetAttribute("Phase", "lobby") -- lobby, countdown, grid, racing, results
 state:SetAttribute("Count", 0)
 state:SetAttribute("Board", "")
+state:SetAttribute("Sky", "day")
+state:SetAttribute("Weather", "clear")
 state.Parent = ReplicatedStorage
 
 local function remote(name, class)
@@ -1044,6 +1099,14 @@ local waiting = {} -- players who have asked to race, in order
 local racers = {} -- [player] = their run
 local phaseEnds = 0
 
+local changeAt = os.clock() + 40 -- in the lobby the sky moves on by itself
+local function newSky()
+	local sky, weather = Conditions.pick(function(n) return math.random(n) end)
+	state:SetAttribute("Sky", sky)
+	state:SetAttribute("Weather", weather)
+	changeAt = os.clock() + 40
+end
+
 local function setPhase(phase, seconds)
 	state:SetAttribute("Phase", phase)
 	phaseEnds = os.clock() + (seconds or 0)
@@ -1119,6 +1182,7 @@ local function start()
 		player:SetAttribute("Place", "")
 	end
 	table.clear(waiting)
+	newSky() -- each race has its own
 	setPhase("grid", GRID_SECONDS)
 end
 
@@ -1139,6 +1203,7 @@ RunService.Heartbeat:Connect(function(dt)
 	local phase = state:GetAttribute("Phase")
 	local left = math.max(0, phaseEnds - os.clock())
 	state:SetAttribute("Count", math.ceil(left))
+	if phase == "lobby" and os.clock() &gt; changeAt then newSky() end
 	if phase == "countdown" then
 		if #waiting == 0 then
 			setPhase("lobby")
@@ -1173,7 +1238,7 @@ RunService.Heartbeat:Connect(function(dt)
 		setPhase("lobby")
 	end
 end)
-</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R25"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R26"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R27"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera, the race on screen and everyone else's cars.
+</ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="R26"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="R27"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="R28"><Properties><string name="Name">Client</string><ProtectedString name="Source">-- Your car: controls, camera, the race on screen and everyone else's cars.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -1507,6 +1572,170 @@ RunService:BindToRenderStep("Drive", Enum.RenderPriority.Camera.Value + 1, funct
 	if os.clock() &gt; sent then
 		sent = os.clock() + 1 / 15
 		poseRemote:FireServer(course.number, car.x, car.z, car.heading)
+	end
+end)
+</ProtectedString></Properties></Item><Item class="LocalScript" referent="R29"><Properties><string name="Name">Weather</string><ProtectedString name="Source">-- The sky and weather: sun or moon, stars, fog, clouds, rain and snow, headlights,
+-- and a slippery road when it is wet. The server says which; this draws it.
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Conditions = require(Shared.Conditions)
+local Drive = require(Shared.Drive)
+local state = ReplicatedStorage:WaitForChild("Race")
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+
+local function colour(c)
+	return Color3.fromRGB(c[1], c[2], c[3])
+end
+
+local sky = Instance.new("Sky")
+sky.CelestialBodiesShown = false -- the sun and moon are drawn below, where you can see them
+sky.StarCount = 4000
+sky.Parent = Lighting
+
+---------------------------------------------------------------- the sun and the moon
+
+local holder = Instance.new("Part")
+holder.Anchored, holder.CanCollide, holder.CanQuery, holder.CanTouch = true, false, false, false
+holder.Transparency = 1
+holder.Size = Vector3.one
+holder.Parent = workspace
+
+local gui = Instance.new("BillboardGui")
+gui.Size = UDim2.fromOffset(260, 260)
+gui.LightInfluence = 0
+gui.MaxDistance = 100000
+gui.Adornee = holder
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local function disc(size, see)
+	local frame = Instance.new("Frame")
+	frame.AnchorPoint = Vector2.new(0.5, 0.5)
+	frame.Position, frame.Size = UDim2.fromScale(0.5, 0.5), UDim2.fromScale(size, size)
+	frame.BackgroundTransparency = see
+	frame.BorderSizePixel = 0
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(0.5, 0)
+	round.Parent = frame
+	frame.Parent = gui
+	return frame
+end
+local glows = { disc(1, 0.92), disc(0.72, 0.85), disc(0.54, 0.7) }
+local face = disc(0.38, 0)
+local craters = {}
+for _, c in { { 0.3, 0.35, 0.22 }, { 0.62, 0.55, 0.3 }, { 0.4, 0.72, 0.16 } } do
+	local crater = disc(c[3], 0.55)
+	crater.Position = UDim2.fromScale(c[1], c[2])
+	crater.BackgroundColor3 = Color3.fromRGB(165, 175, 200)
+	crater.Parent = face
+	table.insert(craters, crater)
+end
+
+---------------------------------------------------------------- rain and snow
+
+local cloudBox = Instance.new("Part")
+cloudBox.Anchored, cloudBox.CanCollide, cloudBox.CanQuery, cloudBox.CanTouch = true, false, false, false
+cloudBox.Transparency = 1
+cloudBox.Size = Vector3.new(120, 1, 120)
+cloudBox.Parent = workspace
+
+local function emitter(settings)
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	e.EmissionDirection = Enum.NormalId.Bottom
+	e.LightInfluence = 0.2
+	e.Enabled = false
+	for key, value in settings do e[key] = value end
+	e.Parent = cloudBox
+	return e
+end
+local falls = {
+	rain = emitter({ Color = ColorSequence.new(Color3.fromRGB(190, 215, 255)), Size = NumberSequence.new(0.7),
+		Squash = NumberSequence.new(2.5), Orientation = Enum.ParticleOrientation.VelocityParallel,
+		Transparency = NumberSequence.new(0.35), Lifetime = NumberRange.new(0.8), Speed = NumberRange.new(75, 90),
+		Rate = 700 }),
+	snow = emitter({ Color = ColorSequence.new(Color3.new(1, 1, 1)), Size = NumberSequence.new(0.35),
+		Transparency = NumberSequence.new(0.1), Lifetime = NumberRange.new(4), Speed = NumberRange.new(9, 14),
+		SpreadAngle = Vector2.new(25, 25), Rate = 260 }),
+}
+
+---------------------------------------------------------------- putting it on
+
+local preview = {} -- your own choice while practising: press N for the sky, M for the weather
+local current, look, weather = "", nil, nil
+local grip, driftGrip = Drive.Feel.Grip, Drive.Feel.DriftGrip
+
+local function apply()
+	local skyId = preview.sky or state:GetAttribute("Sky") or "day"
+	local weatherId = preview.weather or state:GetAttribute("Weather") or "clear"
+	if skyId .. weatherId == current then return end
+	current = skyId .. weatherId
+	look, weather = Conditions.sky(skyId), Conditions.weather(weatherId)
+
+	local slow = TweenInfo.new(2)
+	TweenService:Create(Lighting, slow, {
+		ClockTime = look.clock, Brightness = look.light, OutdoorAmbient = colour(look.ambient),
+		FogColor = colour(look.fog), FogStart = weather.fog[1], FogEnd = weather.fog[2],
+	}):Play()
+	local tint = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
+	if tint then TweenService:Create(tint, slow, { TintColor = colour(look.tint) }):Play() end
+	local clouds = workspace.Terrain:FindFirstChildOfClass("Clouds")
+	if clouds then
+		TweenService:Create(clouds, slow, { Cover = weather.cloud, Color = colour(look.fog):Lerp(Color3.new(1, 1, 1), 0.35) }):Play()
+	end
+
+	for _, part in glows do
+		part.BackgroundColor3 = colour(look.body.rgb)
+	end
+	face.BackgroundColor3 = colour(look.body.rgb)
+	for _, crater in craters do crater.Visible = look.body.moon end
+	gui.Enabled = weather.shows
+	for name, e in falls do e.Enabled = weather.fall == name end
+	Drive.Feel.Grip, Drive.Feel.DriftGrip = grip * weather.grip, driftGrip * weather.grip
+end
+
+UserInputService.InputBegan:Connect(function(input, typing)
+	if typing or state:GetAttribute("Phase") ~= "lobby" then return end
+	local list, key
+	if input.KeyCode == Enum.KeyCode.N then list, key = Conditions.Skies, "sky"
+	elseif input.KeyCode == Enum.KeyCode.M then list, key = Conditions.Weathers, "weather"
+	else return end
+	local now = preview[key] or state:GetAttribute(if key == "sky" then "Sky" else "Weather")
+	for i, entry in list do
+		if entry.id == now then preview[key] = list[i % #list + 1].id end
+	end
+	preview[key] = preview[key] or list[1].id
+	apply()
+end)
+
+local function headlights(on)
+	for _, model in workspace:GetChildren() do
+		if not model:IsA("Model") then continue end
+		for _, item in model:GetDescendants() do
+			if item.Name == "Headlight" then item.Enabled = on end
+		end
+	end
+end
+
+local checked = 0
+RunService.RenderStepped:Connect(function()
+	if state:GetAttribute("Phase") ~= "lobby" then table.clear(preview) end
+	apply()
+	-- The sun or moon hangs ahead and a little to the right, as far off as the horizon.
+	local up, round = math.rad(look.body.up), math.rad(22)
+	holder.Position = camera.CFrame.Position
+		+ Vector3.new(math.sin(round) * math.cos(up), math.sin(up), -math.cos(round) * math.cos(up)) * 800
+	cloudBox.Position = camera.CFrame.Position + camera.CFrame.LookVector * 35 + Vector3.new(0, 30, 0)
+	if os.clock() &gt; checked then
+		checked = os.clock() + 0.5
+		headlights(look.headlights or weather.id == "fog")
 	end
 end)
 </ProtectedString></Properties></Item></Item></Item></roblox>

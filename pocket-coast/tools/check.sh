@@ -3,6 +3,7 @@
 cd "$(dirname "$0")/.." || exit 1
 set -e
 luau tests/drive_test.luau
+luau tests/conditions_test.luau
 luau tests/course_test.luau
 luau tests/bot_test.luau | tail -1
 # A local model task test runs as soon as the file it tests exists.

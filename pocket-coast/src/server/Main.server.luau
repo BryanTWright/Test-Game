@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage.Shared
 local Checkpoints = require(Shared.Checkpoints)
+local Conditions = require(Shared.Conditions)
 local Course = require(Shared.Course)
 local Drive = require(Shared.Drive)
 local Format = require(Shared.Format)
@@ -38,6 +39,8 @@ state.Name = "Race"
 state:SetAttribute("Phase", "lobby") -- lobby, countdown, grid, racing, results
 state:SetAttribute("Count", 0)
 state:SetAttribute("Board", "")
+state:SetAttribute("Sky", "day")
+state:SetAttribute("Weather", "clear")
 state.Parent = ReplicatedStorage
 
 local function remote(name, class)
@@ -243,6 +246,14 @@ local waiting = {} -- players who have asked to race, in order
 local racers = {} -- [player] = their run
 local phaseEnds = 0
 
+local changeAt = os.clock() + 40 -- in the lobby the sky moves on by itself
+local function newSky()
+	local sky, weather = Conditions.pick(function(n) return math.random(n) end)
+	state:SetAttribute("Sky", sky)
+	state:SetAttribute("Weather", weather)
+	changeAt = os.clock() + 40
+end
+
 local function setPhase(phase, seconds)
 	state:SetAttribute("Phase", phase)
 	phaseEnds = os.clock() + (seconds or 0)
@@ -318,6 +329,7 @@ local function start()
 		player:SetAttribute("Place", "")
 	end
 	table.clear(waiting)
+	newSky() -- each race has its own
 	setPhase("grid", GRID_SECONDS)
 end
 
@@ -338,6 +350,7 @@ RunService.Heartbeat:Connect(function(dt)
 	local phase = state:GetAttribute("Phase")
 	local left = math.max(0, phaseEnds - os.clock())
 	state:SetAttribute("Count", math.ceil(left))
+	if phase == "lobby" and os.clock() > changeAt then newSky() end
 	if phase == "countdown" then
 		if #waiting == 0 then
 			setPhase("lobby")
